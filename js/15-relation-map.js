@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.293'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -831,7 +831,9 @@
       [...order].reverse().forEach(h => {
         if (head.get(h) !== h || probIds.has(h)) return;
         const n = byId.get(h);
-        if (n.type === 'patient_fact' || sInn.get(h).length || !sOut.get(h).length) return;
+        // v.293: 患者の背景・根拠の記録（年齢・家族歴・出血量など）は左端にまとめず、つながる先のすぐ左に置く（長い線を減らす）
+        const evidenceOnly = n.type === 'patient_fact';
+        if ((n.type === 'patient_fact' && !evidenceOnly) || sInn.get(h).length || !sOut.get(h).length) return;
         if (members.get(h).some(m => treatTargets.has(m))) return;
         const succ = Math.min(...sOut.get(h).map(t => (probIds.has(t) ? maxHr + 1 : hr.get(t))));
         if (succ - 1 > hr.get(h)) hr.set(h, succ - 1);
