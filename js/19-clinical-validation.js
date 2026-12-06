@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.275'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -201,6 +201,13 @@
       const ev = (plan.evidenceIds || []).map(id => cards.get(String(id))).filter(Boolean);
       if (/（候補）|\(候補\)/.test(label) || !ev.length) return { kind: 'candidate', label: '根拠を確かめる候補' };
       if (/リスク|おそれ|可能性/.test(label)) return { kind: 'risk', label: 'リスク' };
+      // v.290: 実在の問題は、根拠の記録にその問題の症状が実際にある（否定されていない）ことを確かめる。
+      // 「多尿」を便秘の根拠にしたり、「痛みの訴えはなし(NRS 0)」から疼痛を立てたりしない。症状として読み取りやすい概念に限る。
+      if (typeof ctxProblemConcepts === 'function' && typeof ctxFact === 'function') {
+        const SYM = ['pain', 'bowel', 'sleep', 'nausea', 'swallow', 'skin', 'fluid', 'delirium', 'resp', 'urine'];
+        const ks = [...ctxProblemConcepts(plan.problem)].filter(k => SYM.includes(k));
+        if (ks.length && !ev.some(i => { const f = ctxFact(i); return ks.some(k => f.abnormal.has(k)); })) return { kind: 'candidate', label: '根拠の記録に症状がない候補' };
+      }
       const withDay = ev.map(i => ({ i, d: typeof suffDayOf === 'function' ? suffDayOf(i) : null })).filter(x => x.d !== null);
       if (withDay.length >= 2) {
         const last = Math.max(...withDay.map(x => x.d)), latest = withDay.filter(x => x.d === last);

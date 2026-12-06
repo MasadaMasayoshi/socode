@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.289'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -67,16 +67,16 @@
         care: ['呼吸の状態を観察し、深呼吸や咳、体位の工夫で痰を出しやすくし、肺を広げる援助が必要である']
       },
       infection: {
-        interp: ['炎症の所見があり、感染を起こしている、または起こしかけている可能性がある', '体温や炎症の値が高く、身体が炎症に反応している'],
+        interp: [['炎症所見があり、感染が生じている可能性がある', /CRP|WBC|白血球|発赤|熱感|膿|滲出/], '体温や炎症の値が高く、身体が炎症に反応している'],
         strength: ['発熱や炎症の所見がなく、感染の徴候はみられない', '創部の治癒が順調に進んでいる'],
         risk: ['感染が進むと、全身の状態が悪化し、創の治癒や回復が遅れるおそれがある'],
         care: ['体温や創部・刺入部の状態を継続して観察し、清潔を保って感染を防ぐ援助が必要である']
       },
       nutrition: {
-        interp: [['栄養の状態を示す値が低く、体の蓄えが少ない状態にある', /Alb|アルブミン|TP|総蛋白|BMI|体重/], ['食欲が低下し、食事を摂る意欲が落ちている', /食欲/], '食事の摂取量が少なく、必要な栄養が満たされていない'],
+        interp: [['栄養状態を示す値が基準値を下回っており、栄養状態の低下が懸念される', /Alb|アルブミン|TP|総蛋白|BMI|体重/], ['食欲が低下し、食事を摂る意欲が落ちている', /食欲/], '食事の摂取量が少なく、必要な栄養が満たされていない'],
         strength: ['食事を十分に摂取できており、回復に必要な栄養が保たれている', '食欲があり、自分で食事を摂れる力がある'],
         risk: ['栄養の不足が続くと、創の治癒の遅れや感染しやすさ、筋力の低下につながるおそれがある'],
-        care: ['食べられない原因を確かめ、食事の形態や時間、補食の工夫で摂取量を増やす援助が必要である']
+        care: [['栄養状態を示す値の推移を、食事摂取量や体重と合わせて評価する必要がある', /Alb|アルブミン|TP|総蛋白/], '食べられない原因を確かめ、食事の形態や時間、補食の工夫で摂取量を増やす援助が必要である']
       },
       bowel: {
         interp: ['排便がなく、腸の動きが低下している', '便秘の状態にあり、腹部の不快感につながっている'],
@@ -85,16 +85,16 @@
         care: ['排便の状況と腹部の状態を観察し、水分・活動・腹部のマッサージや緩下剤の使用で排便を整える援助が必要である']
       },
       urine: {
-        interp: ['排尿のコントロールが十分でなく、排尿に援助が必要な状態にある', 'カテーテルの留置などにより、排尿の機能や感染に注意が必要な状態にある'],
+        interp: [['夜間に排尿のために起きており、排尿の回数が増えている', /夜間|夜中|トイレに/], ['カテーテルの留置などにより、排尿の機能や感染に注意が必要な状態にある', /バルーン|カテーテル|留置|導尿/], '排尿のコントロールが十分でなく、排尿に援助が必要な状態にある'],
         strength: ['自分で排尿でき、排尿の機能は保たれている'],
         risk: ['排尿の問題が続くと、尿路感染や皮膚のトラブル、夜間の転倒につながるおそれがある'],
         care: ['排尿の状況を観察し、排尿の自立と尿路感染の予防に向けた援助が必要である']
       },
       skin: {
-        interp: ['皮膚が傷つきやすく、圧迫やずれによる損傷を起こしやすい状態にある', '皮膚に発赤や損傷があり、皮膚の統合性が損なわれている'],
+        interp: [['皮膚に潰瘍などの損傷が生じており、皮膚組織の連続性が障害されている', /潰瘍|びらん|褥瘡|損傷|創|傷|表皮剥離|水疱/], ['皮膚が傷つきやすく、圧迫やずれによる損傷を起こしやすい状態にある', /発赤|圧迫|骨突出|湿潤/], '皮膚に発赤や損傷があり、皮膚の統合性が損なわれている'],
         strength: ['皮膚の状態は保たれており、損傷はみられない'],
         risk: ['このままでは褥瘡や皮膚の損傷が起こり、治癒に長い時間がかかるおそれがある'],
-        care: ['体位変換や体圧の分散、皮膚の清潔と保湿で、皮膚の損傷を防ぐ援助が必要である']
+        care: [['創部の観察と処置を継続し、患部への負荷を避けて創傷治癒を促すとともに、悪化や再発を防ぐセルフケアを指導する必要がある', /潰瘍|創|傷|びらん|褥瘡/], '体位変換や体圧の分散、皮膚の清潔と保湿で、皮膚の損傷を防ぐ援助が必要である']
       },
       anxiety: {
         interp: [['退院後の生活や家族への負担を気にかけ、不安を抱いている', /家|退院|迷惑|生活|仕事/], ['治療や回復の見通しが持てないことが不安につながっている', /なるのか|どうなる|治る|出るように|ちゃんと/], '病気や治療、今後の生活に対して不安を抱いている'],
@@ -103,9 +103,9 @@
         care: ['不安の内容を本人の言葉で聴き、見通しが持てる説明を行って、気持ちを表出できる関わりが必要である']
       },
       knowledge: {
-        interp: ['病気や治療、退院後の生活について知りたいことがあり、知識が十分ではない', '自分の状態についての理解がまだ十分でない'],
+        interp: [['必要な手技をまだ十分に習得できていない', /間違え|手技|注射|単位|うまくでき/], ['覚えることの多さに負担を感じ、学習が進みにくい状態にある', /頭に入らない|覚えられな|覚えきれ|覚えることが多/], '病気や治療、退院後の生活について知りたいことがあり、知識が十分ではない', '自分の状態についての理解がまだ十分でない'],
         strength: ['病気や治療について理解しようとする意欲があり、学ぶ姿勢がある', '説明を理解し、自分の言葉で表現できている'],
-        risk: ['理解が不十分なまま退院すると、自己管理が難しく、再入院や合併症につながるおそれがある'],
+        risk: ['退院後の自己管理が難しくなり、再入院や合併症につながるおそれがある'],
         care: ['理解の程度と生活に合わせて、退院後に必要な知識や技術を段階的に指導する必要がある']
       },
       family: {
@@ -139,10 +139,10 @@
         care: ['食事の姿勢や形態、とろみの調整と、食事中の観察で、誤嚥を防ぐ援助が必要である']
       },
       fluid: {
-        interp: ['体の水分の出入りのバランスが崩れている', '水分が体にたまり、むくみや体重の増加がみられる'],
+        interp: [['口渇や多尿があり、体液量が減少していた可能性がある', /多尿|口渇|脱水|尿量が多/], ['水分が体にたまり、浮腫や体重の増加がみられる', /浮腫|むくみ|体重(?:が)?増/], '水分出納のバランスが崩れている'],
         strength: ['水分の出入りのバランスが保たれている'],
         risk: ['このままでは脱水や心臓・腎臓への負担の増大につながるおそれがある'],
-        care: ['水分の出入りと体重、むくみの変化を観察し、水分や塩分の管理を支える援助が必要である']
+        care: ['水分出納と体重、浮腫の変化を観察し、水分や塩分の管理を支える援助が必要である']
       },
       nausea: {
         interp: ['吐き気があり、食事を摂ることが難しくなっている'],
@@ -151,10 +151,10 @@
         care: ['吐き気の誘因を避け、制吐薬の使い方や食事の工夫で、摂取量を保つ援助が必要である']
       },
       glucose: {
-        interp: ['血糖値が不安定で、血糖のコントロールが十分でない'],
+        interp: [['低血糖の症状が出現しており、血糖値が大きく変動している', /低血糖|ふらふら|ふらつ|震え|冷汗|62|5\d\s*mg/], ['長期間にわたって高血糖の状態が続いていたと考えられ、血糖のコントロールが十分でない', /HbA1c/], '血糖値が変動しやすく、血糖のコントロールが十分でない'],
         strength: ['血糖値が安定しており、血糖のコントロールは保たれている'],
         risk: ['血糖のコントロールが悪いと、感染しやすさや創の治癒の遅れ、低血糖の危険につながるおそれがある'],
-        care: ['血糖値と低血糖・高血糖の症状を観察し、食事や薬の調整に合わせた援助と自己管理の指導が必要である']
+        care: ['血糖値と低血糖・高血糖の症状を観察し、低血糖の予防と対処の方法を本人と家族が身につけられるよう支援する必要がある']
       },
       joint: {
         interp: ['人工関節や骨頭の脱臼を起こしやすい姿勢や動作の制限がある'],
@@ -250,8 +250,12 @@
       'swallow>resp': '飲み込む力の低下が、誤嚥による肺炎の危険を高めている',
       'nausea>nutrition': '吐き気のために、食事を摂ることが難しくなっている',
       'nausea>fluid': '吐き気や嘔吐のために、水分の摂取が減り、失われる水分が増えている',
-      'nutrition>fluid': '食事や水分の摂取量の低下が、体の水分の不足につながっている',
-      'infection>fluid': '発熱による発汗で、体の水分が失われている',
+      'nutrition>fluid': '食事や水分の摂取量の低下が、体液量の不足につながっている',
+      // [文, 条件]：原因の記録が条件に合うときだけ、その因果の文を使う（発熱の記録がないのに「発汗で水分が失われる」と書かない）
+      'infection>fluid': ['発熱による発汗で、体液量が減少している可能性がある', /発熱|発汗|3[89]\.\d|熱が/],
+      'glucose>fluid': ['高血糖による浸透圧利尿で尿量が増え、体液量が減少していた可能性がある', /血糖|HbA1c|口渇|多尿/],
+      'glucose>urine': ['高血糖による浸透圧利尿で、尿量や排尿の回数が増えている', /血糖|HbA1c/],
+      'urine>sleep': ['夜間の排尿のために、睡眠が中断されている可能性がある', /夜|トイレ|頻尿/],
       'chemo>nausea': '抗がん剤の作用が、吐き気を起こしている',
       'chemo>infection': '抗がん剤による骨髄抑制で、白血球が減り、感染しやすくなっている',
       'chemo>nutrition': '治療の副作用（吐き気・口内炎・味覚の変化）が、食事の摂取量を減らしている',
@@ -308,7 +312,14 @@
     }
     function apEdge(a, b) {
       const extra = (typeof CTX_PHRASE_EXTRA !== 'undefined' ? CTX_PHRASE_EXTRA : []).find(p => p.type === 'edge' && p.key === `${a}>${b}`);
-      return extra ? extra.text : AP_EDGE[`${a}>${b}`] || '';
+      if (extra) return extra.text;
+      const v = AP_EDGE[`${a}>${b}`];
+      return Array.isArray(v) ? v[0] : v || '';
+    }
+    // 因果の文の条件（原因の記録がその条件に合うときだけ使う）
+    function apEdgeFits(a, b, factText) {
+      const v = AP_EDGE[`${a}>${b}`];
+      return !Array.isArray(v) || v[1].test(String(factText || '').normalize('NFKC'));
     }
     // 欲求ごとに見る概念（ヘンダーソンの14の基本的欲求）
     const AP_NEED_CONCEPTS = {
@@ -347,7 +358,7 @@
       return sent.replace(/[「」]/g, '').replace(/と(?:話す|話した|言う|訴える|発言)$/, '').trim();
     }
     // 改善の言い方。「減少・少量」は症状（咳・痰・痛み・浮腫・吐き気・排液）に付いたときだけ改善とみなす（「活動量の減少」は改善ではない）
-    const AP_IMPROVING = /改善|軽快|軽減|落ち着いて|和らい|楽になっ|軽くなっ|消失|回復して|(?:咳|痰|浮腫|むくみ|嘔気|吐き気|痛み|疼痛|排液|ふらつき)[^、。]{0,4}?(?:は|も)?(?:減少|少量|減っ|少ない|わずか|ほとんどない|ほぼない)|安定/;
+    const AP_IMPROVING = /できるようになっ|正しくでき|改善|軽快|軽減|落ち着いて|和らい|楽になっ|軽くなっ|消失|回復して|(?:咳|痰|浮腫|むくみ|嘔気|吐き気|痛み|疼痛|排液|ふらつき)[^、。]{0,4}?(?:は|も)?(?:減少|少量|減っ|少ない|わずか|ほとんどない|ほぼない)|安定/;
     // 値がこの範囲なら、その概念の状態は「保たれている（軽度）」とみなす（NRS 1〜2 の痛みを「動くことをためらう」と読まない）
     const AP_OK_VALUE = [
       { key: 'pain', re: /NRS\s*[:：]?\s*(\d{1,2})/, ok: v => v <= 2 },
@@ -362,6 +373,8 @@
       return all.length > 0 && all.every(r.ok);
     }
     const AP_WORSE = /悪化|増強|増加|出現|続いて|続く|不安定/;
+    // 難しさ・つまずきを示す言い方（これを含む記録は強みの根拠にしない）
+    const AP_DIFFICULT = /頭に入らない|覚えられな|間違え|できな|難し|わから|面倒|自信がない|不安|怖/;
     function apHash(s) { let h = 0; String(s).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return h; }
     function apPick(list, seed) { return list && list.length ? list[apHash(seed) % list.length] : ''; }
 
@@ -380,6 +393,7 @@
       const focusOf = (f, k) => { const c = CTX_CONCEPTS.find(x => x.key === k); if (!c) return 0; const m = f.text.match(new RegExp(c.re.source, 'g')) || []; return m.join('').length / Math.max(8, f.text.length); };
       const out = [], used = new Set(), seed = `${needId}:${facts.length}:${opts.seed || ''}`;
       const meta = []; // 文ごとの部品（○×の評価に使う）
+      const interpParts = {}; // 解釈に使った記録の部分（援助の言い方を選ぶのに使う）
       const emit = (text, keys) => { out.push(text); meta.push({ text, keys }); };
       let endIdx = apHash(seed) % AP_ENDS.length;
       const end = () => AP_ENDS[(endIdx++) % AP_ENDS.length];
@@ -396,9 +410,13 @@
       abnormalKeys.slice(0, 3).forEach((k, n) => {
         const P = apPhrasesOf(k);
         if (!P || !P.interp.length || (opts.done && opts.done.has(k))) return;
-        const cand = facts.filter(f => f.abnormal.has(k) && !used.has(f.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)) || a.concepts.size - b.concepts.size);
+        const cand = facts.filter(f => f.abnormal.has(k) && !used.has(f.id)).sort((a, b) => (2 * recent(b) + 3 * focusOf(b, k)) - (2 * recent(a) + 3 * focusOf(a, k)) || a.concepts.size - b.concepts.size);
         const f = cand[0];
         if (!f) return;
+        // 同じ概念で、別の言い方（解釈）に当たる記録がもう一つあれば、それも述べる（HbA1c の高値と低血糖の出現は別のこと）
+        const v1 = apPickFor(P.interp, apClause(f.text, k), seed + k);
+        const f2 = cand.slice(1).find(g => { const v = apPickFor(P.interp, apClause(g.text, k), seed + k); return Array.isArray(P.interp.find(x => Array.isArray(x) && x[0] === (Array.isArray(v) ? v[0] : v))) && (Array.isArray(v) ? v[0] : v) !== (Array.isArray(v1) ? v1[0] : v1); });
+        if (f2 && n < 2) { used.add(f2.id); const p2 = apClause(f2.text, k); const v2 = apPickFor(P.interp, p2, seed + k); if (!(AP_IMPROVING.test(p2) && !AP_WORSE.test(p2))) emit(`${clip(p2, f2)}${cite(f2.id)}より、${Array.isArray(v2) ? v2[0] : v2}${end()}。`, [`p:interp:${k}:${Array.isArray(v2) ? v2[0] : v2}`]); }
         used.add(f.id);
         const part = apClause(f.text, k);
         // 最新の記録が改善を示しているとき（値が保たれている範囲のときも）は、改善の向きとして書く
@@ -409,12 +427,20 @@
         const ip = pickOk(P.interp, 'interp', k, part, seed + k);
         if (!ip) return;
         const ipText = Array.isArray(ip) ? ip[0] : ip;
+        interpParts[k] = part;
         emit(`${clip(part, f)}${cite(f.id)}より、${ipText}${end()}。`, [`p:interp:${k}:${ipText}`]);
+        // その後の記録で改善が見られれば、学習・回復の成果として続けて述べる（悪いことだけを書かない）
+        const cRe = (CTX_CONCEPTS.find(c => c.key === k) || {}).re;
+        const pool = Array.isArray(opts.allItems) && opts.allItems.length ? opts.allItems.filter(i => i && !i.deleted && (i.type === 's' || i.type === 'o')).map(i => ctxFact(i)) : facts;
+        // 改善の記録は、解釈に使った言い方の手がかり語（例：手技・単位）を含むものに限る（別の事柄の改善を結び付けない）
+        const hint = (P.interp.find(x => Array.isArray(x) && x[0] === ipText) || [])[1];
+        const later = hint && pool.filter(g => g.day !== null && f.day !== null && g.day > f.day && hint.test(g.text) && !g.abnormal.has(k) && AP_IMPROVING.test(g.text)).sort((a, b) => recent(b) - recent(a))[0];
+        if (later) { used.add(later.id); const lt = (String(later.text).normalize('NFKC').split('。').find(x => hint.test(x)) || later.text).trim(); const ltc = clip(lt, later); const ltv = /た$/.test(ltc) ? ltc.replace(/った$/, 'っており').replace(/([^っ])た$/, '$1ており') : `${ltc}と`; out[out.length - 1] += `一方、${ltv}${cite(later.id)}、その後は改善がみられている。`; }
         // 原因：この概念を起こす側の記録（注意機構で選ぶ）と、その因果の定型文
         if (typeof ctxFactorsFor === 'function') {
-          const fx = ctxFactorsFor(label(k), items, 3, [k]).filter(x => !used.has(x.id) || x.id === undefined);
+          const fx = ctxFactorsFor(label(k), Array.isArray(opts.allItems) && opts.allItems.length ? opts.allItems : items, 3, [k]).filter(x => !used.has(x.id) || x.id === undefined);
           const withPhrase = fx.map(x => ({ x, keyA: (CTX_CONCEPTS.find(c => x.label.split('・').includes(c.label) || c.label === x.label) || {}).key }))
-            .map(o => ({ ...o, ph: o.keyA ? apEdge(o.keyA, k) : '' })).filter(o => o.ph && ok(`e:${o.keyA}>${k}`));
+            .map(o => ({ ...o, ph: o.keyA ? apEdge(o.keyA, k) : '' })).filter(o => o.ph && ok(`e:${o.keyA}>${k}`) && apEdgeFits(o.keyA, k, o.x.fact) && !((AP_IMPROVING.test(o.x.fact) && !AP_WORSE.test(o.x.fact))));
           if (withPhrase.length) {
             const o = withPhrase[0];
             const t = `${AP_CAUSE_HEADS[n % AP_CAUSE_HEADS.length]}、${o.x.label}（${clip0(apClause(o.x.fact, o.keyA))}${cite(o.x.id)}）があり、${o.ph}${end()}。`;
@@ -422,13 +448,26 @@
           }
         }
       });
+      // 1b. ほかの欲求の記録：この欲求の概念に因果でつながる記録（排泄の「夜間トイレに2回」→ 睡眠）。この欲求に異常の記録がないときだけ、一文で示す
+      if (!out.length && Array.isArray(opts.allItems)) {
+        const own = new Set((items || []).map(i => i && i.id));
+        const others = opts.allItems.filter(i => i && !i.deleted && !own.has(i.id) && (i.type === 's' || i.type === 'o')).map(i => ctxFact(i));
+        const hit = keys.map(k => {
+          const spec = f => [...f.abnormal].some(a => Array.isArray(AP_EDGE[`${a}>${k}`]) && apEdgeFits(a, k, f.text)) ? 1 : 0;
+          const cand = others.filter(f => [...f.abnormal].some(a => apEdge(a, k) && apEdgeFits(a, k, f.text) && ok(`e:${a}>${k}`))).sort((a, b) => spec(b) - spec(a) || recent(b) - recent(a))[0];
+          if (!cand) return null;
+          const a = [...cand.abnormal].find(x => apEdge(x, k) && apEdgeFits(x, k, cand.text));
+          return { k, f: cand, a };
+        }).find(Boolean);
+        if (hit) emit(`${clip(apClause(hit.f.text, hit.a), hit.f)}${cite(hit.f.id)}より、${apEdge(hit.a, hit.k).replace(/(?:可能性がある|ている|ていた)$/, m => m === '可能性がある' ? '' : m)}可能性がある。`, [`e:${hit.a}>${hit.k}`]);
+      }
       // 2. 強み：保たれている記録（正常・自立・できている）
       const strengths = [];
       keys.forEach(k => {
         if (abnormalKeys.includes(k) || strengths.length >= 2) return;
         const P = apPhrasesOf(k);
         if (!P || !P.strength.length) return;
-        const f = facts.filter(x => x.concepts.has(k) && !x.abnormal.size && AP_NORMAL_CUE.test(x.text) && !used.has(x.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)))[0];
+        const f = facts.filter(x => x.concepts.has(k) && !x.abnormal.size && AP_NORMAL_CUE.test(apClause(x.text, k)) && !AP_DIFFICULT.test(x.text) && !used.has(x.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)))[0];
         if (!f || (latest > -999 && f.day !== null && f.day < latest - 3)) return;
         const st = pickOk(P.strength, 'strength', k, undefined, seed + 's' + k);
         if (!st) return;
@@ -438,12 +477,13 @@
       if (strengths.length) emit(strengths.map(x => x.t).join('。') + '。', strengths.map(x => x.key));
       // 3. 予測：異常のある概念の「この状態が続くと」
       const riskParts = abnormalKeys.slice(0, 2).map(k => ({ k, P: apPhrasesOf(k) })).filter(o => o.P && o.P.risk.length)
-        .map((o, n) => { const r = pickOk(o.P.risk, 'risk', o.k, undefined, seed + 'r' + n); return r ? { key: `p:risk:${o.k}:${r}`, r: r.replace(/^このままでは、?/, '').replace(/^[^、。]{0,16}が(?:続く|長引く|進む|悪化する|強いまま)(?:と|だと)、?/, '') } : null; }).filter(Boolean);
+        .map((o, n) => { const r = pickOk(o.P.risk, 'risk', o.k, undefined, seed + 'r' + n); return r ? { key: `p:risk:${o.k}:${r}`, r: r.replace(/^このままでは、?/, '').replace(/^[^、。]{0,16}が(?:続く|長引く|進む|悪化する|強いまま)(?:と|だと)、?/, '').replace(/^[^、。]{0,20}(?:すると|ままだと|だと)、/, '') } : null; }).filter(Boolean);
       const risks = riskParts.filter((x, i, a) => a.findIndex(y => y.r === x.r) === i);
       if (risks.length) emit(`この状態が続くと、${risks.map(x => x.r.replace(/おそれがある$/, 'おそれがあり')).join('、').replace(/おそれがあり$/, 'おそれがある')}。`, risks.map(x => x.key));
       // 4. 援助の方向性：異常のある概念の中で最も優先するもの（最初の概念）
-      const careK = abnormalKeys.find(k => { const P = apPhrasesOf(k); return P && P.care && P.care.length; });
-      const careS = careK ? pickOk(apPhrasesOf(careK).care, 'care', careK, undefined, seed + 'c') : '';
+      const careK = abnormalKeys.find(k => { const P = apPhrasesOf(k); return P && P.care && P.care.length && interpParts[k]; });
+      const careV = careK ? pickOk(apPhrasesOf(careK).care, 'care', careK, interpParts[careK], seed + 'c') : '';
+      const careS = Array.isArray(careV) ? careV[0] : careV;
       if (careS) emit(`${careS}。`, [`p:care:${careK}:${careS}`]);
       // 5. 病気ごとの見るべき観点のうち、記録にないもの
       if (opts.record !== undefined) apMissingViews(opts.record, needId).forEach(v => emit(v.text, v.keys));
@@ -533,4 +573,4 @@
       });
       return out.slice(0, 2);
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { AP_PHRASES, AP_EDGE, AP_NEED_CONCEPTS, AP_DISEASE_VIEWS, apComposeNeed, apPhrasesOf, apEdge, apMissingViews });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { apEdgeFits, AP_PHRASES, AP_EDGE, AP_NEED_CONCEPTS, AP_DISEASE_VIEWS, apComposeNeed, apPhrasesOf, apEdge, apMissingViews });

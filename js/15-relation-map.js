@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -151,7 +151,9 @@
       { s: /注射針の使い回し|単位(?:の)?(?:誤り|間違)/, t: /低血糖|高血糖/, step: 'インスリンの効き方が過不足になることがある', why: '' },
       { s: /(?:指導|支援|説明)(?:の)?不足/, t: /セルフケア行動の停滞|血糖コントロール不良/, step: '自己管理の行動が進まず、血糖の管理が乱れることがある', ctx: /糖尿病|インスリン|血糖/, why: '' },
       { s: /嘔吐|水様(?:性)?下痢/, t: /脱水|電解質異常/, step: '水分と電解質が失われる', ctx: /胃腸炎|嘔吐下痢|ロタ|ノロ/, why: '' },
-      { s: /インスリン(?:の)?(?:投与不足|中断|不足|欠乏)/, t: /高血糖|ケトン|アシドーシス/, step: '糖が使えず、脂肪の分解が進んでケトン体が増えることがある', why: '' },
+      // v.290: ケトン体の産生と高血糖は、インスリン作用の不足から分かれる別の経路（ケトン体が高血糖を起こすのではない）
+      { s: /インスリン(?:の)?(?:投与不足|中断|不足|欠乏)/, t: /ケトン|アシドーシス/, step: '糖を利用できず脂肪の分解が進み、ケトン体の産生が増加する可能性がある', why: '' },
+      { s: /インスリン(?:の)?(?:投与不足|中断|不足|欠乏)/, t: /高血糖/, step: 'インスリンの作用が不足し、血液中の糖を細胞に取り込めない', why: '' },
       { s: /インスリン(?:の)?過剰|過量投与/, t: /低血糖/, step: 'インスリンに対して糖が足りなくなることがある', why: '' },
       { s: /ケトン体(?:の)?(?:蓄積|増加)|ケトアシドーシス/, t: /脱水|電解質異常|意識障害/, step: '浸透圧利尿で水分と電解質が失われることがある', why: '' },
     ];
@@ -390,8 +392,10 @@
     function rmCauseChains(map, pid) {
       const into = new Map();
       // v.265: treatment/management links are not causes of the finding they treat (e.g. an analgesic does not cause the wound pain).
-      map.edges.forEach(e => { if (RM_NON_CAUSAL_RELATIONS.has(e.relation)) return; if (!into.has(e.target)) into.set(e.target, []); into.get(e.target).push(e.source); });
       const byId = new Map(map.nodes.map(n => [n.id, n]));
+      // v.290: 年齢・性別だけの背景（「58歳男性」）は原因の流れの起点にしない（背景として図には残す）
+      const basicOnly = id => { const n = byId.get(id); return n && n.type === 'patient_fact' && /^\s*(?:\d+\s*歳)?\s*(?:男性|女性)?\s*$/.test(String(n.label).normalize('NFKC')); };
+      map.edges.forEach(e => { if (RM_NON_CAUSAL_RELATIONS.has(e.relation) || basicOnly(e.source)) return; if (!into.has(e.target)) into.set(e.target, []); into.get(e.target).push(e.source); });
       const out = [];
       const walk = (id, path) => {
         if (out.length >= 24) return;
@@ -510,7 +514,8 @@
       'ガス交換障害': '酸素を十分に取り込めず、息苦しさがある',
       '体液量過剰': '体に水分がたまり、むくみがある',
       '非効果的健康自主管理（塩分制限・内服の継続）': '塩分制限や内服を続けることが難しい',
-      '血糖不安定リスク状態': '血糖が上がったり下がったりするおそれがある',
+      '血糖不安定リスク状態': '血糖値が変動するおそれがある',
+      '不安定な血糖値のリスク状態': '血糖値が変動するおそれがある',
       '嚥下障害': 'うまく飲み込めず、むせがある',
       '誤嚥リスク状態': '誤嚥（食べ物・唾液が気管に入る）のおそれがある',
       '体液量不足（脱水）': '体の水分が足りず、脱水がある',
@@ -2227,9 +2232,9 @@
             E(st, hg, 'causes', { evidence: '糖を作る働きが強まる' });
             E(labNode(g2), hg, 'supports');
 
-            const gv = N('glu_var', 'future_risk', 'これからも血糖が変動する可能性（高血糖・低血糖）', { source: 'knowledge', observed: false });
+            const gv = N('glu_var', 'future_risk', '血糖値の変動（高血糖・低血糖）が起こる可能性', { source: 'knowledge', observed: false });
             E(hg, gv, 'predicts', { predicted: true, evidence: '治療・食事量・薬の量の変化で血糖が上下する' });
-            E(gv, N('p_glu', 'nursing_problem', '血糖不安定リスク状態', { cat: 'skin' }), 'results_in', { predicted: true });
+            E(gv, N('p_glu', 'nursing_problem', '不安定な血糖値のリスク状態', { cat: 'skin' }), 'results_in', { predicted: true });
           }
         }
         const abx = drugs.find(d => /抗菌|抗生|ペニシリン|セフェム|セファロ|カルバペネム|マクロライド|キノロン|β-?ラクタム/.test(d.cls));
@@ -2385,11 +2390,11 @@
           if (gvN2 && noActItem) E(jstate, gvN2, 'contributes_to', { predicted: true, evidence: '低い値のまま対応が遅れると、低血糖が続くおそれがある' });
           E(jstate, N('p_mgmt2', 'nursing_problem', '非効果的健康自主管理（低血糖時の対応・注射部位の管理）', { cat: 'mgmt' }), 'results_in', { noBridge: true });
         }
-        const gv = N('glu_var', 'future_risk', 'これからも血糖が変動する可能性（高血糖・低血糖）', { source: 'knowledge', observed: false });
+        const gv = N('glu_var', 'future_risk', '血糖値の変動（高血糖・低血糖）が起こる可能性', { source: 'knowledge', observed: false });
         E(hg, gv, 'predicts', { predicted: true, evidence: '手術の侵襲・食事量・インスリンの量の変化で血糖が上下する' });
         // The ketoacidosis episode stays in the course (history explains the present) and is tied to the ongoing glucose risk, never dropped from the map.
         if (nodes.get('dm_dka')) E(nodes.get('dm_dka'), gv, 'predicts', { predicted: true, evidence: '一度ケトアシドーシスに至った経過があり、血糖の管理が崩れると再び起こりうる（過去の出来事）' });
-        E(gv, N('p_glu', 'nursing_problem', '血糖不安定リスク状態', { cat: 'skin' }), 'results_in', { predicted: true });
+        E(gv, N('p_glu', 'nursing_problem', '不安定な血糖値のリスク状態', { cat: 'skin' }), 'results_in', { predicted: true });
       }
 
       if (disease && /糖尿病/.test(dxLabel)) {
@@ -2406,7 +2411,7 @@
             from = nn;
             const painless = findItem(/痛くない|痛みの訴えはなし|NRS\s*0/, i => notDxS(i) && i !== ulcer) || (/痛みの訴えはなし|NRS\s*0/.test(ulcer.text) ? ulcer : null);
 
-            const unaware = N('dm_unaware', 'pathophysiology', '痛みを感じにくく、傷に気づかず放置した', { source: 'knowledge' });
+            const unaware = N('dm_unaware', 'pathophysiology', '感覚の低下で痛みを感じにくく、傷の悪化の危険を認識できないまま処置せずに経過した', { source: 'knowledge' });
             E(nn, unaware, 'causes', { evidence: '足の感覚が鈍く、傷が痛みとして伝わらない' });
             if (painless && painless !== ulcer) {
               const pn = N('dm_painless', 'symptom', `S：${short(painless, 60, /痛くない|痛み/)}`, { items: [painless], max: 60 });
@@ -2455,7 +2460,7 @@
           const gvN = nodes.get('glu_var');
           if (recheckNode && gvN) E(recheckNode, gvN, 'supports', { predicted: true, evidence: '補正で戻ったあとも、血糖は変動しうる（症状が消えたかは記録なし）' });
           if (gvN) E(hn, gvN, 'predicts', { predicted: true, evidence: '退院後も起こる可能性がある' });
-          else E(hn, N('p_glu', 'nursing_problem', '血糖不安定リスク状態', { cat: 'skin' }), 'results_in', { predicted: true });
+          else E(hn, N('p_glu', 'nursing_problem', '不安定な血糖値のリスク状態', { cat: 'skin' }), 'results_in', { predicted: true });
         }
 
         const stopItem = findItem(/自己中断|通院[^\n]{0,6}(?:中断|やめ)|内服[^\n]{0,6}不規則|飲み忘れ/);

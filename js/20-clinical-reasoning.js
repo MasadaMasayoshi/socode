@@ -1,10 +1,10 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.272'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
-    const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|荷重制限|下肢の手術/;
+    const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
     const CR_CTX_FRAIL = /(?:[7-9]\d)\s*歳|高齢|筋力|ふらつ|転倒歴|フレイル|サルコペニア|麻痺|歩行器|杖|要介護|MMT|骨折/;
     const CR_TOPICS = [
       { id: 'bowel', label: '便秘', needs: [3], plan: /便秘|排便|イレウス|腸管|消化管運動/,
@@ -33,7 +33,7 @@
       { id: 'nutrition', label: '栄養摂取量の不足', needs: [2], plan: /栄養|摂取|食事/,
         definition: '体が必要とする量の食事・水分を摂れていない状態',
         patho: '食事量が必要量を下回る状態が続くと、体内に蓄えられたエネルギーやたんぱく質が使われ、創傷治癒や筋力の回復が遅れる。ただし食事量が一時的に減っただけでは低栄養とは言えず、期間・体重・検査値を合わせて見る',
-        triggers: [{ label: '食事量が少ない', re: /(?:食事|摂取|食欲)[^。]{0,10}(?:半分|少な|低下|減|ない)|おなかすかない|残(?:す|した|食)/ }],
+        triggers: [{ label: '食事量が少ない', re: /(?:食事|摂取|食欲)[^。「」]{0,10}(?:半分|少な|低下|減|(?<!物足り|足り|変わら|問題)ない)|おなかすかない|残(?:す|した|食)/ }],
         findings: [{ label: '体重の減少', re: /体重[^。]{0,8}(?:減|低下)/ }, { label: '嚥下・むせ', re: /むせ|嚥下[^。]{0,4}(?:困難|障害|低下)/ }],
         causes: [{ label: '活動量が少なく食欲が出ない', re: /動いてない|おなかすかない|安静/ }, { label: '痛みによる食欲低下', re: /痛[^。]{0,10}食|食[^。]{0,10}痛/ }, { label: '悪心・嘔吐', re: /悪心|嘔気|嘔吐|吐き気/ }, { label: '食事内容・味が合わない', re: /味[^。]{0,6}(?:が薄い|がしない|が合わ)|おいしくない/ }],
         counter: [{ label: '自力で食事を摂取できる', re: /自力摂取|自分で(?:食べ|摂取)|摂取でき/, bearing: '食べる動作は保たれている' }],
@@ -61,10 +61,10 @@
       // expected before teaching, so the problem is the gap itself plus readiness to learn, never a lack of will.
       { id: 'knowledge', label: '療養生活に関する知識の不足', needs: [14], plan: /知識|指導|理解|学習/,
         definition: '回復や退院後の生活に必要な知識・技術を、まだ十分に持てていない状態',
-        patho: '初めての手術や入院では、動いてよい範囲や生活上の注意を知らないことが不安や行動の控えにつながる。説明や練習を重ねることで、自分で判断して行動できるようになる',
-        triggers: [{ label: '知りたいこと・わからないことの表明', re: /わから(?:ない|ず)|教えて|知りたい|どうすれば|気を付け(?:ないと|る)[^。]{0,8}(?:か|わから)/ }],
-        findings: [{ label: '術後の動作や治療についての質問', re: /いいの[?？]|大丈夫なの[?？]|しないかしら|ですか[?？]|でしょうか|のかな/ }],
-        causes: [{ label: '初めての入院・手術', re: /初めて/ }, { label: '鎮痛薬の使い方の思い込み', re: /我慢できなくなってから|痛み止め[^。]{0,10}我慢/ }, { label: '生活上の注意の指導が未実施', re: /指導を行う予定|今後指導|(?:説明|指導)(?:は)?(?:未|まだ)/ }, { label: '脱臼・転倒への不安', re: /ずれ|脱臼|怖|転倒/ }],
+        patho: '病気や治療、退院後の生活に必要な知識や技術が十分でないと、不安や自己管理のつまずきにつながる。説明や練習を重ねることで、自分で判断して行動できるようになる',
+        triggers: [{ label: '知りたいこと・わからないことの表明', re: /わから(?:ない|ず)|教えて|知りたい|どうすれば|気を付け(?:ないと|る)[^。]{0,8}(?:か|わから)/ }, { label: '覚えることへの負担の表明', re: /頭に入らない|覚えられな|覚えきれ|覚えることが多/ }],
+        findings: [{ label: '治療や生活についての質問', re: /いいの[?？]|大丈夫なの[?？]|しないかしら|ですか[?？]|でしょうか|のかな/ }],
+        causes: [{ label: '初めての入院・治療', re: /初めて/ }, { label: '鎮痛薬の使い方の思い込み', re: /我慢できなくなってから|痛み止め[^。]{0,10}我慢/, ctx: /術後|手術|疼痛|鎮痛|痛み止め/ }, { label: '生活上の注意の指導が未実施', re: /指導を行う予定|今後指導|(?:説明|指導)(?:は)?(?:未|まだ)/ }, { label: '脱臼・転倒への不安', re: /ずれ|脱臼|転倒/, ctx: CR_CTX_ORTHO }, { label: '低血糖や退院後の生活への不安', re: /低血糖[^。]{0,8}(?:怖|不安|心配)|(?:怖|不安|心配)[^。]{0,12}(?:家|退院|仕事)/ }],
         counter: [{ label: '理解力が保たれている', re: /理解(?:力)?(?:あり|良好)|理解している|理解できている/, bearing: '説明を受け止めて活かす力がある' }],
         info: [{ label: '理解力', re: /理解/ }, { label: '退院後の生活環境', re: /階段|2階|布団|一人暮らし|独居|住居|家の中/ }, { label: '学習への意欲', re: /頑張|教えて|知りたい|よくなって帰りたい/ }],
         note: '知識の不足は、意欲や意思の弱さとは区別する。説明を受ける前の不足は当然であり、本人の関心と理解力を手がかりに指導の時期と内容を決める。' },
@@ -87,7 +87,13 @@
         const ids = [];
         cards.forEach(c => String(c.text).normalize('NFKC').split(/[。\n]/).forEach(cl => {
           if (!def.re.test(cl)) return;
-          const aff = def.absence || mode === 'info' ? true : (typeof cvAffirmed === 'function' ? !!cvAffirmed(def.re, cl) : true);
+          let aff = def.absence || mode === 'info' ? true : (typeof cvAffirmed === 'function' ? !!cvAffirmed(def.re, cl) : true);
+          // v.290: 注意機構の否定の読み（「痛みの訴えはなし(NRS 0)」「痛くないから」）でも確かめる。その語の概念が否定されていれば、ある所見として数えない
+          if (aff && mode !== 'info' && !def.absence && typeof ctxFact === 'function') {
+            const m = cl.match(def.re); const k = m ? [...ctxFact(m[0]).concepts] : [];
+            const f = k.length ? ctxFact(cl) : null;
+            if (f && k.every(x => !f.abnormal.has(x) && (f.negated.has(x) || /NRS\s*[:：]?\s*0(?![.\d])/.test(cl)))) aff = false;
+          }
           if (mode === 'contra') { if (aff) ids.push(c.id); }
           else if (mode === 'neg') { if (!aff) ids.push(c.id); }
           else if (aff) ids.push(c.id);

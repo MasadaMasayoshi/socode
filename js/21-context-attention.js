@@ -4,11 +4,11 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.289'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
-      { key: 'pain', label: '疼痛', re: /疼痛|痛み|痛い|痛く|痛む|創痛|NRS|VAS|鎮痛|ロキソ|カロナール|アセリオ|PCA|レペタン|ボルタレン/, bad: /痛|NRS\s*[:：]?\s*[1-9]|VAS\s*[:：]?\s*[1-9]|鎮痛/ },
+      { key: 'pain', label: '疼痛', re: /疼痛|痛み|痛い|痛く|痛む|創痛|NRS|VAS|鎮痛|ロキソ|カロナール|アセリオ|PCA|レペタン|ボルタレン/, bad: /痛み|痛い|痛く|痛む|痛|NRS\s*[:：]?\s*[1-9]|VAS\s*[:：]?\s*[1-9]|鎮痛/ },
       { key: 'sleep', label: '睡眠', re: /睡眠|眠れ|眠い|入眠|中途覚醒|熟睡|不眠|眠剤|睡眠薬|マイスリー|レンドルミン|ベルソムラ|デエビゴ|寝つ/, bad: /眠れ(?:な|ず)|不眠|中途覚醒|入眠困難|寝つけ|寝付け|浅眠|眠剤|睡眠薬|マイスリー|レンドルミン|ベルソムラ|デエビゴ/ },
       { key: 'delirium', label: 'せん妄', re: /せん妄|見当識|不穏|つじつま|辻褄|幻視|興奮|ここはどこ|自己抜去|抜こうと/ },
       { key: 'leak', label: '縫合不全', re: /縫合不全|吻合部|リーク|排液(?:の)?(?:混濁|性状の変化)|膿性排液/ },
@@ -24,19 +24,19 @@
       { key: 'infection', label: '感染・炎症', re: /発熱|体温|BT|℃|CRP|WBC|白血球|発赤|熱感|感染|排膿|滲出/, bad: /発熱|(?:BT|体温|KT)\s*[:：]?\s*3[89]\.\d|CRP\s*[:：]?\s*(?:[3-9]|\d{2})(?:\.\d)?(?!\s*(?:以下|未満))|発赤|熱感|排膿|感染/ },
       { key: 'nutrition', label: '栄養', re: /食事|摂取|[0-9]割|Alb|アルブミン|TP|体重|BMI|食欲|経口|絶食|栄養/, bad: /(?:食事|摂取)[^。]{0,10}?[0-5]\s*割|摂取量?(?:の)?低下|食欲(?:不振|低下|がない|なし)|絶食|体重(?:の)?減少|Alb\s*[:：]?\s*(?:[0-2]\.\d|3\.[0-4])/ },
       { key: 'bowel', label: '排便', re: /排便|便秘|腸蠕動|腸音|腹部膨満|下剤|緩下|ガス|排ガス|マグミット|酸化マグネシウム/, bad: /便秘|排便(?:なし|がない|が?\s*\d\s*日(?:間)?(?:ない|なし))|腹部膨満|下剤|緩下剤|マグミット|酸化マグネシウム/ },
-      { key: 'urine', label: '排尿', re: /排尿|尿量|尿意|失禁|バルーン|尿道カテーテル|導尿|頻尿|残尿/, bad: /バルーン|尿道カテーテル|失禁|頻尿|残尿|尿閉|導尿/ },
+      { key: 'urine', label: '排尿', re: /排尿|尿量|尿意|失禁|バルーン|尿道カテーテル|導尿|頻尿|残尿|夜間[^。]{0,6}トイレ|夜中[^。]{0,6}トイレ|トイレに[^。]{0,4}起き/, bad: /バルーン|尿道カテーテル|失禁|頻尿|残尿|尿閉|導尿|夜間[^。]{0,6}トイレ|夜中[^。]{0,6}トイレ|トイレに[^。]{0,4}起き/ },
       { key: 'skin', label: '皮膚', re: /褥瘡|皮膚|仙骨|踵|圧迫|表皮剥離|ずれ|浮腫/, bad: /褥瘡|発赤|表皮剥離|浮腫|圧迫/ },
       { key: 'anxiety', label: '不安', re: /不安|心配|怖|こわ|恐|落ち込|緊張|気がかり/ },
-      { key: 'knowledge', label: '理解・学習', re: /理解|説明|知りたい|教えて|わから|分から|パンフレット|指導|覚え/, bad: /わから|分から|知りたい|教えて|理解(?:不足|が乏し|できな|していな)/ },
+      { key: 'knowledge', label: '理解・学習', re: /理解|説明|知りたい|教えて|わから|分から|パンフレット|指導|覚え|頭に入らない|覚えられな|覚えきれ|間違え/, bad: /わから|分から|知りたい|教えて|理解(?:不足|が乏し|できな|していな)|頭に入らない|覚えられな|覚えきれ|間違え/ },
       { key: 'family', label: '家族・社会', re: /家族|妻|夫|息子|娘|面会|キーパーソン|同居|独居|介護保険|サービス/, bad: /独居|介護|面会(?:なし|がない)/ },
       { key: 'selfcare', label: 'セルフケア', re: /更衣|清拭|入浴|シャワー|洗髪|整容|歯磨き|口腔|トイレ|介助|自立|見守り/, bad: /介助|できな|困難/ },
       { key: 'circulation', label: '循環', re: /血圧|脈拍|心拍|HR|Hb|ヘモグロビン|出血|貧血|頻脈/, bad: /貧血|出血|Hb\s*[:：]?\s*(?:[0-9]|1[01])\.\d|頻脈|血圧(?:の)?低下|起立性/ },
       { key: 'drain', label: 'ドレーン・ライン', re: /ドレーン|排液|点滴|ルート|ライン|カテーテル|チューブ/ },
       { key: 'med', label: '薬剤', re: /内服|投与|服用|処方|[0-9]\s*mg(?!\s*\/)|錠/ },
       { key: 'swallow', label: '嚥下', re: /嚥下|むせ|誤嚥|飲み込|とろみ|嚥下調整食/, bad: /むせ|誤嚥|飲み込(?:みにく|めな|みづら)|嚥下(?:困難|障害|機能の?低下)/ },
-      { key: 'fluid', label: '体液', re: /浮腫|むくみ|脱水|口渇|尿量|水分出納|IN\s*\/?\s*OUT|体重増加|ツルゴール|皮膚の乾燥/, bad: /浮腫|むくみ|脱水|口渇|尿量(?:の)?(?:減少|低下)|体重(?:が)?増加|ツルゴール(?:の)?低下/ },
+      { key: 'fluid', label: '体液', re: /浮腫|むくみ|脱水|口渇|尿量|水分出納|IN\s*\/?\s*OUT|多尿|体重増加|ツルゴール|皮膚の乾燥/, bad: /浮腫|むくみ|脱水|口渇|尿量(?:の)?(?:減少|低下)|体重(?:が)?増加|ツルゴール(?:の)?低下|多尿/ },
       { key: 'nausea', label: '悪心・嘔吐', re: /悪心|嘔気|吐き気|嘔吐|むかむか|制吐|気持ち悪|気分不快|ムカムカ/ },
-      { key: 'glucose', label: '血糖', re: /血糖|HbA1c|インスリン|低血糖|高血糖|BS\s*[:：]?\s*\d/, bad: /低血糖|高血糖|血糖(?:値)?(?:が)?(?:高|低|不安定)|HbA1c\s*[:：]?\s*(?:[7-9]|1\d)\.\d/ },
+      { key: 'glucose', label: '血糖', re: /血糖|HbA1c|インスリン|低血糖|高血糖|BS\s*[:：]?\s*\d/, bad: /低血糖|高血糖|血糖(?:値)?(?:が)?(?:高|低|不安定)|HbA1c\s*[:：]?\s*(?:[7-9]|1\d)\.\d|血糖[^。、]{0,12}?(?<![\d.])(?:[1-6]\d)\s*mg|血糖[^。、]{0,12}?(?<![\d.])(?:[2-9]\d\d)\s*mg/ },
       { key: 'joint', label: '関節の肢位', re: /脱臼|肢位|内旋|内転|屈曲|外転枕|荷重制限|人工骨頭|人工関節/, bad: /脱臼|内旋|内転|深く(?:曲げ|かが)|しゃが|あぐら|足を組/ },
     ];
     // 因果の辺（AがBを起こす・強める）。関連図・看護問題の要因の推定に使う一般的な知識。
@@ -52,7 +52,7 @@
       ['drain', 'infection'], ['urine', 'infection'], ['circulation', 'fall'], ['drain', 'delirium'],
       ['age', 'swallow'], ['delirium', 'swallow'], ['swallow', 'nutrition'], ['swallow', 'resp'],
       ['nausea', 'nutrition'], ['nausea', 'fluid'], ['med', 'nausea'], ['surgery', 'nausea'], ['bowel', 'nausea'],
-      ['nutrition', 'fluid'], ['infection', 'fluid'], ['circulation', 'fluid'],
+      ['nutrition', 'fluid'], ['infection', 'fluid'], ['circulation', 'fluid'], ['glucose', 'fluid'], ['glucose', 'urine'],
       ['surgery', 'leak'], ['nutrition', 'leak'], ['glucose', 'leak'], ['infection', 'leak'], ['circulation', 'leak'],
       ['chemo', 'nausea'], ['chemo', 'infection'], ['chemo', 'nutrition'], ['chemo', 'circulation'], ['chemo', 'skin'], ['chemo', 'anxiety'], ['chemo', 'mobility'],
       ['nutrition', 'glucose'], ['med', 'glucose'], ['infection', 'glucose'], ['surgery', 'glucose'],
@@ -79,6 +79,8 @@
     const CTX_ANTICIP = /^[^、。]{0,12}?(?:予防|対策|防止|に注意|しないよう|を防ぐ|リスク|危険|可能性|おそれ|恐れ|を起こさない)/;
     const CTX_WORRY = /思うと|心配|不安|怖|こわ|どうしよう|かな[」。？?]|ないか[な」。？?]|気がかり|恐/;
     const CTX_PLANLIKE = /^\s*(?:#?\d+[.．)）]|[・●○◎]|(?:看護)?計画[:：]|目標[:：]|方針[:：]|OP[:：]|TP[:：]|EP[:：]|CP[:：])\s*[^。]{0,60}(?:予防|への対応|の指導|援助|を促す|を行う|を図る|に努める|計画)/;
+    // 番号付きの計画の行（「3. 転倒予防、起立性低血圧への対応」）：予防・対応・指導を並べた行は事実ではない
+    const CTX_PLAN_NOTE = /^\s*\d+[.．]\s*[^。]{0,40}(?:予防|対応|指導)(?:[、。]|$)/;
     function ctxNorm(t) { return String(t == null ? '' : t).normalize('NFKC'); }
     function ctxBigrams(t) {
       const s = ctxNorm(t).replace(/[\s、。・（）()「」:：/／]/g, '');
@@ -117,7 +119,7 @@
         else if (!live(c.re, text) && c.key !== 'age' && c.key !== 'surgery') negated.add(c.key);
       });
       // 記録の中の計画・方針の行（「3. 転倒予防、起立性低血圧への対応」）は、患者に起きている事実ではないので「異常」に数えない
-      if (CTX_PLANLIKE.test(text)) abnormal.clear();
+      if (CTX_PLANLIKE.test(text) || CTX_PLAN_NOTE.test(text)) abnormal.clear();
       return { id: item ? item.id : null, item, text, type: item ? item.type : null, day: ctxDayOf(text, item), concepts, negated, abnormal, grams: ctxBigrams(text) };
     }
     function ctxConceptsOf(text) { return ctxFact(text).concepts; }
@@ -246,7 +248,23 @@
       });
       return { day, kind };
     }
-    function ctxDayWord(d) { return d === null || d === undefined ? '' : d <= -100 ? '入院前' : d <= -50 ? '入院時' : d === 0 ? '手術当日' : `術後${d}日目`; }
+    // 時期の言い方：術後の記録なら「術後N日目」、入院N日目の記録なら「入院N日目」（手術をしていない患者に「術後」と書かない）
+    function ctxDayKind(f) {
+      const t = ctxNorm([f && f.item && f.item.timestamp, f && f.text].filter(Boolean).join(' '));
+      if (/術後|POD|手術当日|術当日/.test(t)) return '術後';
+      if (/産褥|産後/.test(t)) return '産褥';
+      if (/病日/.test(t)) return '病日';
+      return '入院';
+    }
+    function ctxDayWord(d, kind = '術後') {
+      if (d === null || d === undefined) return '';
+      if (d <= -100) return '入院前';
+      if (d <= -50) return '入院時';
+      if (kind === '術後') return d === 0 ? '手術当日' : `術後${d}日目`;
+      if (kind === '病日') return `第${d}病日`;
+      if (kind === '産褥') return `産褥${d}日目`;
+      return `入院${d}日目`;
+    }
     // 変化（自己注意を時間方向に使う）：同じ測定の最初と最後を比べ、改善・悪化を文にする。
     function ctxTrends(sources) {
       const facts = (sources || []).map(s => (s && s.grams ? s : ctxFact(s))).filter(f => f.day !== null);
@@ -254,10 +272,10 @@
       CTX_MEASURES.forEach(ms => {
         const pts = [];
         facts.forEach(f => {
-          const re = new RegExp(ms.re.source, 'g'); let m;
+          const re = new RegExp(ms.re.source, 'g'); let m; const kind = ctxDayKind(f);
           while ((m = re.exec(f.text))) {
             const c = ms.cond ? (f.text.slice(m.index + m[0].length).match(CTX_COND) || [])[1] || '' : '';
-            pts.push({ day: f.day, v: Number(m[1]), id: f.id, cond: c === 'RA' ? '室内気' : c === '体動' || c === '体位変換' || c === '離床' || c === 'リハビリ' ? '動作' : c });
+            pts.push({ day: f.day, kind, v: Number(m[1]), id: f.id, cond: c === 'RA' ? '室内気' : c === '体動' || c === '体位変換' || c === '離床' || c === 'リハビリ' ? '動作' : c });
           }
         });
         // 同じ条件の値が一番多くそろう組を使う（条件の違う値どうしは比べない）
@@ -274,11 +292,11 @@
         const condW = a.cond ? `${a.cond}時の` : '';
         const good = (b.v - a.v) * ms.better > 0;
         const unit = ms.unit ? ms.unit : ms.name === 'SpO2' ? '%' : ms.name === '体温' ? '℃' : ms.name === '食事摂取量' ? '割' : ms.name === '歩行距離' ? 'm' : '';
-        const WORDS = { NRS: ['痛みは軽くなっている', '痛みは強くなっている'], 体温: ['熱は下がってきている', '熱が上がってきている'], SpO2: ['酸素化は改善している', '酸素化が低下している'],
-          CRP: ['炎症は落ち着いてきている', '炎症が強まっている'], 食事摂取量: ['食べられる量が増えている', '食べられる量が減っている'], 歩行距離: ['歩ける距離が延びている', '歩ける距離が短くなっている'] };
+        const WORDS = { NRS: ['痛みは軽くなっている', '痛みは強くなっている'], 体温: ['解熱傾向にある', '体温が上昇している'], SpO2: ['酸素化は改善している', '酸素化が低下している'],
+          CRP: ['炎症所見は改善傾向にある', '炎症所見が強まっている'], 食事摂取量: ['食べられる量が増えている', '食べられる量が減っている'], 歩行距離: ['歩ける距離が延びている', '歩ける距離が短くなっている'] };
         const word = (WORDS[ms.name] || ['良い方向に変化している', '悪い方向に変化している'])[good ? 0 : 1];
         out.push({ key: ms.key, name: ms.name, good, ids: [a.id, b.id].filter(x => x !== null && x !== undefined),
-          sentence: `${condW}${ms.name}は${ctxDayWord(a.day)}の${a.v}${unit}から${ctxDayWord(b.day)}の${b.v}${unit}へ変わり、${word}` });
+          sentence: `${condW}${ms.name}は${ctxDayWord(a.day, a.kind)}の${a.v}${unit}から${ctxDayWord(b.day, b.kind)}の${b.v}${unit}へ変わり、${word}` });
       });
       return out;
     }
