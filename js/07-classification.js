@@ -2,7 +2,7 @@
 // Source structure and identity rules precede learned preferences; creation does not vote.
 // Preserve meaningful source fragments, S/O context, dates and separate admission periods.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['07'] = 'v.260'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['07'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
 
     const FAMILY_HISTORY_DISEASE_CONTEXT_REGEX =
       /(祖父|祖母|父|母|兄|姉|弟|妹|叔父|叔母|伯父|伯母)を?[^。、]{0,20}(がん|癌)[^。]{0,15}(亡くな|亡くし|他界|死去)/;
@@ -521,6 +521,7 @@
 
           if (!unitInfo) return cleaned;
           const { value, unit, note } = unitInfo;
+          if (unitInfo.unknownUnit) return `${match[1]}${alias} ${value}${flag}（単位の記載なし）`;
           const shownUnit = unit || info.unit;
           const noteText = note ? ` (${note})` : '';
 
@@ -554,6 +555,7 @@
       RBC: { '×10^6/μL': 100 }
     };
 
+    const LAB_UNIT_VARIES = new Set(['Dダイマー']);
     const LAB_PLAUSIBLE_WITHOUT_UNIT = { WBC: [100, 300000], Plt: [0.1, 200], RBC: [50, 1000], Hb: [1, 30], CRP: [0, 60] };
     function formatConvertedNumber(v) {
       const abs = Math.abs(v);
@@ -568,6 +570,8 @@
       if (!Number.isFinite(num)) return null;
       const u = normalizeLabUnit(writtenUnit);
       if (!u) {
+        // v.283: 施設で単位が異なる検査（Dダイマー: μg/mL・ng/mL・mg/L など）は、単位の記載がないとき単位を補わず、基準値とも比べない
+        if (LAB_UNIT_VARIES.has(key)) return { value: rawValue, unit: '', unknownUnit: true, note: `単位の記載がないため、${LAB_STANDARDS[key] ? LAB_STANDARDS[key].unit : '標準の単位'}と仮定して比べています` };
         const range = LAB_PLAUSIBLE_WITHOUT_UNIT[key];
         if (range && (num < range[0] || num > range[1])) return null;
         return { value: rawValue, unit: '' };

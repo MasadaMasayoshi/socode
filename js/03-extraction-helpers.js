@@ -1,7 +1,7 @@
 // Local record extraction. Preserve source wording, units, timestamps and admission context.
 // Headings supply context; narrative numbers are not automatically laboratory measurements.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['03'] = 'v.281'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['03'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
     // ==========================================================================
 
     // ------------------------------------------------------------------------
@@ -44,7 +44,9 @@
       const guard = /^[A-Za-z]/.test(key) ? '(?<![A-Za-zァ-ヶー])' : '';
 
       const flagSuffix = '(?:\\s*[↑↓]|\\s+[HL](?![A-Za-z0-9]))?';
-      return `${guard}${escapeRegExp(key)}\\s*${numPattern}${unitSuffix}${flagSuffix}`;
+      // v.283: 「CRP 1.5以下」のような上限・下限の表記は、実測値ではなく範囲の記載として一続きのまま取り出す
+      const cmpSuffix = '(?:\\s*(?:以下|未満|以上|超))?';
+      return `${guard}${escapeRegExp(key)}\\s*${numPattern}${unitSuffix}${cmpSuffix}${flagSuffix}`;
     }).concat([
 
       '体温\\s*\\d{2}(?:\\.\\d)?\\s*(?:℃|°C|°c|度(?:\\s*\\d\\s*分)?)?(?:\\s*[(（](?:腋窩|腋下|口腔|鼓膜|直腸|耳)[)）])?',

@@ -1,6 +1,6 @@
 // Japanese document exports. Preserve source/evidence distinctions and printable patient ownership.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['06'] = 'v.281'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['06'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
     // ==========================================================================
 
     // ------------------------------------------------------------------------
@@ -565,7 +565,7 @@ ${ai ? `<div class="page-break"></div>${ai}` : ''}
         }
         // plan mentions findings absent from records
         const body = [p.goalShort, p.goalLong, ...(p.op || []), ...(p.tp || []), ...(p.ep || [])].join('\n').normalize('NFKC');
-        [[/創部痛|創痛/, /創/, '創部の痛み'], [/ドレーン排液/, /ドレーン/, 'ドレーンの記録'], [/ストーマ/, /ストーマ|ストマ|人工肛門/, 'ストーマの記録']].forEach(([bre, rre, label]) => {
+        [[/創部痛|創痛/, /創/, '創部の痛み'], [/ドレーン排液/, /ドレーン|ドレン|SB\s*チューブ|J-?VAC|ペンローズ|(?:創部|術後|術野)[^。]{0,8}排液|排液量|排液[:：]?\s*\d/, 'ドレーンの記録'], [/ストーマ/, /ストーマ|ストマ|人工肛門/, 'ストーマの記録']].forEach(([bre, rre, label]) => {
           if (rec && bre.test(body) && !(rre.test(rec) && (label !== '創部の痛み' || /創.{0,6}痛|痛.{0,6}創/.test(rec)))) add('planBeyondRecords', nm, `計画に「${label}」への内容がありますが、記録に${label}が見当たりません`, '記録にある所見に合わせて計画を見直すか、所見を確認して記録に追加してください', label);
         });
         // duplicates within plan / across plans

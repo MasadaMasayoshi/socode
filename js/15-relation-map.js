@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.282'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -49,7 +49,7 @@
       { s: /心拍出量の低下|肺うっ血/, t: /呼吸困難|息切れ|酸素化|SpO2/, step: '肺に水分がたまり酸素の取り込みが妨げられる', why: '' },
       { s: /貧血|出血による/, t: /活動耐性|ふらつ|転倒|体動の制限/, step: '全身へ運ぶ酸素が減る（疲れやすさ・ふらつきが出やすい）', why: 'ヘモグロビンが少ないと、体へ運ぶ酸素が減る。疲れ・ふらつきが記録にないときは「出やすい」にとどめる' },
       { s: /認知症|せん妄|脳機能の一時的な低下/, t: /転倒|転落|自己抜去/, step: '危険の判断やナースコールで人を呼ぶことが難しい', why: '' },
-      { s: /\d+歳|高齢|加齢/, t: /転倒|転落/, step: '筋力・バランス・視力の低下', why: '' },
+      { s: /\d+歳|高齢|加齢/, t: /転倒|転落/, step: '加齢による筋力・バランス・視力の低下の可能性（確認された所見ではなく、高齢者に起こりやすい変化）', why: '' },
       { s: /手術|入院|診断|生活の変化/, t: /家族の不安/, step: '家族が介護や今後の生活の見通しを持てない', why: '' },
       { s: /手術|入院|診断|生活の変化/, t: /不安/, step: '先の見通しが立たない・これまでの生活や役割を続けられるかの心配', why: '' },
       { s: /ステロイド|プレドニゾロン|免疫抑制/, t: /感染/, step: '免疫を担う細胞の働きが薬で抑えられる', why: '病原体を排除する力が落ち、感染しやすく治りにくい' },
@@ -1905,6 +1905,8 @@
             factorRecords.filter(i => i !== dxText[0] && !/家族歴/.test(`${i.fieldLabel || ''}${i.text}`) && !rmIsFamilySpeech(i.text) && rmPositiveMatch(matchRe, i.text)).forEach((it, index) => {
               const match = rmPositiveMatch(matchRe, it.text);
               const phrase = String(it.text).split(/[。\n]/).find(s => rmPositiveMatch(matchRe, s)) || it.text;
+              // v.283: 「転倒の不安」「転倒予防」「転倒のリスク」は、受傷後の不安・対策の記載であって、病気の原因となった出来事ではない（因果の向きを逆にしない）
+              { const pm = rmPositiveMatch(matchRe, phrase); if (pm && /^[^。、]{0,4}(?:不安|心配|怖|恐|予防|リスク|防止|対策|しないか)/.test(String(phrase).normalize('NFKC').slice(pm.index + pm[0].length))) return; }
               const fact = B(/喫煙|タバコ|たばこ/.test(match[0]) ? 'smoking' : 'factor', it, phrase.replace(/^[^:：]{1,8}[:：]\s*/, ''), evidenceKey(phrase));
               const mid = N(`factor_mid_${k}`, 'pathophysiology', f.mid, { source: 'knowledge' });
               E(fact, mid, 'contributes_to', { evidence: `原文の要因：${it.text}` });

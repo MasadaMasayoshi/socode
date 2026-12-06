@@ -1,7 +1,7 @@
 // Evidence-based local assessment and laboratory trends. Evaluate admission periods separately.
 // Exclude inactive/AI-proposed evidence; retain units, source uncertainty and chronological ordering.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['08'] = 'v.271'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['08'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
     // ==========================================================================
 
     // ------------------------------------------------------------------------
@@ -156,6 +156,7 @@
           const std = key && LAB_STANDARDS[key];
           if (!std) continue;
 
+          if (/^\s*(?:以下|未満|以上|超)/.test(text.slice(mm.index + mm[0].length))) { undetermined.push({ label: written, text, reason: '「以下」「未満」などの範囲の表記で、実測値ではないため評価していません', timestamp: item.timestamp }); continue; }
           const resolved = resolveLabUnit(key, mm[2], mm[3] || '');
           if (!resolved) { undetermined.push({ label: written, text, reason: mm[3] ? `単位（${mm[3]}）を基準値の単位（${std.unit}）に換算できません` : '単位が書かれておらず、値の大きさから単位を決められません', timestamp: item.timestamp }); continue; }
           const value = toNumber(resolved.value);
@@ -1728,7 +1729,7 @@
       const u = normalizeLabUnit(m[3] || '');
 
       let valueStd = null, unitOk = true;
-      if (!u) { valueStd = rec.value; rec.unit = ''; }
+      if (!u) { valueStd = (typeof LAB_UNIT_VARIES !== 'undefined' && LAB_UNIT_VARIES.has(key)) || /^\s*(?:以下|未満|以上|超)/.test(rest) ? null : rec.value; rec.unit = ''; }
       else {
         const resolved = resolveLabUnit(key, m[2], m[3] || '');
         if (resolved) { valueStd = labValNum(resolved.value); rec.unit = resolved.unit || std.unit; }
