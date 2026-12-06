@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.286'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.287'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -76,6 +76,7 @@
     let CTX_NEG = /^\s*(?:[はもがの]\s*)?(?:(?:使用|訴え|内服|自覚|出現|増強|症状)(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|消失|抜去|終了|中止|離脱)/;
 
     const CTX_WORRY = /思うと|心配|不安|怖|こわ|どうしよう|かな[」。？?]|ないか[な」。？?]|気がかり|恐/;
+    const CTX_PLANLIKE = /^\s*(?:#?\d+[.．)）]|[・●○◎]|(?:看護)?計画[:：]|目標[:：]|方針[:：]|OP[:：]|TP[:：]|EP[:：]|CP[:：])\s*[^。]{0,60}(?:予防|への対応|の指導|援助|を促す|を行う|を図る|に努める|計画)/;
     function ctxNorm(t) { return String(t == null ? '' : t).normalize('NFKC'); }
     function ctxBigrams(t) {
       const s = ctxNorm(t).replace(/[\s、。・（）()「」:：/／]/g, '');
@@ -113,6 +114,8 @@
         if (live(c.bad || c.re, text)) abnormal.add(c.key);
         else if (!live(c.re, text) && c.key !== 'age' && c.key !== 'surgery') negated.add(c.key);
       });
+      // 記録の中の計画・方針の行（「3. 転倒予防、起立性低血圧への対応」）は、患者に起きている事実ではないので「異常」に数えない
+      if (CTX_PLANLIKE.test(text)) abnormal.clear();
       return { id: item ? item.id : null, item, text, type: item ? item.type : null, day: ctxDayOf(text, item), concepts, negated, abnormal, grams: ctxBigrams(text) };
     }
     function ctxConceptsOf(text) { return ctxFact(text).concepts; }
@@ -282,12 +285,8 @@
     // 提案は決まった書式の行（下の ctxProposalGuideText）で書き、学習データ管理から貼り付け・読み込みで取り込む。
     // 取り込んだ提案はこのブラウザに保存され、組み込みの知識（上の表）に毎回重ねて使う。提案を消せば元に戻る。
     // ==========================================================================
-    const CTX_BASE = {
-      concepts: CTX_CONCEPTS.map(c => Object.assign({}, c)),
-      causes: CTX_CAUSES.map(e => e.slice()),
-      measures: CTX_MEASURES.map(m => Object.assign({}, m)),
-      neg: CTX_NEG
-    };
+    // 組み込みの知識（下の CTX_BUILTIN_KNOWLEDGE を重ねたあとの状態）。取り込んだ提案を消したときは、ここへ戻る。
+    let CTX_BASE = null;
     const CTX_PROPOSALS_KEY = 'nursing_ctx_proposals';
     const CTX_DIR = { '小さいほど良い': -1, '低いほど良い': -1, '少ないほど良い': -1, '大きいほど良い': 1, '高いほど良い': 1, '多いほど良い': 1 };
     function ctxEsc(w) { return String(w).normalize('NFKC').replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
@@ -328,10 +327,12 @@
     }
     // 組み込みの知識に提案を重ねる（毎回、組み込みの状態から作り直すので、同じ提案を何度入れても結果は同じ）。
     function ctxApplyProposals(list) {
-      CTX_CONCEPTS.length = 0; CTX_BASE.concepts.forEach(c => CTX_CONCEPTS.push(Object.assign({}, c)));
-      CTX_CAUSES.length = 0; CTX_BASE.causes.forEach(e => CTX_CAUSES.push(e.slice()));
-      CTX_MEASURES.length = 0; CTX_BASE.measures.forEach(m => CTX_MEASURES.push(Object.assign({}, m)));
-      CTX_NEG = CTX_BASE.neg;
+      if (CTX_BASE) {
+        CTX_CONCEPTS.length = 0; CTX_BASE.concepts.forEach(c => CTX_CONCEPTS.push(Object.assign({}, c)));
+        CTX_CAUSES.length = 0; CTX_BASE.causes.forEach(e => CTX_CAUSES.push(e.slice()));
+        CTX_MEASURES.length = 0; CTX_BASE.measures.forEach(m => CTX_MEASURES.push(Object.assign({}, m)));
+        CTX_NEG = CTX_BASE.neg;
+      }
       const applied = [], skipped = [];
       const join = (re, words) => new RegExp(`${re ? re.source + '|' : ''}${words.map(ctxEsc).join('|')}`);
       (list || []).forEach(p => {
@@ -395,8 +396,166 @@
         ''
       ].join('\n');
     }
+    // 組み込みの知識（看護・臨床の一般知識）。修正提案と同じ書式で書き、ここに足していけば全体に効く。
+    // 薬剤の種類・疾患を概念として持ち、それが起こしやすい問題への因果を持つ（記録に薬や病名があれば、問題の要因として選ばれる）。
+    const CTX_BUILTIN_KNOWLEDGE = `概念：疼痛｜語：圧痛、叩打痛、自発痛、体動時痛、疼痛時指示、頓用の鎮痛薬、トラマール、トラムセット、オキシコンチン、オキノーム、フェンタニル、モルヒネ、ペンタジン、ソセゴン、セレコックス、リリカ｜異常：圧痛、叩打痛、自発痛、体動時痛、顔をしかめ、さすっている
+概念：睡眠｜語：不眠時指示、昼夜逆転、日中の傾眠、夜間覚醒、入眠剤、ハルシオン、ブロチゾラム、ゾルピデム、ルネスタ、ロゼレム、リスミー｜異常：昼夜逆転、日中の傾眠、夜間覚醒、何度も目が覚め、寝つけない、眠りが浅
+概念：せん妄｜語：CAM、DST、大声、ライン類を触る、点滴を触る、つじつまが合わない、落ち着きがない、徘徊、帰宅願望｜異常：大声、ライン類を触る、点滴を触る、つじつまが合わない、落ち着きがない、徘徊、帰宅願望
+概念：呼吸｜語：呼吸数、RR、副雑音、ラ音、肺雑音、努力呼吸、起座呼吸、チアノーゼ、喀痰、吸引、ネブライザー、ネーザル、カニューレ、リザーバー、喘息、ピークフロー｜異常：副雑音、ラ音、肺雑音、努力呼吸、起座呼吸、チアノーゼ、喀痰、吸引、肩呼吸、呼吸困難
+概念：感染・炎症｜語：悪寒、戦慄、膿、PCT、プロカルシトニン、培養、抗菌薬、抗生剤、セファゾリン、セフトリアキソン、メロペネム、バンコマイシン、レボフロキサシン｜異常：悪寒、戦慄、膿、培養陽性、抗菌薬投与中、抗生剤投与中
+概念：栄養｜語：経管栄養、胃瘻、PEG、TPN、IVH、中心静脈栄養、エンシュア、補食、栄養補助食品、食事量、喫食率、るい痩、痩せ｜異常：るい痩、痩せ、体重減少、食べられない、残す、喫食率の低下、補食
+概念：排便｜語：腹鳴、排便コントロール、浣腸、摘便、ラキソベロン、センノシド、プルゼニド、グリセリン浣腸、モビコール、アミティーザ、リンゼス、下痢、軟便、水様便、宿便｜異常：浣腸、摘便、下痢、水様便、宿便、硬便、残便感、腹満
+概念：排尿｜語：膀胱留置カテーテル、ウロバッグ、尿道留置、排尿困難、尿意切迫、夜間頻尿、ポータブルトイレ、尿器、おむつ、紙パンツ、パッド｜異常：排尿困難、尿意切迫、夜間頻尿、おむつ、紙パンツ、尿路感染
+概念：転倒｜語：転倒歴、転倒転落アセスメント、離床センサー、センサーマット、ナースコールを押さず、立ち上がろうと｜異常：転倒歴、ナースコールを押さず、立ち上がろうと、一人で歩こうと
+概念：活動・移動｜語：バーセル、Barthel、FIM、ROM、可動域、拘縮、廃用、筋力低下、歩行器歩行、T字杖、シルバーカー、ベッド上、端座位、立ち上がり｜異常：拘縮、廃用、筋力低下、可動域制限、立ち上がれない、歩けない、全介助、一部介助
+概念：皮膚｜語：OHスケール、ブレーデン、DESIGN、スキンテア、MDRPU、おむつかぶれ、湿潤、骨突出、体圧分散｜異常：スキンテア、MDRPU、おむつかぶれ、湿潤、骨突出、びらん、水疱、潰瘍
+概念：不安｜語：涙ぐ、落ち着かない、表情が硬、表情は硬、眠れないほど、ため息｜異常：涙ぐ、落ち着かない、表情が硬、表情は硬、ため息
+概念：家族・社会｜語：介護者、主介護者、老老介護、介護度、要介護、要支援、ケアマネ、訪問看護、デイサービス、退院調整、MSW｜異常：老老介護、主介護者がいない、介護者の負担、介護疲れ
+概念：循環｜語：BP、不整脈、心房細動、AF、期外収縮、起立性低血圧、ショック、ふらつき、動悸、冷汗、末梢冷感｜異常：不整脈、心房細動、期外収縮、起立性低血圧、ショック、動悸、冷汗、末梢冷感、血圧低下
+概念：体液｜語：BNP、NT-proBNP、BUN、eGFR、飲水制限、水分制限、塩分制限、体重測定｜異常：BNP高値、体重増加、飲水過多、尿量減少、乏尿
+概念：オピオイド｜語：オキシコンチン、オキノーム、フェンタニル、モルヒネ、トラマール、トラムセット、ナルサス、ナルラピド、タペンタ、レペタン、PCA
+概念：睡眠薬・抗不安薬｜語：睡眠薬、眠剤、入眠剤、ハルシオン、ブロチゾラム、レンドルミン、ゾルピデム、マイスリー、ルネスタ、デパス、ソラナックス、ワイパックス、セルシン
+概念：降圧薬・利尿薬｜語：降圧薬、利尿薬、アムロジピン、ニフェジピン、エナラプリル、カンデサルタン、オルメサルタン、フロセミド、ラシックス、スピロノラクトン、アルダクトン、トルバプタン、サムスカ
+概念：抗凝固薬・抗血小板薬｜語：抗凝固、抗血小板、ワーファリン、ワルファリン、エリキュース、イグザレルト、リクシアナ、プラザキサ、ヘパリン、バイアスピリン、プラビックス、クロピドグレル
+概念：ステロイド・免疫抑制薬｜語：ステロイド、プレドニン、プレドニゾロン、デカドロン、デキサメタゾン、メドロール、免疫抑制
+概念：心不全｜語：心不全、うっ血、肺うっ血、胸水、EF低下、陳旧性心筋梗塞、弁膜症
+概念：慢性呼吸器疾患｜語：COPD、慢性閉塞性肺疾患、肺気腫、間質性肺炎、在宅酸素、HOT
+概念：糖尿病｜語：糖尿病、DM、糖尿病性、2型糖尿病、1型糖尿病
+概念：認知症｜語：認知症、アルツハイマー、MMSE、HDS-R、もの忘れ、物忘れ
+概念：骨折｜語：骨折、大腿骨頸部、転子部、圧迫骨折、ギプス、牽引
+概念：がん｜語：癌、胃がん、肺がん、大腸がん、乳がん、膵がん、肝がん、食道がん、前立腺がん、がん性、悪性腫瘍、転移、腫瘍マーカー、緩和ケア、余命
+概念：腎機能障害｜語：腎不全、CKD、透析、シャント、eGFR低下
+因果：オピオイド → 排便
+因果：オピオイド → 悪心・嘔吐
+因果：オピオイド → せん妄
+因果：オピオイド → 呼吸
+因果：オピオイド → 転倒
+因果：睡眠薬・抗不安薬 → 転倒
+因果：睡眠薬・抗不安薬 → せん妄
+因果：降圧薬・利尿薬 → 転倒
+因果：降圧薬・利尿薬 → 体液
+因果：降圧薬・利尿薬 → 排尿
+因果：抗凝固薬・抗血小板薬 → 循環
+因果：ステロイド・免疫抑制薬 → 感染
+因果：ステロイド・免疫抑制薬 → 血糖
+因果：ステロイド・免疫抑制薬 → 皮膚
+因果：心不全 → 体液
+因果：心不全 → 呼吸
+因果：心不全 → 活動
+因果：心不全 → 睡眠
+因果：慢性呼吸器疾患 → 呼吸
+因果：慢性呼吸器疾患 → 活動
+因果：慢性呼吸器疾患 → 栄養
+因果：慢性呼吸器疾患 → 不安
+因果：糖尿病 → 血糖
+因果：糖尿病 → 感染
+因果：糖尿病 → 皮膚
+因果：糖尿病 → 縫合不全
+因果：糖尿病 → 理解
+因果：認知症 → せん妄
+因果：認知症 → 転倒
+因果：認知症 → 理解
+因果：認知症 → セルフケア
+因果：認知症 → 栄養
+因果：骨折 → 疼痛
+因果：骨折 → 活動
+因果：骨折 → 安静
+因果：骨折 → 転倒
+因果：骨折 → 静脈血栓
+因果：がん → 栄養
+因果：がん → 疼痛
+因果：がん → 不安
+因果：がん → 静脈血栓
+因果：がん → 活動
+因果：腎機能障害 → 体液
+因果：腎機能障害 → 循環
+因果：腎機能障害 → 理解
+因果：高齢 → 排便
+因果：高齢 → 理解
+因果：安静 → 睡眠
+因果：排尿 → 睡眠
+因果：呼吸 → 睡眠
+因果：悪心・嘔吐 → 不安
+測定：栄養｜Alb｜大きいほど良い｜差：0.3
+測定：循環｜Hb｜大きいほど良い｜差：1
+測定：体液｜BNP｜小さいほど良い｜差：100
+測定：活動｜FIM｜大きいほど良い｜差：5
+測定：活動｜BI｜大きいほど良い｜差：10
+測定：呼吸｜呼吸数｜小さいほど良い｜差：4
+概念：呼吸｜語：息切れ、室内気、RA、ルームエア、room air、酸素化
+概念：排尿｜語：膀胱留置
+概念：栄養｜語：主食、副食、常食、全粥、五分粥、軟菜、刻み食、ミキサー食、配膳
+概念：家族・社会｜語：一人暮らし、独居、長女、長男、次女、次男、配偶者、迷惑をかけ、仕事、復職、職場｜異常：迷惑をかけ、独居、一人暮らし
+概念：セルフケア｜語：陰部洗浄、部分清拭、全身清拭、足浴、手浴、口腔ケア、洗面、ひげそり、爪切り
+概念：活動・移動｜語：理学療法士、作業療法士、見守り、手すり、平行棒、上下肢、上肢、下肢筋力
+概念：静脈血栓｜語：足関節の底背屈、底背屈運動、カーフパンプ
+因果：安静 → 疼痛
+否定：みとめず、認められない、無く、ないとのこと、ないと話す、ないです、ありません`;
+    (function ctxLoadBuiltinKnowledge() {
+      const { proposals, errors } = ctxParseProposals(CTX_BUILTIN_KNOWLEDGE);
+      const r = ctxApplyProposals(proposals);
+      if ((errors.length || r.skipped.length) && typeof console !== 'undefined') console.warn('組み込み知識の読めない行', errors, r.skipped);
+      CTX_BASE = { concepts: CTX_CONCEPTS.map(c => Object.assign({}, c)), causes: CTX_CAUSES.map(e => e.slice()), measures: CTX_MEASURES.map(m => Object.assign({}, m)), neg: CTX_NEG };
+    })();
     try { const saved = ctxLoadProposals(); if (saved.length) ctxApplyProposals(saved); } catch (e) { /* 提案がなくても組み込みの知識で動く */ }
     // 学習データ管理の「修正提案を貼り付け」（クリップボードの文章）と、読み込み（.txt）の取り込み
+    // ==========================================================================
+    // 記録からの学習（v.287）：このブラウザの全患者の記録を読み、辞書にない語のうち、ある概念と同じ文に
+    // くり返し出る語を「概念の語」の候補に、別々の患者で何度も一緒に問題として出る概念の組を「因果」の候補にする。
+    // 候補は修正提案と同じ書式で示し、利用者が承認したものだけを取り込む（自動では変えない）。
+    // ==========================================================================
+    const CTX_LEARN_STOP = /^(?:患者|本人|家族|看護師|医師|本日|今日|昨日|明日|午前|午後|日中|夜間|入院|退院|術後|術前|手術|病棟|病室|自宅|状態|様子|経過|記録|情報|確認|観察|実施|継続|予定|指示|変化|程度|自分|以前|現在|今回|前日|翌日|毎日|時間|全体|必要|可能|問題|生活|対応|説明|会話|表情|声かけ|看護|援助|計画|評価|目標|理由|内容|場合|特に|一部|全部|部分|左右|右側|左側|上肢|下肢|その他|なし|あり|ナース|ベッド|トイレ|テレビ|カーテン|スタッフ|リハビリ|ケア|コール|ナースコール|サイン|良好|不良|身長|検温|男性|女性|主治医|徴候|状況|日目|入院前|入院後|入院時|時頃|前後|以上|以下|程度|毎食|摂取|抜去|開始|終了|中止|施行|使用|装着|挿入|留置|交換|測定|聴取|指導|面会|訪室|声掛|促|Hg|mmHg|kg|cm|mL|ml|mg|dL|kcal|Air|cal)$/;
+    function ctxLearnCandidates(patients, opts = {}) {
+      const minCount = opts.minCount || 2, minRatio = opts.minRatio || 0.6;
+      const term = new Map();      // 語 → { n, byConcept: {key: count}, pts: Set }
+      const textCause = new Map(); // "a>b" → Set(患者)：文中の「〜のため」などで結ばれた組
+      (patients || []).forEach(cp => {
+        if (!cp || !Array.isArray(cp.items)) return;
+        const pid = cp.id || Math.random();
+        cp.items.filter(i => i && !i.deleted && (i.type === 's' || i.type === 'o')).forEach(i => {
+          String(i.text || '').normalize('NFKC').split(/[。\n]/).forEach(sent => {
+            if (sent.length < 4) return;
+            const f = ctxFact(sent);
+            if (!f.concepts.size) return;
+            const words = new Set([...(sent.match(/[ァ-ヶー]{3,12}/g) || []), ...(sent.match(/(?<![A-Za-z])[A-Z][A-Za-z0-9\-]{1,8}(?![A-Za-z])/g) || []), ...(sent.match(/[一-龥]{2,6}/g) || [])]);
+            // 文の中の「AのためB」「AでB」「AによりB」は、AがBを起こしているという記録の書き方（因果の学習に使う）
+            const cue = sent.match(/^(.*?)(?:のため|ため|ので|により|によって|が原因で|の影響で|から)(.+)$/);
+            if (cue) { const a = ctxFact(cue[1]).abnormal, b = ctxFact(cue[2]); a.forEach(x => [...b.abnormal, ...b.negated].forEach(y => { if (x !== y && b.abnormal.has(y)) { const k = `${x}>${y}`; (textCause.get(k) || textCause.set(k, new Set()).get(k)).add(pid); } })); }
+            words.forEach(w => {
+              if (CTX_LEARN_STOP.test(w) || /^\d/.test(w)) return;
+              if (CTX_CONCEPTS.some(c => c.re.test(w))) return; // 辞書にある語は学習しない
+              const t = term.get(w) || { n: 0, byConcept: {}, pts: new Set() };
+              t.n++; t.pts.add(pid);
+              f.concepts.forEach(k => { t.byConcept[k] = (t.byConcept[k] || 0) + 1; });
+              term.set(w, t);
+            });
+          });
+        });
+      });
+      const words = [];
+      term.forEach((t, w) => {
+        const best = Object.entries(t.byConcept).sort((x, y) => y[1] - x[1])[0];
+        if (!best || t.n < minCount || t.pts.size < 2 || best[1] / t.n < minRatio || CTX_NEG.test(w)) return;
+        // 語の一部が別の候補語として既に出ているときは、長い方（具体的な方）を残す
+        words.push({ word: w, concept: best[0], count: best[1], total: t.n, patients: t.pts.size });
+      });
+      words.sort((x, y) => y.count - x.count || y.word.length - x.word.length);
+      const kept = words.filter(x => !words.some(y => y !== x && y.concept === x.concept && y.word.length > x.word.length && y.word.includes(x.word) && y.count >= x.count));
+      const nPatients = (patients || []).filter(cp => cp && Array.isArray(cp.items) && cp.items.length).length;
+      const causes = [];
+      textCause.forEach((pts, k) => { const [a, b] = k.split('>'); if (pts.size >= 2 && !CTX_CAUSES.some(([x, y]) => x === a && y === b)) causes.push({ from: a, to: b, patients: pts.size }); });
+      // 双方向の組は片方だけ候補にする（向きは利用者が決める）
+      const causesOne = causes.filter(c => !causes.some(d => d.from === c.to && d.to === c.from && (d.patients > c.patients || (d.patients === c.patients && d.from < c.from))));
+      return { words: kept.slice(0, opts.limit || 20), causes: causesOne.slice(0, 10), patients: nPatients };
+    }
+    function ctxLearnText(cands) {
+      const byC = new Map();
+      cands.words.forEach(w => { const l = ctxLabel(w.concept); (byC.get(l) || byC.set(l, []).get(l)).push(w); });
+      const lines = ['【注意機構の修正提案】'];
+      byC.forEach((ws, l) => lines.push(`概念：${l}｜語：${ws.map(w => w.word).join('、')}`));
+      cands.causes.forEach(c => lines.push(`因果：${ctxLabel(c.from)} → ${ctxLabel(c.to)}`));
+      return lines.join('\n');
+    }
     async function ctxImportProposalText(text) {
       const { proposals, errors } = ctxParseProposals(text);
       if (!proposals.length) { if (typeof showToast === 'function') showToast(errors.length ? `取り込める提案がありません（${errors[0]}）` : '「概念：」「因果：」「測定：」「否定：」で始まる行が見つかりません', 'warn'); return null; }
@@ -421,6 +580,18 @@
         if (!text) { if (typeof showToast === 'function') showToast('クリップボードの文章を読めませんでした。提案を .txt に保存して「読み込み」から選んでください', 'warn'); return; }
         ctxImportProposalText(text);
       });
+      document.getElementById('btn-learn-ctx')?.addEventListener('click', async () => {
+        const pts = (typeof globalAppData !== 'undefined' && Array.isArray(globalAppData.patients)) ? globalAppData.patients : [];
+        const c = ctxLearnCandidates(pts);
+        if (!c.words.length && !c.causes.length) { if (typeof showToast === 'function') showToast(`記録（${c.patients}人分）から新しく学べる語は見つかりませんでした`, 'info'); return; }
+        const text = ctxLearnText(c);
+        const detail = [...c.words.map(w => `・${w.word} → ${ctxLabel(w.concept)}（${w.count}/${w.total}文・${w.patients}人）`), ...c.causes.map(x => `・${ctxLabel(x.from)} → ${ctxLabel(x.to)}（${x.patients}人で一緒に異常）`)].join('\n');
+        if (typeof openDialog === 'function' && (await openDialog({ title: '記録から学習した候補を取り込みますか？', message: `記録${c.patients}人分から、次の候補が見つかりました。取り込むと全患者のアセスメントに使われます（あとで「提案を消す」で戻せます）。\n${detail}\n\n一部だけ取り込みたいときは「キャンセル」を押し、下の文をコピーして必要な行だけ「修正提案を貼り付け」で取り込んでください。\n${text}`, confirmLabel: 'すべて取り込む' })) !== true) return;
+        const { proposals } = ctxParseProposals(text);
+        const r = ctxStoreProposals(proposals);
+        ctxRenderProposalCount();
+        if (typeof showToast === 'function') showToast(`記録から${r.applied.length}件を学習しました`, 'success');
+      });
       document.getElementById('btn-clear-ctx-proposals')?.addEventListener('click', async () => {
         if (typeof openDialog === 'function' && (await openDialog({ title: '取り込んだ修正提案を消しますか？', message: '注意機構は組み込みの知識だけで動く状態に戻ります。', confirmLabel: '消す', danger: true })) !== true) return;
         ctxStoreProposals([], true); ctxRenderProposalCount();
@@ -428,4 +599,4 @@
       });
       ctxRenderProposalCount();
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage, CTX_BUILTIN_KNOWLEDGE, ctxLearnCandidates, ctxLearnText });

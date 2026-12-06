@@ -30,8 +30,10 @@ test('v.285 修正提案：書式の行を読み、概念・因果・測定・�
 });
 
 test('v.285 修正提案：消すと組み込みの知識だけに戻り、同じ提案を二度入れても結果は同じ', () => {
+  app.ctxApplyProposals(app.ctxParseProposals('概念：試験概念｜語：ぴよぴよ').proposals);
+  assert.ok(app.ctxFact('ぴよぴよ').concepts.has('u:試験概念'));
   app.ctxApplyProposals([]);
-  assert.ok(!app.ctxFact('夜間覚醒が2回').concepts.has('sleep'));
+  assert.ok(!app.ctxFact('ぴよぴよ').concepts.has('u:試験概念'));
   assert.ok(app.CTX_CAUSES.some(([a, b]) => a === 'med' && b === 'bowel'));
   const { proposals } = app.ctxParseProposals(PROPOSAL);
   const n1 = (app.ctxApplyProposals(proposals), app.CTX_CAUSES.length);

@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>看護アセスメント支援システム</title>
 
-  <meta name="app-version" content="v.286">
-  <meta name="app-file-versions" content="01:v.262,02:v.262,03:v.283,04:v.262,05:v.285,06:v.285,07:v.283,08:v.283,09:v.225,10:v.227,11:v.282,12:v.285,13:v.255,14:v.210,15:v.283,16:v.241,17:v.248,18:v.286,19:v.275,20:v.272,21:v.286">
+  <meta name="app-version" content="v.287">
+  <meta name="app-file-versions" content="01:v.262,02:v.262,03:v.283,04:v.262,05:v.285,06:v.285,07:v.283,08:v.283,09:v.225,10:v.227,11:v.282,12:v.285,13:v.255,14:v.210,15:v.283,16:v.241,17:v.248,18:v.286,19:v.275,20:v.272,21:v.287">
 
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=2026-10-06.14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -639,6 +639,7 @@
           <button id="btn-import-learning" class="btn btn-outline text-[11px] py-1"><i class="fa-solid fa-file-arrow-up"></i> 読み込み</button>
           <input type="file" id="input-import-learning" accept=".json,application/json,.txt,text/plain" class="hidden">
           <button id="btn-import-ctx-proposals" class="btn btn-outline text-[11px] py-1" title="AIや評価者が「概念：」「因果：」「測定：」「否定：」の書式で書いた修正提案をコピーしてから押すと、注意機構に取り込みます（.txt は「読み込み」からも可）"><i class="fa-solid fa-paste"></i> 修正提案を貼り付け</button>
+          <button id="btn-learn-ctx" class="btn btn-outline text-[11px] py-1" title="このブラウザの全患者の記録から、辞書にない語や、よく一緒に起きる問題の組を探し、注意機構の学習候補として示します（承認したものだけ取り込みます）"><i class="fa-solid fa-graduation-cap"></i> 記録から学習</button>
           <button id="btn-clear-ctx-proposals" class="btn btn-ghost text-[11px] py-1"><i class="fa-solid fa-rotate-left"></i> 提案を消す</button>
           <span id="ctx-proposal-count" class="text-[11px] text-[var(--ink-muted)]"></span>
           <button onclick="resetLearningData()" class="btn btn-danger-ghost border border-[var(--brick-soft)] text-[11px] py-1 ml-auto"><i class="fa-solid fa-eraser"></i> このブラウザの学習内容を消去</button>
@@ -1381,7 +1382,7 @@
   <script src="js/18-focus-assessment.js?v=v.286"></script>
   <script src="js/19-clinical-validation.js?v=v.275"></script>
   <script src="js/20-clinical-reasoning.js?v=v.272"></script>
-  <script src="js/21-context-attention.js?v=v.286"></script>
+  <script src="js/21-context-attention.js?v=v.287"></script>
   <script>
   // Manual source comparison and reversible text edits on the active chart.
   (function(){
