@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -459,6 +459,7 @@
           added: !v1 && n.added === true,
           ...(typeof n.attachTo === 'string' && rmSafeId(n.attachTo) ? { attachTo: n.attachTo } : {}),
           ...(n.detached === true ? { detached: true } : {}),
+          ...(n.basic === true ? { basic: true } : {}),
           ...(type === 'nursing_problem' && typeof n.note === 'string' && n.note.trim() ? { note: n.note.trim().slice(0, RM_NOTE_MAX) } : {}),
           priority: type === 'nursing_problem' ? priority : 0,
           x: Number.isFinite(Number(n.x)) ? Number(n.x) : 0,
@@ -1372,7 +1373,7 @@
         });
       });
 
-      map.nodes.forEach(n => { if (!map.edges.some(e => e.source === n.id || e.target === n.id)) add('error', 'isolated', `どこにもつながっていない四角：「${name(n)}」。原因・結果・治療の対象・看護問題のどれかにつなぐか、要らなければ消してください`, { nodeIds: [n.id], fix: 'remove-node' }); });
+      map.nodes.forEach(n => { if (!n.basic && !map.edges.some(e => e.source === n.id || e.target === n.id)) add('error', 'isolated', `どこにもつながっていない四角：「${name(n)}」。原因・結果・治療の対象・看護問題のどれかにつなぐか、要らなければ消してください`, { nodeIds: [n.id], fix: 'remove-node' }); });
 
       const seenLabel = new Map();
       map.nodes.forEach(n => {
@@ -1983,7 +1984,11 @@
         });
       }
       const elderly = Number.isFinite(age) && age >= 65;
-      const aging = elderly ? N('aging', 'patient_fact', `${age}歳（高齢）`) : null;
+      // v.292: 高齢の四角にも、氏名・性別を添える（「A氏 82歳（高齢）・男性」）。年齢・性別の背景は関連図から必ず読めるようにする
+      const agingName = (String(items.map(i => i.text).find(t => /^\s*\S{0,6}氏\s*[•・,，、]?\s*\d+\s*[歳歲]/.test(String(t).normalize('NFKC'))) || '').normalize('NFKC').match(/^\s*([^\s、。:：•・]{1,6}氏)/) || [])[1];
+      const agingSex = basics.sex === 'male' ? '男性' : basics.sex === 'female' ? '女性' : '';
+      const aging = elderly ? N('aging', 'patient_fact', `${agingName ? agingName + ' ' : ''}${age}歳（高齢）${agingSex ? '・' + agingSex : ''}`) : null;
+      if (aging) aging.basic = true;
       // v.235: 骨折の記録がある高齢の患者では、加齢による骨密度の低下（骨の脆弱化）が骨折の背景になる。仕組み（一般知識）として示し、骨密度の測定値や骨粗鬆症の診断が記録にあるとは書かない。
       if (aging && disease && /骨折/.test(dxLabel) && !nodes.has('bone_density') && ![...nodes.values()].some(n => /骨密度/.test(n.label))) {
         const bone = N('bone_density', 'pathophysiology', '加齢による骨密度の低下（測定値の記載なし）', { source: 'knowledge' });
@@ -3118,8 +3123,10 @@
         // v.291: 年齢・性別（氏名があれば「A氏 58歳男性」）は、病名・手術がない記録でも必ず関連図に置く
         if ((ageWord || sexWord) && !aging) {
           const basicItems = items.filter(i => !i.deleted && /年齢|性別/.test(String(i.fieldLabel || '')) || /^\s*\S{0,6}氏\s*[•・]?\s*\d+\s*[歳歲]/.test(String(i.text || '').normalize('NFKC')));
-          const nameM = String((basicItems[0] && basicItems[0].text) || '').normalize('NFKC').match(/^\s*([^\s、。:：]{1,6}氏)/);
-          const bn = N('patient_basic', 'patient_fact', `${nameM ? nameM[1] + ' ' : ''}${ageWord}${sexWord}`, { items: basicItems });
+          const nameM = String(items.map(i => i.text).find(t => /^\s*\S{0,6}氏\s*[•・,，、]?\s*\d+\s*[歳歲]/.test(String(t).normalize('NFKC'))) || '').normalize('NFKC').match(/^\s*([^\s、。:：•・]{1,6}氏)/);
+          // 年齢・性別は独立した四角にする（同じカードから作られた家族歴などの四角に吸収させない）
+          const bn = N('patient_basic', 'patient_fact', `${nameM ? nameM[1] + ' ' : ''}${ageWord}${sexWord}`, { items: basicItems, distinctEvidence: true });
+          bn.basic = true;
           if (anchor) E(bn, anchor, 'related_to', { evidence: '年齢・性別は検査値の基準や発達段階の判断に使う背景情報（原因とは断定しない）' });
         }
       }
@@ -3310,11 +3317,12 @@
         });
       }
 
-      const list = uniqNodes.filter(n => keepIds.has(n.id) && n.label && edges.some(e => (e.source === n.id && keepIds.has(e.target)) || (e.target === n.id && keepIds.has(e.source))));
-      const ids = new Set(list.map(n => n.id));
+      const list = uniqNodes.filter(n => (n.basic && n.label) || (keepIds.has(n.id) && n.label && edges.some(e => (e.source === n.id && keepIds.has(e.target)) || (e.target === n.id && keepIds.has(e.source)))));
+      const ids = new Set([...list.filter(n => n.basic), ...list.filter(n => !n.basic)].slice(0, RM_MAX_NODES).map(n => n.id));
       const map = {
         version: 2,
-        nodes: list.slice(0, RM_MAX_NODES).map(({ key, cat, ...n }) => n),
+        // 年齢・性別の四角は、四角の数の上限で切り落とされないよう先頭に置く
+        nodes: [...list.filter(n => n.basic), ...list.filter(n => !n.basic)].slice(0, RM_MAX_NODES).map(({ key, cat, ...n }) => n),
         edges: edges.filter(e => ids.has(e.source) && ids.has(e.target)).slice(0, RM_MAX_EDGES),
         headers: [], source: 'rules', buildVersion: RM_BUILD_VERSION, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
       };
@@ -4518,7 +4526,19 @@ ${perProblem ? probs.map(p => { const sub = rmProblemSubmap(map, p.id); return s
         lines.push(`看護問題 ${rmDisplayLabel(r.problem)}`);
         if (/^危険因子：/.test(r.problem.evidence || '')) lines.push(`　${r.problem.evidence}`);
         if (!r.chains.length) lines.push('　（つながる原因の記載なし）');
-        r.chains.forEach((ch, k) => lines.push(`　流れ${k + 1}：${ch.map((n, idx) => (idx ? rmChainConnector(map, ch[idx - 1], n) : '') + rmDisplayLabel(n).replace(/^#\d+\s*/, '')).join('')}`));
+        // v.292: 出発点だけが違い、その先の経路が同じ流れは一つにまとめる（「（A／B／C） → 共通の経路」）。総当たりで同じ文を繰り返さない
+        const lab = n => rmDisplayLabel(n).replace(/^#\d+\s*/, '');
+        const groups = [];
+        r.chains.forEach(ch => {
+          const key = ch.slice(1).map(n => n.id).join('>') + '|' + (ch.length > 1 ? rmChainConnector(map, ch[0], ch[1]) : '');
+          const g = groups.find(x => x.key === key);
+          if (g && ch.length > 1) { if (!g.starts.some(n => n.id === ch[0].id)) g.starts.push(ch[0]); } else groups.push({ key, starts: [ch[0]], ch });
+        });
+        groups.forEach((g, k) => {
+          const ch = g.ch;
+          const head = g.starts.length > 1 ? `（${g.starts.map(lab).join('／')}）` : lab(ch[0]);
+          lines.push(`　流れ${k + 1}：${head}${ch.slice(1).map((n, idx) => rmChainConnector(map, ch[idx], n) + lab(n)).join('')}`);
+        });
       });
       if (loose.length) lines.push('', 'どの看護問題ともつながっていない項目', ...loose.map(n => `　・${name(n)}`));
       return lines.join('\n');

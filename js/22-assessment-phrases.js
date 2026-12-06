@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -79,7 +79,7 @@
         care: [['栄養状態を示す値の推移を、食事摂取量や体重と合わせて評価する必要がある', /Alb|アルブミン|TP|総蛋白/], '食べられない原因を確かめ、食事の形態や時間、補食の工夫で摂取量を増やす援助が必要である']
       },
       bowel: {
-        interp: ['排便がなく、腸の動きが低下している', '便秘の状態にあり、腹部の不快感につながっている'],
+        interp: [['便秘の状態にあり、腹部の不快感につながっている', /便秘|硬便|腹部膨満|お腹が張|残便/], ['排便がみられておらず、腸蠕動の状態や腹部症状と合わせて評価する必要がある', /排便(?:なし|がない|がみられ)|\d日(?:間)?(?:ない|なし)/], '排便がなく、腸蠕動が低下している可能性がある'],
         strength: ['排便があり、腸の動きは保たれている'],
         risk: ['便秘が続くと、腹部膨満や食欲の低下、腸閉塞につながるおそれがある'],
         care: ['排便の状況と腹部の状態を観察し、水分・活動・腹部のマッサージや緩下剤の使用で排便を整える援助が必要である']
@@ -145,7 +145,7 @@
         care: ['水分出納と体重、浮腫の変化を観察し、水分や塩分の管理を支える援助が必要である']
       },
       nausea: {
-        interp: ['吐き気があり、食事を摂ることが難しくなっている'],
+        interp: [['悪心（胃のむかつき）があり、食事摂取への影響を確認する必要がある', /むかつ|むかむか|ムカムカ|気持ち悪|不快感/], ['嘔吐があり、食事や水分の摂取が難しくなっている', /嘔吐(?!なし)|吐いた|もどし/], '悪心があり、食事を摂ることが難しくなっている'],
         strength: ['吐き気がなく、食事を摂れる状態にある'],
         risk: ['吐き気が続くと、食事や水分の摂取量が減り、脱水や低栄養につながるおそれがある'],
         care: ['吐き気の誘因を避け、制吐薬の使い方や食事の工夫で、摂取量を保つ援助が必要である']
@@ -341,23 +341,27 @@
       const c = (typeof CTX_CONCEPTS !== 'undefined' ? CTX_CONCEPTS : []).find(x => x.key === key);
       let t = String(text || '').normalize('NFKC').replace(/^\s*[\[［【][^\]］】]{1,10}[\]］】]\s*/, '').replace(/^[^:：「」、。]{1,10}[:：]\s*/, '').trim();
       // 【項目】で区切られた記録は、項目ごとの区切りとして扱う（「…【症状】胃のむかつき感あり」→「胃のむかつき感あり」）
-      t = t.replace(/\s*【[^】]{1,8}】\s*/g, '。').replace(/^。+/, '');
+      t = t.replace(/\s*【([^】]{1,8})】\s*/g, '。$1は').replace(/^。+/, '');
       if (!c) return t;
       const re = c.bad || c.re;
       const sents = t.split(/(?<=。)/).map(x => x.trim()).filter(Boolean);
-      let sent = sents.find(x => re.test(x)) || sents.find(x => c.re.test(x)) || t;
+      let sent = (typeof ctxFact === 'function' && sents.find(x => ctxFact(x).abnormal.has(key))) || sents.find(x => re.test(x)) || sents.find(x => c.re.test(x)) || t;
       sent = sent.replace(/。$/, '');
       if (sent.length > 30) {
         const segs = sent.split('、');
         // その概念の異常を最も強く示す区切りを選ぶ（数値の大きさ・「痛い」「できない」などの言い方）
-        const sc = x => (re.test(x) ? 2 : c.re.test(x) ? 1 : -9) + (/(?:^|[^\d.])(?:[4-9]|10)(?:[^\d.]|$)/.test(x) ? 1 : 0) + (/痛い|強い|つらい|辛い|眠れな|できな|ない$|困難/.test(x) ? 1 : 0);
+        const sc = x => (typeof ctxFact === 'function' ? (ctxFact(x).abnormal.has(key) ? 3 : -3) : 0) + (re.test(x) ? 2 : c.re.test(x) ? 1 : -9) + (/(?:^|[^\d.])(?:[4-9]|10)(?:[^\d.]|$)/.test(x) ? 1 : 0) + (/痛い|強い|つらい|辛い|眠れな|できな|ない$|困難/.test(x) ? 1 : 0);
         let i = 0; segs.forEach((x, k) => { if (sc(x) > sc(segs[i])) i = k; });
         let out = segs[i];
         if (out.length < 10 && segs[i + 1]) out += '、' + segs[i + 1];
         if (out.length < 10 && i > 0) out = segs[i - 1] + '、' + out;
         sent = out;
       }
-      return sent.replace(/[「」]/g, '').replace(/と(?:話す|話した|言う|訴える|発言)$/, '').trim();
+      let res = sent.replace(/[「」]/g, '').replace(/と(?:話す|話した|言う|訴える|発言)$/, '').trim();
+      // 切り出しで閉じなくなった括弧を閉じる
+      const op = (res.match(/[（(]/g) || []).length - (res.match(/[）)]/g) || []).length;
+      if (op > 0) res += '）'.repeat(op);
+      return res;
     }
     // 改善の言い方。「減少・少量」は症状（咳・痰・痛み・浮腫・吐き気・排液）に付いたときだけ改善とみなす（「活動量の減少」は改善ではない）
     const AP_IMPROVING = /できるようになっ|正しくでき|改善|軽快|軽減|落ち着いて|和らい|楽になっ|軽くなっ|消失|回復して|(?:咳|痰|浮腫|むくみ|嘔気|吐き気|痛み|疼痛|排液|ふらつき)[^、。]{0,4}?(?:は|も)?(?:減少|少量|減っ|少ない|わずか|ほとんどない|ほぼない)|安定/;
@@ -437,7 +441,7 @@
         used.add(f.id);
         const part = apClause(f.text, k);
         // 最新の記録が改善を示しているとき（値が保たれている範囲のときも）は、改善の向きとして書く
-        if ((AP_IMPROVING.test(part) && !AP_WORSE.test(part)) || apValueOk(part, k)) {
+        if (k !== 'drain' && ((AP_IMPROVING.test(part) && !AP_WORSE.test(part)) || apValueOk(part, k))) {
           // 値が保たれている範囲にあるだけ（比べる値がない）ときは「改善」とは書かず、現時点の程度として書く
           const improving = AP_IMPROVING.test(part) && !AP_WORSE.test(part);
           const okText = { pain: '疼痛は軽度にとどまっているが、体動時の変化や鎮痛の効果を継続して評価する必要がある', resp: '酸素化は保たれている', infection: '発熱は認められていない', nutrition: '食事は概ね摂取できている' }[k] || `${label(k)}に関する状態は現時点では保たれている`;
@@ -492,9 +496,13 @@
         if (abnormalKeys.includes(k) || strengths.length >= 2) return;
         const P = apPhrasesOf(k);
         if (!P || !P.strength.length) return;
-        const f = facts.filter(x => x.concepts.has(k) && !x.abnormal.size && AP_NORMAL_CUE.test(apClause(x.text, k)) && !AP_DIFFICULT.test(x.text) && !used.has(x.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)))[0];
+        const f = facts.filter(x => x.concepts.has(k) && !x.abnormal.size && !x.negated.has(k) && AP_NORMAL_CUE.test(apClause(x.text, k)) && !AP_DIFFICULT.test(x.text) && !used.has(x.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)))[0];
         if (!f || (latest > -999 && f.day !== null && f.day < latest - 3)) return;
         if (facts.some(x => apTime(x, allPool) >= 0) && apTime(f, allPool) < -500) return; // 術後の記録があるのに、術前の記録を今の強みにしない
+        // 「特になし」だけの記録は強みの根拠にしない（何もないことは、大切にしているものがある証拠ではない）
+        if (/^(?:[^：:]{0,8}[：:])?\s*(?:特に)?(?:なし|ない|無し)$/.test(apClause(f.text, k).trim()) || apClause(f.text, k).trim().length < 5) return;
+        // 信仰・楽しみ・役割・家族・理解のように「あること」が強みになる概念では、「〜はなし」は強みではない
+        if (/^(?:u:|family|knowledge|selfcare)/.test(k) && /(?:は|が|も)?(?:なし|ない|無し|いない)$/.test(apClause(f.text, k).trim())) return;
         const st = pickOk(P.strength, 'strength', k, undefined, seed + 's' + k);
         if (!st) return;
         used.add(f.id);

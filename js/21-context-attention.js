@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -20,7 +20,7 @@
       { key: 'mobility', label: '活動・移動', re: /歩行|離床|立位|座位|端坐位|移乗|車椅子|歩行器|杖|リハビリ|PT|MMT|筋力|ADL|起き上が/, bad: /介助|できな|困難|低下|MMT\s*[:：]?\s*[0-3]|ふらつ/ },
       { key: 'fall', label: '転倒', re: /転倒|転落|ふらつ|つまず|よろけ/ },
       { key: 'vte', label: '静脈血栓', re: /血栓|DVT|塞栓|ダイマー|ホーマンズ|弾性ストッキング|フットポンプ|下肢の?腫脹|ふくらはぎ/, bad: /血栓|DVT|塞栓|ダイマー[^。]{0,6}(?:高|上昇|↑)|下肢の?腫脹|ふくらはぎ[^。]{0,6}(?:痛|腫)|ホーマンズ(?:徴候)?(?:陽性|\(\+\)|（\+）)/ },
-      { key: 'resp', label: '呼吸', re: /SpO2|呼吸|痰|肺|酸素|咳|喘鳴|息切れ|息苦し|無気肺|喀出|排痰/, bad: /SpO2\s*[:：]?\s*(?:[0-8]\d|9[0-3])\s*%|痰|咳|喘鳴|息切れ|息苦し|無気肺|酸素(?:投与|吸入|\s*\d)|喀出(?:が|でき)?(?:て)?(?:いな|な|不十分|困難)|排痰困難/ },
+      { key: 'resp', label: '呼吸', re: /SpO2|呼吸|痰|肺|酸素|咳|喘鳴|息切れ|息苦し|無気肺|喀出|排痰/, bad: /SpO2\s*[:：]?\s*(?:[0-8]\d|9[0-3])\s*%|(?<![排喀])痰(?![^。、]{0,3}(?:可能|自力))|咳|喘鳴|息切れ|息苦し|無気肺|酸素(?:投与|吸入|\s*\d)|喀出(?:が|でき)?(?:て)?(?:いな|な|不十分|困難)|排痰困難/ },
       { key: 'infection', label: '感染・炎症', re: /発熱|体温|BT|℃|CRP|WBC|白血球|発赤|熱感|感染|排膿|滲出/, bad: /発熱|(?:BT|体温|KT)\s*[:：]?\s*3[89]\.\d|CRP\s*[:：]?\s*(?:[3-9]|\d{2})(?:\.\d)?(?!\s*(?:以下|未満))|発赤|熱感|排膿|感染(?!症[】\]:：]|症検査)/ },
       { key: 'nutrition', label: '栄養', re: /食事|摂取|[0-9]割|Alb|アルブミン|TP|体重|BMI|食欲|経口|栄養/, bad: /(?:食事|摂取)[^。]{0,10}?[0-5]\s*割|摂取量?(?:の)?低下|食欲(?:不振|低下|がない|なし)|体重(?:の)?減少|Alb\s*[:：]?\s*(?:[0-2]\.\d|3\.[0-4])/ },
       { key: 'bowel', label: '排便', re: /排便|便秘|腸蠕動|腸音|腹部膨満|下剤|緩下|ガス|排ガス|マグミット|酸化マグネシウム/, bad: /便秘|排便(?:なし|がない|が?\s*\d\s*日(?:間)?(?:ない|なし))|腹部膨満|下剤|緩下剤|マグミット|酸化マグネシウム/ },
@@ -73,7 +73,7 @@
     ];
     const CTX_COND = /^[^。、]{0,4}?[（(]?\s*(安静|体動|動作|歩行|体位変換|夜間|離床|リハビリ|酸素|室内気|RA)/;
     // 否定は語のすぐ後ろだけを見る（「痛くて夜は眠れなかった」の「なかった」は痛みの否定ではない）
-    let CTX_NEG = /^\s*(?:[】\]）)]\s*)?(?:[・\/／][^。、・【】]{1,8}){0,3}\s*(?:[】\]）)]\s*)?(?:[はもがの:：]\s*)?(?:[^。、「」]{0,10}?(?:ともに|共に)\s*)?(?:ほぼ|ほとんど)?(?:(?:使用|訴え|内服|自覚|出現|増強|症状)(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|（一）|\(一\)|（−）|\(−\)|（－）|\(－\)|（ー）|\(ー\)|\(→\)|（→）|消失|抜去|終了|中止|離脱)/;
+    let CTX_NEG = /^\s*(?:[】\]）)]\s*)?(?:[・\/／][^。、・【】]{1,8}){0,3}\s*(?:[】\]）)]\s*)?(?:[はもがの:：]\s*)?(?:[^。、「」]{0,10}?(?:ともに|共に)\s*)?(?:ほぼ|ほとんど)?(?:(?:感|症状)?(?:の)?(?:使用|訴え|内服|自覚|出現|増強|症状)?(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|（一）|\(一\)|（−）|\(−\)|（－）|\(－\)|（ー）|\(ー\)|\(→\)|（→）|消失|抜去|終了|中止|離脱)/;
 
     // 「転倒予防」「誤嚥性肺炎を繰り返すリスク」のように、起きていない事への予防・危険の言い方は、いま起きている異常に数えない
     const CTX_ANTICIP = /^[^、。]{0,12}?(?:予防|対策|防止|に注意|しないよう|を防ぐ|リスク|危険|可能性|おそれ|恐れ|を起こさない)/;
@@ -111,7 +111,7 @@
       const text = ctxNorm(item ? item.text : src);
       const concepts = new Set(), negated = new Set(), abnormal = new Set();
       // 否定されていない一致があるか（「痛みなし」「眠剤の使用なく」は一致しても「ある」とは数えない）
-      const live = (src, t) => { const re = new RegExp(src.source, 'g'); let m; while ((m = re.exec(t))) { const after = t.slice(m.index + m[0].length); if (!CTX_NEG.test(after) && !CTX_ANTICIP.test(after)) return true; if (!m[0].length) re.lastIndex++; } return false; };
+      const live = (src, t) => { const re = new RegExp(src.source, 'g'); let m; while ((m = re.exec(t))) { const after = t.slice(m.index + m[0].length); if (!CTX_NEG.test(after) && !CTX_ANTICIP.test(after) && !/^[ぁ-ん]{1,2}(?:は|も|が)?(?:なし|無し|ない|なく)/.test(after)) return true; if (!m[0].length) re.lastIndex++; } return false; };
       CTX_CONCEPTS.forEach(c => {
         if (!c.re.test(text)) return;
         concepts.add(c.key);
@@ -126,7 +126,7 @@
       // 家族歴（「祖母を胃がん、父を前立腺がんで亡くしている」）は本人の病気ではない：家族・不安以外の異常に数えない
       if (CTX_FAMILY_HX.test(text)) [...abnormal].forEach(k => { if (k !== 'family' && k !== 'anxiety') abnormal.delete(k); });
       // 指示の記録（「【疼痛時指示】PCA」「不眠時指示」）は、その症状が起きている記録ではない
-      if (CTX_ORDER.test(text)) ['pain', 'nausea', 'sleep', 'bowel', 'fluid', 'resp', 'infection', 'circulation', 'glucose'].forEach(k => abnormal.delete(k));
+      if (CTX_ORDER.test(text)) [...abnormal].forEach(k => { if (k !== 'immobility' && k !== 'drain') abnormal.delete(k); });
       // 抜去・終了した器具（「胃管は退室時に抜去」）は、いま入っているものとして数えない
       ['drain', 'urine'].forEach(k => { const c = CTX_CONCEPTS.find(x => x.key === k); if (c && abnormal.has(k)) { const m = text.match(c.bad || c.re); if (m && CTX_REMOVED.test(text.slice(m.index + m[0].length))) abnormal.delete(k); } });
       return { id: item ? item.id : null, item, text, type: item ? item.type : null, day: ctxDayOf(text, item), concepts, negated, abnormal, grams: ctxBigrams(text) };
@@ -239,7 +239,11 @@
         // 問題との関連（注意の重み）と、その概念を主に述べているか、の和で選ぶ。同点なら現在に近い記録
         const sc = x => x.raw + 0.5 * focus(x.fact);
         const best = cand.slice().sort((a, b) => sc(b) - sc(a) || dayKey(b.fact) - dayKey(a.fact))[0];
-        out.push({ key: k, label: ctxLabel(k), fact: best.fact.text.replace(/^[（(]([^）)]*)[）)]$/, '$1'), id: best.fact.id, weight: best.raw });
+        // 引用は、その概念を述べた一文だけ（複数の文をまとめて引かない）
+        const cc = CTX_CONCEPTS.find(c => c.key === k);
+        const sents = best.fact.text.replace(/\s*【([^】]{1,8})】\s*/g, '。$1：').split('。').map(x => x.trim()).filter(Boolean);
+        const one = (cc && (sents.find(x => (cc.bad || cc.re).test(x)) || sents.find(x => cc.re.test(x)))) || best.fact.text;
+        out.push({ key: k, label: ctxLabel(k), fact: one.replace(/^[（(]([^）)]*)[）)]$/, '$1'), id: best.fact.id, weight: best.raw });
       });
       // 因果の強さの順（記録が一つの事実で複数の要因を兼ねるときは一度だけ）
       const byFact = new Map();

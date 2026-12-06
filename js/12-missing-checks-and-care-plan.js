@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3501,6 +3501,7 @@
       { d: 'bleed', k: 'op', re: /血圧|脈拍|バイタル/, why: '出血による循環血液量の減少は、血圧の低下や頻脈として現れるため', fact: /血圧|脈拍|BP/ },
       { d: 'bleed', k: 'op', re: /ドレーン|排液/, why: '術後出血は、ドレーン排液の量の増加や血性への変化として現れるため', fact: /ドレーン|排液/ },
       { d: 'vte', k: 'op', re: /胸痛|呼吸困難|SpO2|頻脈/, why: '下肢などにできた血栓が肺動脈へ流れると肺塞栓症となり、突然の呼吸困難・胸痛・頻脈・酸素化の低下が現れるため', fact: /SpO2|呼吸|脈/ },
+      { d: 'vte', k: 'tp', re: /水分摂取|水分の?指示|飲水/, why: '体液量の減少による血液の濃縮を防ぎ、血栓ができにくい状態を保つため', fact: /水分|飲水|絶飲食|輸液|点滴/ },
       { d: 'vte', k: 'op', re: /水分出納|尿量|水分/, why: '体液量の減少による血液の濃縮は、血栓の形成に関わるため', fact: /尿|出納|輸液|絶飲食/ },
       { d: 'resp', k: 'op', re: /鎮痛薬|PCA|フェンタニル|オピオイド|鎮静/, why: '医療用麻薬による呼吸抑制や過度の鎮静を早く見つけるため', fact: /PCA|フェンタニル|オピオイド|鎮痛/ },
       { d: 'resp', k: 'op', re: /トライボール|呼吸訓練|インセンティブ/, why: '呼吸訓練の実施状況は、肺を広げる力と合併症予防への取り組みの手がかりになるため', fact: /トライボール|呼吸訓練/ },
@@ -3532,7 +3533,9 @@
         if (seen.has(key)) return;
         seen.add(key);
         const head = clauseClip(text.replace(/[（(][^）)]*[）)]/g, '').replace(/[「」]/g, ''), 16);
-        out.push(`「${head}」は、${rule.why}${fact ? `（この患者：${clauseClip(String(fact).normalize('NFKC'), 26)}）` : ''}`);
+        // v.292: 引用は、理由に関わる語を含む区切り（文・【項目】）だけを取り出す（「朝食全量摂取【排便】…」のように別の事柄まで引かない）
+        const seg = fact ? (String(fact).normalize('NFKC').replace(/\s*【([^】]{1,8})】\s*/g, '。$1：').replace(/[●◎]/g, '').split(/[。]/).map(x => x.trim()).filter(Boolean).find(x => rule.fact.test(x)) || String(fact).normalize('NFKC')) : '';
+        out.push(`「${head}」は、${rule.why}${seg ? `（この患者：${clauseClip(seg, 30)}）` : ''}`);
       });
       return out;
     }

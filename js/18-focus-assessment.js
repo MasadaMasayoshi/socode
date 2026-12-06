@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -22,7 +22,15 @@
     }
 
     function focusItemsByColumn(cp, needId) {
-      const items = myNeedRecordItems(cp, needId);
+      // v.292: 同じ欲求・同じ時期に同じ内容の記録が二重に入っているときは一つだけ示す（「周1回」と「週1回」の表記ゆれも同じとみなす）
+      const normT = t => String(t || '').normalize('NFKC').replace(/【[^】]*】|[\s●◎○、。,.:：()（）]/g, '').replace(/周(\d)/g, '週$1');
+      const seenT = new Map();
+      const items = myNeedRecordItems(cp, needId).filter(i => {
+        const k = `${i.type}|${i.assessmentCols?.[needId] || 'unclassified'}|${normT(i.text)}`;
+        if (normT(i.text).length < 6) return true;
+        if (seenT.has(k)) return false;
+        seenT.set(k, true); return true;
+      });
       const labels = assessmentSeqLabels(items, needId);
       const cols = { preadmission: [], postadmission: [], unclassified: [] };
       items.forEach(i => { const c = i.assessmentCols?.[needId] || 'unclassified'; (cols[c] || cols.unclassified).push(i); });
@@ -240,6 +248,18 @@
       if (/(?:る|た|い|ない|だ)$/.test(x) && !/(?:状態|低下|不足|障害|可能性|こと|もの)$/.test(x)) return x + 'こと';
       return x;
     }
+    // v.292: 文章にした部分の表記を整える（記録そのもの＝S・Oの一覧は変えない）
+    // 「36、5°C」→「36.5°C」、「周1回」→「週1回」、「20 本」→「20本」、「万μ/L」→「万/μL」、「●」を除く、【項目】→「項目：」、閉じていない括弧を閉じる
+    function focusTidy(t) {
+      let x = String(t || '');
+      x = x.replace(/(\d)\s*[、，,]\s*(\d)(?=\s*(?:°C|℃|度))/g, '$1.$2').replace(/周\s*(\d+)\s*回/g, '週$1回')
+        .replace(/(\d)\s+(?=(?:本|歳|回|時間|分|日|週|か月|ヶ月|年|mm|cm|ml|mL|kg|g|%|割|錠|単位|万)(?![a-zA-Z]))/g, '$1')
+        .replace(/万\s*μ\s*\/\s*L/g, '万/μL').replace(/[●◎○]\s*/g, '').replace(/\s*【([^】]{1,10})】\s*/g, (m, l, off, all) => (off && !/[、。（(「：:\s]$/.test(all.slice(0, off)) ? '、' : '') + l + '：');
+      return focusSplitSentences(x).map(sn => {
+        const open = (sn.match(/[（(]/g) || []).length - (sn.match(/[）)]/g) || []).length;
+        return open > 0 ? sn.replace(/。$/, '') + '）'.repeat(open) + '。' : sn;
+      }).join('');
+    }
     function focusSplitSentences(t) {
       const out = []; let cur = '', depth = 0;
       for (const ch of String(t || '')) {
@@ -255,7 +275,9 @@
       const units = [];
       (para || []).forEach(block => focusSplitSentences(block).forEach(sent => {
         const last = units[units.length - 1];
-        if (last && /^(?:その背景には|この要因として|これには|これは|それは|一方、|また、(?=.*痛み)|予防と早期発見のため)/.test(sent) && !/^これは強み/.test(sent)) { last.text += sent; return; }
+        // 主語や述部のない短い断片（「抜去、閉塞なし（S-1）。」）は、前の文の続きとして扱う
+        if (last && sent.replace(/（[^）]*）/g, '').length < 16 && !/は|が|より|から|ため|ので|と判断|である|ている/.test(sent)) { last.text += sent; return; }
+        if (last && /^(?:その背景には|この要因として|これには|これは|それは|一方、|また、(?=.*痛み)|予防と早期発見のため)/.test(sent)) { last.text += sent; if (/^これは強み/.test(sent)) last.kind = 'strength'; return; }
         units.push({ text: sent, kind: focusKindOf(sent) });
       }));
       const dice = (a, b) => { const g = t => { const s2 = String(t).replace(/[\s、。（）()「」・]/g, ''); const o = new Set(); for (let i = 0; i < s2.length - 1; i++) o.add(s2.slice(i, i + 2)); return o; }; const A = g(a), B = g(b); let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return A.size + B.size ? (2 * n) / (A.size + B.size) : 0; };
@@ -278,7 +300,7 @@
       if (kept.some(u => u.kind === 'change' && /軽くなっている|下がってきている|改善している|延びている|増えている|改善に向かっている/.test(u.text)) && !kept.some(u => u.kind === 'change' && /強くなっている|上がってきている|低下している|短くなっている|減っている|悪化/.test(u.text))) {
         for (let k = kept.length - 1; k >= 0; k--) if (/^経過とともに悪化している。$/.test(kept[k].text)) kept.splice(k, 1);
       }
-      return FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => u.text));
+      return FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => focusTidy(u.text)));
     }
     function buildFocusDraft(cp, needId) {
       let focusGenMeta = [];
@@ -481,7 +503,15 @@
         if (okDims.length) para.push(`${okDims.join('・')}は保たれている。`);
         else if (strengths.length) para.push(`${strengths.map(f => `「${cl(f.text, 40)}」${focusLabelsOf([f.id], data.labels)}`).join('、')}は保たれている。`);
         // 5. 判断と根拠
-        const evFacts = verdict === 'met' ? a.facts && a.facts.for : a.facts && a.facts.against;
+        // v.292: 判断の根拠に引く記録は、語だけ（「出血」）で、元の記録ではその語が否定されている（「出血なし」）ものを除く
+        const evFacts = ((verdict === 'met' ? a.facts && a.facts.for : a.facts && a.facts.against) || []).filter(f => {
+          const t = String(f.text || '').replace(/[「」\s]/g, '');
+          if (verdict === 'met' || t.length > 6 || typeof ctxFact !== 'function') return true;
+          const it = all.find(i => String(i.id) === String(f.id));
+          if (!it) return true;
+          const c = [...ctxFact(t).concepts], F = ctxFact(it.text);
+          return !(c.length && c.every(k => F.negated.has(k)));
+        });
         const ev = quoteOf(evFacts);
         if (verdict === 'unknown') { const why = [...new Set([res.pre && res.pre.need, res.post && res.post.need].filter(Boolean))]; para.push(why.length ? `${name}は、${why.join('うえ、')}ため、現時点では判断できない。` : `${name}の充足を判断するには情報が足りない。`); }
         else if (a.dimensionConflict) para.push(`${a.reason}ため、${name}は${vWord}と判断する。`);
@@ -516,7 +546,7 @@
           if (ngDims.length) t += `主な未充足の要因は${ngDims.join('・')}である。`;
           if (okD.length) t += `一方、${okD.join('・')}は保たれている。`;
           if (actualP.length) t += `今ある問題は${actualP.map(p => focusClip(p.problem, 24)).join('、')}で、`;
-          if (riskP2.length) t += `${actualP.length ? '加えて' : ''}${riskP2.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 24).replace(/(?:の)?リスク状態$|リスク$/, '')).join('、')}の発生を予防する必要がある。`;
+          if (riskP2.length) t += `${actualP.length ? '加えて' : ''}${riskP2.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 24).replace(/(?:の)?リスク(?:状態)?$/, '')).join('、')}の発生を予防する必要がある。`;
           else if (actualP.length) t += '解消に向けた援助が要る。';
           if (established.length && [2, 3, 4, 6, 8].includes(needId) && actualP.length) t += `行える動作は本人に任せ、できない部分を補う援助を${established.length > 1 ? '優先順位をつけて' : ''}進める。`;
           else if (verdict === 'met') t += '現時点で看護問題は挙がらない。';
@@ -527,7 +557,7 @@
       const prevF = {};
       const sameF = (field, val, i) => { const arr = prevF[field] = prevF[field] || []; const k = val ? arr.indexOf(val) : -1; arr[i] = val; return k >= 0 && k < i ? `#${k + 1}と同じ` : val; };
       let problem = established.length
-        ? `よって、${established.map(p => focusClip(p.problem, 34)).join('、')}が、この欲求の看護問題として挙がる。\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const own = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => `${x.label}（${focusClip(x.fact, 22)}${focusLabelsOf([x.id], data.labels)}）`); const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${sameF('ch', ch.slice().reverse().join('、'), i)}` : ''}${own.length ? `\n　この患者の要因：${sameF('own', own.join('、'), i)}` : ''}${rl.symptoms.length ? `\n　症状・状態：${sameF('sym', rl.symptoms.join('、'), i)}` : ''}${rl.interventions.length ? `\n　実施中の介入：${rl.interventions.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
+        ? `よって、${established.map(p => focusClip(p.problem, 34)).join('、')}が、この欲求の看護問題として挙がる。\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const own = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => `${x.label}（${focusClip(String(x.fact).split('。')[0], 22)}${focusLabelsOf([x.id], data.labels)}）`); const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${sameF('ch', ch.slice().reverse().join('、'), i)}` : ''}${own.length ? `\n　この患者の要因：${sameF('own', own.join('、'), i)}` : ''}${rl.symptoms.length ? `\n　症状・状態：${sameF('sym', rl.symptoms.join('、'), i)}` : ''}${rl.interventions.length ? `\n　実施中の介入：${rl.interventions.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
         : (all.length ? 'この欲求から明確になる看護問題は、現時点ではない。' : '');
       const cand2 = reasons.filter(r => r.status !== 'confirmed' && !established.some(p => r.topic.plan.test(p.problem)));
       const sup2 = cand2.filter(r => r.status === 'supported'), weak2 = cand2.filter(r => r.status !== 'supported');
@@ -679,5 +709,5 @@
     }
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
+  Object.assign(module.exports, { focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
 }

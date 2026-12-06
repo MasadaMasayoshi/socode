@@ -1,7 +1,7 @@
 // Evidence-based local assessment and laboratory trends. Evaluate admission periods separately.
 // Exclude inactive/AI-proposed evidence; retain units, source uncertainty and chronological ordering.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['08'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['08'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
     // ==========================================================================
 
     // ------------------------------------------------------------------------
@@ -1515,7 +1515,8 @@
       const infantAge = !ageM && /生後\s*\d+\s*(?:か月|ヶ月|カ月|ケ月|日)|日齢\s*\d+|修正\s*\d+\s*週/.test(t) ? 0 : null;
       return {
         age: ageM ? Number(ageM[1]) : infantAge,
-        sex: sexM ? (/男/.test(sexM[1]) ? 'male' : 'female') : null,
+        // 産褥・妊娠の記録で見つかった「男児・女児」は生まれた子のことであり、患者（母親）は女性
+        sex: /褥婦|産婦|妊婦|産褥|分娩|出産|帝王切開/.test(t) && (!sexM || /児/.test(sexM[1])) ? 'female' : sexM ? (/男/.test(sexM[1]) ? 'male' : 'female') : null,
         height: heightM ? Number(heightM[1]) : null,
         weight: weights.length ? weights[0].value : null,
         weights,

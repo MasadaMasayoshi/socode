@@ -2133,3 +2133,14 @@ tr.cmp-row{display:table-row;padding:0;border:0;background:none;gap:0}
 .cp-why-notes > div { display: grid; grid-template-columns: 6em minmax(0, 1fr); column-gap: .6rem; align-items: baseline; }
 .cp-why-notes .cpd-l { color: var(--ink-muted); }
 @media (max-width: 640px) { .cp-why, .cp-why-notes > div { grid-template-columns: 1fr; row-gap: .1rem; } }
+
+    /* v.292: 図の中の情報を押すと、つながる情報（原因から問題までの流れ）だけをはっきり示し、それ以外は薄くする */
+    .rm-canvas-wrap .rm-svg.rm-focus .rm-node:not(.is-path) { opacity: .16; }
+    .rm-canvas-wrap .rm-svg.rm-focus .rm-link:not(.is-path) { opacity: .06; }
+    .rm-canvas-wrap .rm-svg.rm-focus .rm-node.is-path, .rm-canvas-wrap .rm-svg.rm-focus .rm-link.is-path { opacity: 1; }
+    .rm-canvas-wrap .rm-svg.rm-focus .rm-link.is-path .rm-link-line { stroke: #C2410C; }
+    html[data-theme="dark"] .rm-canvas-wrap .rm-svg.rm-focus .rm-link.is-path .rm-link-line { stroke: #F59E6B; }
+    /* v.292: ごちゃつきを減らす：根拠・可能性などの点線は控えめに、原因の実線を主に見せる */
+    .rm-canvas-wrap .rm-svg:not(.rm-focus) .rm-link .rm-link-line[stroke-dasharray] { opacity: .32; }
+    .rm-canvas-wrap .rm-svg:not(.rm-focus) .rm-link .rm-link-line:not([stroke-dasharray]) { opacity: .7; }
+    .rm-canvas-wrap .rm-svg:not(.rm-focus) .rm-link .rm-link-label { opacity: .55; }
