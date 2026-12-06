@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.294'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.295'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -3884,14 +3884,21 @@
           while (st.length) {
             const id = st.pop(); path.add(id);
             map.edges.forEach(e => {
-              const next = up ? (e.target === id ? e.source : null) : (e.source === id ? e.target : null);
+              // 原因側へたどるとき、治療・手術はその治療の対象（疾患など）とその原因側も一連として見せる
+              const next = up ? (e.target === id ? e.source : (e.relation === 'treats' && e.source === id ? e.target : null)) : (e.source === id ? e.target : null);
               if (!next) return;
               pathEdges.add(e.id);
               if (!seen.has(next)) { seen.add(next); st.push(next); }
             });
           }
         };
-        walk(sel.id, true); walk(sel.id, false);
+        // v.295: 矢印の向きで途切れないよう、押した四角から先（結果・看護問題）へたどり、
+        // たどり着いた先それぞれの原因側もすべて表示する（同じ看護問題へつながる一連の流れを全部見せる）
+        walk(sel.id, false);
+        const down = [...path];
+        down.forEach(id => walk(id, true));
+        map.nodes.forEach(n => { if (n.attachTo && path.has(n.attachTo)) path.add(n.id); });
+        map.edges.forEach(e => { if (path.has(e.source) && path.has(e.target)) pathEdges.add(e.id); });
       } else if (sel && sel.type === 'edge') {
         const e = map.edges.find(x => x.id === sel.id);
         if (e) { path.add(e.source); path.add(e.target); pathEdges.add(e.id); }
