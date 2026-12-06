@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.284'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.285'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -55,7 +55,7 @@
     ];
     const CTX_COND = /^[^。、]{0,4}?[（(]?\s*(安静|体動|動作|歩行|体位変換|夜間|離床|リハビリ|酸素|室内気|RA)/;
     // 否定は語のすぐ後ろだけを見る（「痛くて夜は眠れなかった」の「なかった」は痛みの否定ではない）
-    const CTX_NEG = /^\s*(?:[はもがの]\s*)?(?:(?:使用|訴え|内服|自覚|出現|増強|症状)(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|消失)/;
+    let CTX_NEG = /^\s*(?:[はもがの]\s*)?(?:(?:使用|訴え|内服|自覚|出現|増強|症状)(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|消失)/;
 
     function ctxNorm(t) { return String(t == null ? '' : t).normalize('NFKC'); }
     function ctxBigrams(t) {
@@ -211,7 +211,7 @@
         if (ms.from !== undefined && a.v <= ms.from && b.v <= ms.from) return; // 体温：平熱の範囲内の上下は変化として扱わない
         const condW = a.cond ? `${a.cond}時の` : '';
         const good = (b.v - a.v) * ms.better > 0;
-        const unit = ms.name === 'SpO2' ? '%' : ms.name === '体温' ? '℃' : ms.name === '食事摂取量' ? '割' : ms.name === '歩行距離' ? 'm' : '';
+        const unit = ms.unit ? ms.unit : ms.name === 'SpO2' ? '%' : ms.name === '体温' ? '℃' : ms.name === '食事摂取量' ? '割' : ms.name === '歩行距離' ? 'm' : '';
         const WORDS = { NRS: ['痛みは軽くなっている', '痛みは強くなっている'], 体温: ['熱は下がってきている', '熱が上がってきている'], SpO2: ['酸素化は改善している', '酸素化が低下している'],
           CRP: ['炎症は落ち着いてきている', '炎症が強まっている'], 食事摂取量: ['食べられる量が増えている', '食べられる量が減っている'], 歩行距離: ['歩ける距離が延びている', '歩ける距離が短くなっている'] };
         const word = (WORDS[ms.name] || ['良い方向に変化している', '悪い方向に変化している'])[good ? 0 : 1];
@@ -220,4 +220,157 @@
       });
       return out;
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf });
+
+    // ==========================================================================
+    // 修正提案の取り込み（v.285）
+    // アセスメントの修正提案（評価・修正依頼の回答・知識の回答）を、コードを書き換えずに注意機構へ足せるようにする。
+    // 提案は決まった書式の行（下の ctxProposalGuideText）で書き、学習データ管理から貼り付け・読み込みで取り込む。
+    // 取り込んだ提案はこのブラウザに保存され、組み込みの知識（上の表）に毎回重ねて使う。提案を消せば元に戻る。
+    // ==========================================================================
+    const CTX_BASE = {
+      concepts: CTX_CONCEPTS.map(c => Object.assign({}, c)),
+      causes: CTX_CAUSES.map(e => e.slice()),
+      measures: CTX_MEASURES.map(m => Object.assign({}, m)),
+      neg: CTX_NEG
+    };
+    const CTX_PROPOSALS_KEY = 'nursing_ctx_proposals';
+    const CTX_DIR = { '小さいほど良い': -1, '低いほど良い': -1, '少ないほど良い': -1, '大きいほど良い': 1, '高いほど良い': 1, '多いほど良い': 1 };
+    function ctxEsc(w) { return String(w).normalize('NFKC').replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
+    function ctxWords(t) { return String(t || '').normalize('NFKC').split(/[、,，\/／]/).map(x => x.trim().replace(/^[「『]|[」』]$/g, '')).filter(Boolean); }
+    function ctxFindConcept(name) {
+      const n = String(name || '').normalize('NFKC').trim();
+      return CTX_CONCEPTS.find(c => c.key === n || c.label === n) || CTX_CONCEPTS.find(c => c.label.split('・').includes(n)) || null;
+    }
+    // 書式の行を提案の配列に直す。読めない行は errors に理由つきで返す（黙って捨てない）。
+    function ctxParseProposals(text) {
+      const proposals = [], errors = [];
+      String(text || '').normalize('NFKC').split(/\r?\n/).forEach(raw => {
+        const line = raw.replace(/^\s*(?:[-・*●○]|\d+[.)．])\s*/, '').trim();
+        if (!line || /^【.*】$/.test(line) || /^#/.test(line)) return;
+        const m = line.match(/^(概念|因果を外す|因果|測定|否定)\s*[:：]\s*(.+)$/);
+        if (!m) { if (/[:：]/.test(line) && /^(概念|因果|測定|否定)/.test(line)) errors.push(`読めない行：${line}`); return; }
+        const body = m[2], parts = body.split(/\s*[｜|]\s*/);
+        if (m[1] === '概念') {
+          const p = { kind: 'concept', name: parts[0].trim(), words: [], bad: [] };
+          parts.slice(1).forEach(x => { const k = x.match(/^(語|異常)\s*[:：]\s*(.*)$/); if (k) p[k[1] === '語' ? 'words' : 'bad'].push(...ctxWords(k[2])); });
+          if (!p.name || (!p.words.length && !p.bad.length)) errors.push(`概念の語がない：${line}`); else proposals.push(p);
+        } else if (m[1] === '因果' || m[1] === '因果を外す') {
+          const e = body.split(/\s*(?:→|->|⇒|=>)\s*/);
+          if (e.length !== 2 || !e[0] || !e[1]) errors.push(`因果は「原因 → 結果」で書く：${line}`);
+          else proposals.push({ kind: m[1] === '因果' ? 'cause' : 'uncause', from: e[0].trim(), to: e[1].trim() });
+        } else if (m[1] === '測定') {
+          const dir = parts.map(x => CTX_DIR[x.trim()]).find(x => x);
+          const d = parts.map(x => x.match(/^差\s*[:：]?\s*(\d+(?:\.\d+)?)/)).find(Boolean);
+          const unit = parts.map(x => x.match(/^単位\s*[:：]\s*(.+)$/)).find(Boolean);
+          if (parts.length < 3 || !dir) errors.push(`測定は「概念｜名前｜小さいほど良い（大きいほど良い）｜差：数」で書く：${line}`);
+          else proposals.push({ kind: 'measure', concept: parts[0].trim(), name: parts[1].trim(), better: dir, delta: d ? Number(d[1]) : 0, unit: unit ? unit[1].trim() : '' });
+        } else if (m[1] === '否定') {
+          const w = ctxWords(body);
+          if (w.length) proposals.push({ kind: 'negation', words: w }); else errors.push(`否定の語がない：${line}`);
+        }
+      });
+      return { proposals, errors };
+    }
+    // 組み込みの知識に提案を重ねる（毎回、組み込みの状態から作り直すので、同じ提案を何度入れても結果は同じ）。
+    function ctxApplyProposals(list) {
+      CTX_CONCEPTS.length = 0; CTX_BASE.concepts.forEach(c => CTX_CONCEPTS.push(Object.assign({}, c)));
+      CTX_CAUSES.length = 0; CTX_BASE.causes.forEach(e => CTX_CAUSES.push(e.slice()));
+      CTX_MEASURES.length = 0; CTX_BASE.measures.forEach(m => CTX_MEASURES.push(Object.assign({}, m)));
+      CTX_NEG = CTX_BASE.neg;
+      const applied = [], skipped = [];
+      const join = (re, words) => new RegExp(`${re ? re.source + '|' : ''}${words.map(ctxEsc).join('|')}`);
+      (list || []).forEach(p => {
+        if (!p || typeof p !== 'object') return;
+        if (p.kind === 'concept') {
+          let c = ctxFindConcept(p.name);
+          if (!c) { if (!p.words.length) { skipped.push(`概念「${p.name}」は新しい概念なので「語」が必要`); return; } c = { key: `u:${p.name}`, label: p.name, re: join(null, p.words) }; CTX_CONCEPTS.push(c); }
+          else if (p.words.length) c.re = join(c.re, p.words);
+          // 異常を表す語は、その概念を表す語でもある（概念の判定にも足す）。異常の語が決まっていなかった概念は、もとの語も異常のまま残す
+          if ((p.bad || []).length) { c.bad = c.key.startsWith('u:') && !c.bad ? join(null, p.bad) : join(c.bad || c.re, p.bad); c.re = join(c.re, p.bad); }
+          applied.push(p);
+        } else if (p.kind === 'cause' || p.kind === 'uncause') {
+          const a = ctxFindConcept(p.from), b = ctxFindConcept(p.to);
+          if (!a || !b) { skipped.push(`因果「${p.from} → ${p.to}」：概念「${!a ? p.from : p.to}」が辞書にない（先に「概念：」で語を足す）`); return; }
+          const has = CTX_CAUSES.findIndex(([x, y]) => x === a.key && y === b.key);
+          if (p.kind === 'cause' && has < 0) CTX_CAUSES.push([a.key, b.key]);
+          if (p.kind === 'uncause' && has >= 0) CTX_CAUSES.splice(has, 1);
+          applied.push(p);
+        } else if (p.kind === 'measure') {
+          const c = ctxFindConcept(p.concept);
+          if (!c) { skipped.push(`測定「${p.name}」：概念「${p.concept}」が辞書にない`); return; }
+          if (CTX_MEASURES.some(m => m.name === p.name)) { skipped.push(`測定「${p.name}」はすでにある`); return; }
+          CTX_MEASURES.push({ key: c.key, name: p.name, re: new RegExp(`${ctxEsc(p.name)}\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)`, 'g'), better: p.better, delta: p.delta || undefined, cond: true, unit: p.unit || '' });
+          applied.push(p);
+        } else if (p.kind === 'negation') {
+          CTX_NEG = new RegExp(`${CTX_NEG.source.replace(/\)$/, '')}|${p.words.map(ctxEsc).join('|')})`);
+          applied.push(p);
+        }
+      });
+      return { applied, skipped };
+    }
+    function ctxLoadProposals() {
+      try { const v = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CTX_PROPOSALS_KEY)) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    // 新しい提案を保存済みの提案に足す（同じ提案は一つにまとめる）。保存して、すぐ反映する。
+    function ctxStoreProposals(list, replace = false) {
+      const sig = p => JSON.stringify(p);
+      const merged = replace ? [] : ctxLoadProposals();
+      (list || []).forEach(p => { if (!merged.some(q => sig(q) === sig(p))) merged.push(p); });
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(CTX_PROPOSALS_KEY, JSON.stringify(merged)); } catch (e) { /* 保存できなくても、この画面では反映する */ }
+      return Object.assign(ctxApplyProposals(merged), { total: merged.length });
+    }
+    // 修正依頼・知識依頼に添える「注意機構への修正提案の書き方」。回答をそのまま貼り付ければ取り込める形にする。
+    function ctxProposalGuideText() {
+      const causes = CTX_CAUSES.map(([a, b]) => `${ctxLabel(a)}→${ctxLabel(b)}`).join('、');
+      return [
+        '',
+        '【注意機構（js/21）への修正提案の書き方】',
+        'アセスメントの根拠の選び方・看護問題の要因・経過の変化の読み方を直す提案は、コードではなく次の書式の行で返してください。',
+        'アプリの「学習データ管理」→「修正提案を貼り付け」でそのまま取り込まれ、全患者に同じ規則で使われます（特定の患者名・値・日付は書かない）。',
+        '  【注意機構の修正提案】',
+        '  概念：<概念名>｜語：<この概念を表す語>、<語>｜異常：<問題がある状態を表す語>、<語>',
+        '  因果：<原因の概念> → <結果の概念>',
+        '  因果を外す：<原因の概念> → <結果の概念>',
+        '  測定：<概念名>｜<測定名（記録に書かれる名前）>｜小さいほど良い（または 大きいほど良い）｜差：<変化とみなす最小の差>｜単位：<単位>',
+        '  否定：<直前の語を打ち消す言い方>、<言い方>',
+        '語は記録に実際に出る書き方（略語・薬剤名も可）で、正規表現ではなく文字のまま書いてください。「異常」には、問題がある状態だけを書きます（「眠れない」は異常、「眠れた」は書かない）。',
+        `今ある概念：${CTX_CONCEPTS.map(c => c.label).join('、')}`,
+        `今ある因果：${causes}`,
+        `今ある測定：${CTX_MEASURES.map(m => m.name).join('、')}`,
+        ''
+      ].join('\n');
+    }
+    try { const saved = ctxLoadProposals(); if (saved.length) ctxApplyProposals(saved); } catch (e) { /* 提案がなくても組み込みの知識で動く */ }
+    // 学習データ管理の「修正提案を貼り付け」（クリップボードの文章）と、読み込み（.txt）の取り込み
+    async function ctxImportProposalText(text) {
+      const { proposals, errors } = ctxParseProposals(text);
+      if (!proposals.length) { if (typeof showToast === 'function') showToast(errors.length ? `取り込める提案がありません（${errors[0]}）` : '「概念：」「因果：」「測定：」「否定：」で始まる行が見つかりません', 'warn'); return null; }
+      const kinds = { concept: '概念', cause: '因果', uncause: '因果を外す', measure: '測定', negation: '否定' };
+      const count = {}; proposals.forEach(p => { count[kinds[p.kind]] = (count[kinds[p.kind]] || 0) + 1; });
+      const msg = `${Object.entries(count).map(([k, n]) => `${k} ${n}件`).join('、')}の提案を取り込みます。全患者のアセスメント・看護計画・重点アセスメントに使われます。${errors.length ? `\n読めない行が${errors.length}行あります：${errors.slice(0, 3).join('／')}` : ''}`;
+      if (typeof openDialog === 'function' && (await openDialog({ title: '注意機構の修正提案を取り込みますか？', message: msg, confirmLabel: '取り込む' })) !== true) return null;
+      const r = ctxStoreProposals(proposals);
+      if (typeof showToast === 'function') showToast(`修正提案を取り込みました（反映${r.applied.length}件${r.skipped.length ? `・反映できない${r.skipped.length}件：${r.skipped[0]}` : ''}）`, r.skipped.length ? 'warn' : 'success');
+      ctxRenderProposalCount();
+      return r;
+    }
+    function ctxRenderProposalCount() {
+      if (typeof document === 'undefined') return;
+      const el = document.getElementById('ctx-proposal-count');
+      if (el) el.textContent = `取り込み済みの修正提案：${ctxLoadProposals().length}件`;
+    }
+    if (typeof document !== 'undefined' && document.getElementById) {
+      document.getElementById('btn-import-ctx-proposals')?.addEventListener('click', async () => {
+        let text = '';
+        try { text = await navigator.clipboard.readText(); } catch (e) { /* 読めなければ下で知らせる */ }
+        if (!text) { if (typeof showToast === 'function') showToast('クリップボードの文章を読めませんでした。提案を .txt に保存して「読み込み」から選んでください', 'warn'); return; }
+        ctxImportProposalText(text);
+      });
+      document.getElementById('btn-clear-ctx-proposals')?.addEventListener('click', async () => {
+        if (typeof openDialog === 'function' && (await openDialog({ title: '取り込んだ修正提案を消しますか？', message: '注意機構は組み込みの知識だけで動く状態に戻ります。', confirmLabel: '消す', danger: true })) !== true) return;
+        ctxStoreProposals([], true); ctxRenderProposalCount();
+        if (typeof showToast === 'function') showToast('取り込んだ修正提案を消しました', 'success');
+      });
+      ctxRenderProposalCount();
+    }
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf });

@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.284'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.285'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3016,6 +3016,8 @@
           if (g.context.length) out += `   記録: ${g.context.join(' | ')}\n`;
         });
       });
+      // v.285: 看護計画・関連図の知識（症状の原因・要因・経過の読み方）は、注意機構に取り込める書式でも返してもらう
+      if (typeof ctxProposalGuideText === 'function' && Array.from(groups.values()).some(g => g.purpose !== 'tag')) out += ctxProposalGuideText();
       return out;
     }
     function patientOwnText(cp) {
