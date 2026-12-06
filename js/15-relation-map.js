@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.293'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.294'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -190,10 +190,10 @@
     const RM_NOTE_FONT = 11.5, RM_NOTE_LINE_H = 15, RM_NOTE_GAP = 7, RM_NOTE_MAX = 60;
 
     const RM_BUILD_VERSION = 8;
-    const RM_LAYOUT_STYLE = 6;
+    const RM_LAYOUT_STYLE = 7;
     const RM_COL_GAP = 80, RM_ROW_GAP = 36;
 
-    const RM_COL_GAP_MIN = 80, RM_COL_GAP_MAX = 140, RM_COL_GAP_PER_LINE = 8, RM_COL_GAP_BASE = 60;
+    const RM_COL_GAP_MIN = 70, RM_COL_GAP_MAX = 110, RM_COL_GAP_PER_LINE = 5, RM_COL_GAP_BASE = 50;
     const RM_MAX_NODES = 70, RM_MAX_EDGES = 160, RM_TEXT_MAX = 120, RM_UNDO_MAX = 40;
     const RM_BRIDGE_R = 6;
 
@@ -317,14 +317,32 @@
       return { nodeIds: [...seen].filter(id => byId.has(id)), sourceRefs: [...refs.values()] };
     }
 
+    // v.294: 線のない四角（取り込んだ薬など）は左端に縦一列に積まず、図の下に横に並べる
+    //（図が縦に伸びて全体表示の文字が小さくならないように）
+    function rmPlaceBelow(map, list) {
+      const base = map.nodes.filter(n => !list.includes(n) && Number.isFinite(n.x) && Number.isFinite(n.y));
+      if (!list.length) return;
+      const x1 = base.length ? Math.min(...base.map(n => n.x)) : 0;
+      const x2 = base.length ? Math.max(...base.map(n => n.x + rmNodeSize(n).w)) : 0;
+      let x = x1, y = base.length ? Math.max(...base.map(n => n.y + rmNodeSize(n).h)) + 60 : 0, rowH = 0;
+      list.forEach(n => {
+        const sz = rmNodeSize(n);
+        if (x > x1 && x + sz.w > Math.max(x2, x1 + 4 * (RM_RECT_W + 24))) { x = x1; y += rowH + 24; rowH = 0; }
+        n.x = Math.round(x); n.y = Math.round(y);
+        x += sz.w + 24; rowH = Math.max(rowH, sz.h);
+      });
+    }
     function rmImportClinicalEntities(map, cp, { includeUnlinked = true } = {}) {
       const items = (cp.items || []).filter(i => i && i.id && i.text && !i.aiSuggested && i.type !== 'unnecessary');
+      const added = [];
       const add = n => {
         if (map.nodes.length >= RM_MAX_NODES) return null;
         n.x = 30; n.y = 30 + map.nodes.length * 100;
         map.nodes.push(n);
+        added.push(n);
         return n;
       };
+      const placeAdded = () => rmPlaceBelow(map, added);
       map.nodes.forEach(n => {
         if (!n.effectiveTime) { const i = items.find(i => (n.itemIds || []).includes(i.id)); if (i?.timestamp) n.effectiveTime = String(i.timestamp).slice(0, 80); }
         if (n.type === 'treatment' && typeof findDrugsInText === 'function') {
@@ -344,6 +362,9 @@
           const local = at < 0 ? '' : text.slice(at, at + term.length + 24).split(/[。\n、]/)[0];
           const eventType = /中止/.test(local) ? 'stopped' : /予定|処方|指示/.test(local) ? 'order' : /投与済|投与した|内服した|服用した/.test(local) ? 'administered' : i.type === 's' ? 'reported' : 'unknown';
           if (map.nodes.some(n => n.type === 'medication' && (n.itemIds || []).includes(i.id) && (n.medication?.name || n.label).includes(term))) return;
+          // v.294: 同じ薬の同じ使い方（処方／投与など）が別のカードにも書かれているときは、四角を増やさず同じ四角に根拠のカードを足す
+          const same = added.find(n => n.label === term && n.medication && n.medication.eventType === eventType);
+          if (same) { if (!same.itemIds.includes(i.id)) same.itemIds.push(i.id); return; }
           add({ id: rmNewId('n'), type: 'medication', label: term, evidence: String(i.text).slice(0, 200), source: 'record', observed: eventType !== 'order', epistemicStatus: eventType === 'order' ? 'planned' : i.type === 's' ? 'reported' : 'observed', origin: 'import', priority: 0, itemIds: [i.id], ...(i.timestamp ? { effectiveTime: String(i.timestamp) } : {}), medication: { name: drug.name, eventType } });
         });
       });
@@ -356,6 +377,7 @@
           if (map.edges.length < RM_MAX_EDGES) map.edges.push({ id: rmNewId('e'), source: x.id, target: n.id, relation: 'supports', predicted: false, origin: 'import', evidence: '選択された根拠カード' });
         });
       });
+      placeAdded();
       return rmPrepareClinicalMap(map, cp);
     }
     // Chain-length report: flags nursing problems whose reasoning chain is too short (no recorded mechanism) or too long to follow, and names the information that would complete it.
@@ -701,7 +723,9 @@
       const hung = new Map();
       attach.forEach((host, lab) => { if (!hung.has(host)) hung.set(host, []); hung.get(host).push(byId.get(lab)); });
       const blockH = n => rmNodeSize(n).h + (hung.get(n.id) || []).reduce((h, l) => h + rmNodeSize(l).h + RM_ATTACH_GAP, 0);
-      const ids = map.nodes.filter(n => !attach.has(n.id)).map(n => n.id);
+      const linked = new Set(); map.edges.forEach(e => { linked.add(e.source); linked.add(e.target); });
+      const loose = map.nodes.filter(n => !attach.has(n.id) && !linked.has(n.id) && !n.basic && !(hung.get(n.id) || []).length);
+      const ids = map.nodes.filter(n => !attach.has(n.id) && !loose.includes(n)).map(n => n.id);
 
       const flows = rmFlowEdges(map).map(f => (attach.has(f.from) && !f.treat ? { ...f, from: attach.get(f.from) } : f))
         .filter(f => byId.has(f.from) && byId.has(f.to) && f.from !== f.to && !attach.has(f.from) && !attach.has(f.to));
@@ -987,6 +1011,7 @@
         let y = host.y + hs.h + RM_ATTACH_GAP;
         labs.forEach(l => { const ls = rmNodeSize(l); l.x = Math.round(host.x + (hs.w - ls.w) / 2); l.y = Math.round(y); y += ls.h + RM_ATTACH_GAP; });
       });
+      if (loose.length && ids.length) rmPlaceBelow(map, loose);
       const minY = Math.min(...map.nodes.map(n => n.y));
       map.nodes.forEach(n => { n.y = Math.round(n.y - minY); });
 
@@ -3332,6 +3357,7 @@
       map.edges.forEach(e => { delete e.noBridge; });
       rmLabsAsEvidence(map);
       rmMergeDuplicateProblems(map);
+      rmMergeRedundantForecasts(map);
       rmReduceShortcuts(map);
       layoutRelationMap(map);
       rmAutoFixBuilt(map);
@@ -3352,6 +3378,38 @@
       return n;
     }
 
+    // v.294: 「〜の可能性」の四角が、そのまま同じ内容の看護問題（〜リスク状態）だけにつながっているときは、
+    // 看護問題の四角にまとめる（同じことを2つの四角で言わず、図を小さく読みやすくする）。内容は看護問題の補足文に残す。
+    function rmMergeRedundantForecasts(map) {
+      const grams = t => { const s = String(t || '').replace(/[・、。（）()「」\s]/g, ''); const g = []; for (let i = 0; i + 1 < s.length; i++) g.push(s.slice(i, i + 2)); return g; };
+      const byId = new Map(map.nodes.map(n => [n.id, n]));
+      const drop = new Set();
+      map.nodes.filter(n => n.type === 'future_risk').forEach(fr => {
+        const outs = map.edges.filter(e => e.source === fr.id);
+        if (outs.length !== 1) return;
+        const prob = byId.get(outs[0].target);
+        if (!prob || prob.type !== 'nursing_problem' || !/リスク/.test(prob.label || '')) return;
+        const core = String(fr.label || '').replace(/の可能性$/, '');
+        const g = grams(core).filter(x => !/^[のをにはがでと]/.test(x) && !/[のをにはがでと]$/.test(x));
+        const hay = `${prob.label || ''}${prob.note || ''}`;
+        if (!g.length || g.filter(x => hay.includes(x)).length / g.length < 0.4) return;
+        drop.add(fr.id);
+        if (!prob.note) prob.note = `${core}を起こすおそれがある`;
+        if (Array.isArray(fr.itemIds) && fr.itemIds.length) prob.itemIds = [...new Set([...(prob.itemIds || []), ...fr.itemIds])];
+        map.edges.forEach(e => { if (e.target === fr.id) e.target = prob.id; });
+      });
+      if (!drop.size) return map;
+      const seen = new Set();
+      map.edges = map.edges.filter(e => {
+        if (drop.has(e.source) || e.source === e.target) return false;
+        const k = `${e.source}>${e.target}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      map.nodes = map.nodes.filter(n => !drop.has(n.id));
+      return map;
+    }
     function rmMergeDuplicateProblems(map) {
       const byId = new Map(map.nodes.map(n => [n.id, n]));
       const facts = p => {
