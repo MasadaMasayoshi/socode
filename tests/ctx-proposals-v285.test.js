@@ -20,7 +20,7 @@ test('v.285 修正提案：書式の行を読み、概念・因果・測定・�
   const r = app.ctxApplyProposals(proposals);
   assert.strictEqual(r.applied.length, 6);
   assert.match(r.skipped[0], /未知の概念/);
-  assert.ok(app.ctxFact('食事中にむせる').abnormal.has('u:嚥下'));
+  assert.ok(app.ctxFact('食事中にむせる').abnormal.has('swallow')); // 「嚥下」は組み込みの概念にあるので、その概念に語が足される
   assert.ok(app.ctxFact('夜間覚醒が2回').abnormal.has('sleep'));
   const f = app.ctxFactorsFor('栄養摂取量不足リスク状態', ['食事中にむせあり'], 4);
   assert.match(JSON.stringify(f), /嚥下/);
@@ -31,7 +31,7 @@ test('v.285 修正提案：書式の行を読み、概念・因果・測定・�
 
 test('v.285 修正提案：消すと組み込みの知識だけに戻り、同じ提案を二度入れても結果は同じ', () => {
   app.ctxApplyProposals([]);
-  assert.ok(!app.ctxFact('食事中にむせる').concepts.has('u:嚥下'));
+  assert.ok(!app.ctxFact('夜間覚醒が2回').concepts.has('sleep'));
   assert.ok(app.CTX_CAUSES.some(([a, b]) => a === 'med' && b === 'bowel'));
   const { proposals } = app.ctxParseProposals(PROPOSAL);
   const n1 = (app.ctxApplyProposals(proposals), app.CTX_CAUSES.length);

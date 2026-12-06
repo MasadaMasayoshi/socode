@@ -4,15 +4,18 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.285'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.286'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
       { key: 'pain', label: '疼痛', re: /疼痛|痛み|痛い|痛く|痛む|創痛|NRS|VAS|鎮痛|ロキソ|カロナール|アセリオ|PCA|レペタン|ボルタレン/, bad: /痛|NRS\s*[:：]?\s*[1-9]|VAS\s*[:：]?\s*[1-9]|鎮痛/ },
       { key: 'sleep', label: '睡眠', re: /睡眠|眠れ|眠い|入眠|中途覚醒|熟睡|不眠|眠剤|睡眠薬|マイスリー|レンドルミン|ベルソムラ|デエビゴ|寝つ/, bad: /眠れ(?:な|ず)|不眠|中途覚醒|入眠困難|寝つけ|寝付け|浅眠|眠剤|睡眠薬|マイスリー|レンドルミン|ベルソムラ|デエビゴ/ },
       { key: 'delirium', label: 'せん妄', re: /せん妄|見当識|不穏|つじつま|辻褄|幻視|興奮|ここはどこ|自己抜去|抜こうと/ },
+      { key: 'leak', label: '縫合不全', re: /縫合不全|吻合部|リーク|排液(?:の)?(?:混濁|性状の変化)|膿性排液/ },
+      { key: 'chemo', label: '化学療法・放射線療法', re: /化学療法|抗がん剤|抗癌剤|寛解導入|地固め療法|放射線(?:療法|治療|照射)|シタラビン|ダウノルビシン|シスプラチン|カルボプラチン|パクリタキセル|ドセタキセル|オキサリプラチン|イリノテカン|フルオロウラシル|5-FU|骨髄抑制|好中球減少/ },
+      { key: 'neuro', label: '神経障害', re: /脳梗塞|脳出血|くも膜下|片麻痺|麻痺|構音障害|失語|半側空間無視|パーキンソン|振戦|すくみ足|認知症|MMSE|HDS-R/ },
       { key: 'age', label: '高齢', re: /高齢|(?:7[5-9]|[89]\d|1[01]\d)\s*歳/ },
-      { key: 'surgery', label: '手術', re: /手術|術後|術式|全身麻酔|腰椎麻酔|硬膜外|人工骨頭|人工関節|置換術|切除術|吻合|OPE|ope/ },
+      { key: 'surgery', label: '手術', re: /手術|術後|術式|全身麻酔|腰椎麻酔|硬膜外|人工骨頭|人工関節|置換術|切除術|吻合|OPE|ope/, bad: /(?<!年前に?[^。]{0,12})(?:手術|術後|術式|全身麻酔|腰椎麻酔|硬膜外|置換術|切除術|吻合|OPE|ope)(?![^。]{0,3}歴)/ },
       { key: 'immobility', label: '安静・不動', re: /安静|臥床|牽引|免荷|ベッド上|床上|体動困難|動けな|寝たきり/ },
       { key: 'mobility', label: '活動・移動', re: /歩行|離床|立位|座位|端坐位|移乗|車椅子|歩行器|杖|リハビリ|PT|MMT|筋力|ADL|起き上が/, bad: /介助|できな|困難|低下|MMT\s*[:：]?\s*[0-3]|車椅子|歩行器|ふらつ/ },
       { key: 'fall', label: '転倒', re: /転倒|転落|ふらつ|つまず|よろけ/ },
@@ -29,7 +32,12 @@
       { key: 'selfcare', label: 'セルフケア', re: /更衣|清拭|入浴|シャワー|洗髪|整容|歯磨き|口腔|トイレ|介助|自立|見守り/, bad: /介助|できな|困難/ },
       { key: 'circulation', label: '循環', re: /血圧|脈拍|心拍|HR|Hb|ヘモグロビン|出血|貧血|頻脈/, bad: /貧血|出血|Hb\s*[:：]?\s*(?:[0-9]|1[01])\.\d|頻脈|血圧(?:の)?低下|起立性/ },
       { key: 'drain', label: 'ドレーン・ライン', re: /ドレーン|排液|点滴|ルート|ライン|カテーテル|チューブ/ },
-      { key: 'med', label: '薬剤', re: /内服|投与|服用|処方|[0-9]\s*mg|錠/ }
+      { key: 'med', label: '薬剤', re: /内服|投与|服用|処方|[0-9]\s*mg(?!\s*\/)|錠/ },
+      { key: 'swallow', label: '嚥下', re: /嚥下|むせ|誤嚥|飲み込|とろみ|嚥下調整食/, bad: /むせ|誤嚥|飲み込(?:みにく|めな|みづら)|嚥下(?:困難|障害|機能の?低下)/ },
+      { key: 'fluid', label: '体液', re: /浮腫|むくみ|脱水|口渇|尿量|水分出納|IN\s*\/?\s*OUT|体重増加|ツルゴール|皮膚の乾燥/, bad: /浮腫|むくみ|脱水|口渇|尿量(?:の)?(?:減少|低下)|体重(?:が)?増加|ツルゴール(?:の)?低下/ },
+      { key: 'nausea', label: '悪心・嘔吐', re: /悪心|嘔気|吐き気|嘔吐|むかむか|制吐/ },
+      { key: 'glucose', label: '血糖', re: /血糖|HbA1c|インスリン|低血糖|高血糖|BS\s*[:：]?\s*\d/, bad: /低血糖|高血糖|血糖(?:値)?(?:が)?(?:高|低|不安定)|HbA1c\s*[:：]?\s*(?:[7-9]|1\d)\.\d/ },
+      { key: 'joint', label: '関節の肢位', re: /脱臼|肢位|内旋|内転|屈曲|外転枕|荷重制限|人工骨頭|人工関節/, bad: /脱臼|内旋|内転|深く(?:曲げ|かが)|しゃが|あぐら|足を組/ },
     ];
     // 因果の辺（AがBを起こす・強める）。関連図・看護問題の要因の推定に使う一般的な知識。
     const CTX_CAUSES = [
@@ -41,7 +49,17 @@
       ['surgery', 'nutrition'], ['age', 'nutrition'], ['bowel', 'nutrition'], ['pain', 'nutrition'],
       ['nutrition', 'skin'], ['nutrition', 'infection'], ['nutrition', 'mobility'],
       ['med', 'fall'], ['med', 'bowel'], ['delirium', 'fall'], ['mobility', 'fall'], ['mobility', 'selfcare'],
-      ['drain', 'infection'], ['urine', 'infection'], ['circulation', 'fall'], ['drain', 'delirium']
+      ['drain', 'infection'], ['urine', 'infection'], ['circulation', 'fall'], ['drain', 'delirium'],
+      ['age', 'swallow'], ['delirium', 'swallow'], ['swallow', 'nutrition'], ['swallow', 'resp'],
+      ['nausea', 'nutrition'], ['nausea', 'fluid'], ['med', 'nausea'], ['surgery', 'nausea'], ['bowel', 'nausea'],
+      ['nutrition', 'fluid'], ['infection', 'fluid'], ['circulation', 'fluid'],
+      ['surgery', 'leak'], ['nutrition', 'leak'], ['glucose', 'leak'], ['infection', 'leak'], ['circulation', 'leak'],
+      ['chemo', 'nausea'], ['chemo', 'infection'], ['chemo', 'nutrition'], ['chemo', 'circulation'], ['chemo', 'skin'], ['chemo', 'anxiety'], ['chemo', 'mobility'],
+      ['nutrition', 'glucose'], ['med', 'glucose'], ['infection', 'glucose'], ['surgery', 'glucose'],
+      ['surgery', 'joint'], ['delirium', 'joint'], ['knowledge', 'joint'], ['pain', 'resp'], ['anxiety', 'knowledge'],
+      ['med', 'circulation'], ['surgery', 'circulation'], ['selfcare', 'family'], ['mobility', 'family'], ['delirium', 'family'], ['age', 'family'], ['skin', 'anxiety'],
+      ['neuro', 'swallow'], ['neuro', 'mobility'], ['neuro', 'selfcare'], ['neuro', 'fall'], ['neuro', 'anxiety'], ['neuro', 'delirium'], ['neuro', 'urine'], ['neuro', 'resp'],
+      ['circulation', 'mobility'], ['resp', 'mobility'], ['delirium', 'selfcare'], ['pain', 'selfcare']
     ];
     // 値が大きいほど良いか（+1）、小さいほど良いか（-1）。変化の向き（改善・悪化）を言うために使う。
     // delta：これより小さい差は「変化」と言わない。cond：同じ条件（安静時・動作時など）の値どうしだけを比べる。
@@ -55,8 +73,9 @@
     ];
     const CTX_COND = /^[^。、]{0,4}?[（(]?\s*(安静|体動|動作|歩行|体位変換|夜間|離床|リハビリ|酸素|室内気|RA)/;
     // 否定は語のすぐ後ろだけを見る（「痛くて夜は眠れなかった」の「なかった」は痛みの否定ではない）
-    let CTX_NEG = /^\s*(?:[はもがの]\s*)?(?:(?:使用|訴え|内服|自覚|出現|増強|症状)(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|消失)/;
+    let CTX_NEG = /^\s*(?:[はもがの]\s*)?(?:(?:使用|訴え|内服|自覚|出現|増強|症状)(?:は|も)?\s*)?(?:特に|全く|まったく)?\s*(?:なし|無し|ない|なく|なかった|認めず|認めない|見られず|みられず|陰性|\(-\)|（-）|消失|抜去|終了|中止|離脱)/;
 
+    const CTX_WORRY = /思うと|心配|不安|怖|こわ|どうしよう|かな[」。？?]|ないか[な」。？?]|気がかり|恐/;
     function ctxNorm(t) { return String(t == null ? '' : t).normalize('NFKC'); }
     function ctxBigrams(t) {
       const s = ctxNorm(t).replace(/[\s、。・（）()「」:：/／]/g, '');
@@ -89,6 +108,8 @@
         if (!c.re.test(text)) return;
         concepts.add(c.key);
         // 異常（問題の側）を示す表現：「眠れなかった」は睡眠の否定ではなく、睡眠の問題がある記録
+        // 心配・予期の言葉の中に出る概念（「点滴が始まると思うと怖い」の点滴）は、いま起きている問題とは数えない
+        if (c.key !== 'anxiety' && c.key !== 'knowledge' && !text.split(/[。？?！!]/).some(cl => !CTX_WORRY.test(cl) && c.re.test(cl) && live(c.bad || c.re, cl))) { if (!live(c.re, text)) negated.add(c.key); return; }
         if (live(c.bad || c.re, text)) abnormal.add(c.key);
         else if (!live(c.re, text) && c.key !== 'age' && c.key !== 'surgery') negated.add(c.key);
       });
@@ -163,26 +184,60 @@
       return kept;
     }
     // 看護問題の、この患者に固有の要因：問題の概念を「起こす側」の概念ごとに、記録で一番関連の強い事実を一つ選ぶ。
+    // 看護問題の名前 → その問題が表す概念（問題名の中の「術後」「不安定」「ガス」などの字面に引っぱられないように、名前の型で決める）
+    const CTX_PROBLEM_MAP = [
+      [/疼痛|痛み/, ['pain']], [/睡眠/, ['sleep']], [/急性混乱|せん妄/, ['delirium']], [/転倒|転落/, ['fall']], [/血栓|塞栓/, ['vte']],
+      [/呼吸器合併症|気道浄化|呼吸パターン|ガス交換|無気肺|肺炎|誤嚥/, ['resp']], [/縫合不全/, ['leak']], [/感染/, ['infection']], [/嚥下/, ['swallow']],
+      [/栄養/, ['nutrition']], [/便秘|消化管運動|イレウス|下痢/, ['bowel']], [/排尿|尿閉|失禁/, ['urine']], [/褥瘡|皮膚/, ['skin']],
+      [/家族/, ['family']], [/不安(?!定)|恐怖|ボディイメージ/, ['anxiety']], [/知識|健康自主管理|健康管理|ノンコンプライアンス/, ['knowledge']],
+      [/可動性|廃用|活動耐性|移乗|歩行障害/, ['mobility']], [/セルフケア/, ['selfcare']], [/出血/, ['circulation']], [/体液量|脱水|電解質/, ['fluid']],
+      [/悪心|嘔吐/, ['nausea']], [/血糖/, ['glucose']], [/脱臼/, ['joint']], [/心拍出量|循環/, ['circulation']]
+    ];
+    function ctxProblemConcepts(problem) {
+      const t = String(problem || '').normalize('NFKC').replace(/（[^）]*）|\([^)]*\)/g, '');
+      const out = new Set();
+      CTX_PROBLEM_MAP.forEach(([re, ks]) => { if (re.test(t)) ks.forEach(k => out.add(k)); });
+      if (!out.size) ctxFact(t).concepts.forEach(k => { if (k !== 'surgery') out.add(k); });
+      return out;
+    }
     function ctxFactorsFor(problem, sources, limit = 4) {
       const q = ctxFact(problem);
+      q.concepts = ctxProblemConcepts(problem);
       if (!q.concepts.size) return [];
       const facts = (sources || []).map(s => (s && s.grams ? s : ctxFact(s)));
       const causesOf = new Set(CTX_CAUSES.filter(([, b]) => q.concepts.has(b)).map(([a]) => a));
       const out = [];
       causesOf.forEach(k => {
         if (q.concepts.has(k)) return;
-        const cand = ctxAttend(ctxFact(problem), facts.filter(f => f.abnormal.has(k)), { mode: 'cause', min: 0 });
+        const cand = ctxAttend(Object.assign(ctxFact(problem), { concepts: new Set(q.concepts) }), facts.filter(f => f.abnormal.has(k)), { mode: 'cause', min: 0 });
         if (!cand.length) return;
         // 同じ概念の中では、その概念を主に述べている記録（概念の数が少ない）→ 現在に近い記録 の順に選ぶ
-        const focus = f => 1 / f.concepts.size;
+        // 「その概念をどれだけ主に述べているか」＝概念の語が文に占める割合（長い経過文の一部に出ただけの記録より、その事実を述べた記録を選ぶ）
+        const cRe = (CTX_CONCEPTS.find(c => c.key === k) || {}).re;
+        const focus = f => { if (!cRe) return 0; const m = f.text.match(new RegExp(cRe.source, 'g')) || []; return m.join('').length / Math.max(8, f.text.length) + 1 / (4 * f.concepts.size) + (k === 'surgery' && /[^\s、。（(]{2,}術(?![後前中式])/.test(f.text) ? 1 : 0) - (f.text.length < 10 ? 0.5 : 0); };
         const dayKey = f => (f.day === null ? -999 : f.day);
-        const best = cand.slice().sort((a, b) => focus(b.fact) - focus(a.fact) || dayKey(b.fact) - dayKey(a.fact))[0];
+        // 問題との関連（注意の重み）と、その概念を主に述べているか、の和で選ぶ。同点なら現在に近い記録
+        const sc = x => x.raw + 0.5 * focus(x.fact);
+        const best = cand.slice().sort((a, b) => sc(b) - sc(a) || dayKey(b.fact) - dayKey(a.fact))[0];
         out.push({ key: k, label: ctxLabel(k), fact: best.fact.text.replace(/^[（(]([^）)]*)[）)]$/, '$1'), id: best.fact.id, weight: best.raw });
       });
       // 因果の強さの順（記録が一つの事実で複数の要因を兼ねるときは一度だけ）
       const byFact = new Map();
       out.sort((a, b) => b.weight - a.weight).forEach(x => { const d = byFact.get(x.fact); if (d) d.label += '・' + x.label; else byFact.set(x.fact, Object.assign({}, x)); });
       return [...byFact.values()].slice(0, limit);
+    }
+    // 記録の「今」（最も新しい術後N日・入院N日目）。目標の期限を、その患者の経過に合わせて決めるのに使う。
+    function ctxCurrentStage(items) {
+      let day = null, kind = null;
+      (items || []).forEach(i => {
+        if (!i || i.deleted) return;
+        const t = ctxNorm([i.timestamp, i.text].filter(Boolean).join(' '));
+        let m = t.match(/術後\s*(\d{1,3})\s*日|POD\s*(\d{1,3})/);
+        if (m) { const d = Number(m[1] || m[2]); if (kind !== '術後' || d > day) { day = d; kind = '術後'; } return; }
+        m = t.match(/入院\s*(\d{1,3})\s*日目|第\s*(\d{1,3})\s*病日|病日\s*(\d{1,3})/);
+        if (m && kind !== '術後') { const d = Number(m[1] || m[2] || m[3]); if (day === null || d > day) { day = d; kind = '入院'; } }
+      });
+      return { day, kind };
     }
     function ctxDayWord(d) { return d === null || d === undefined ? '' : d <= -100 ? '入院前' : d <= -50 ? '入院時' : d === 0 ? '手術当日' : `術後${d}日目`; }
     // 変化（自己注意を時間方向に使う）：同じ測定の最初と最後を比べ、改善・悪化を文にする。
@@ -373,4 +428,4 @@
       });
       ctxRenderProposalCount();
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage });

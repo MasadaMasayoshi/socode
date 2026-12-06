@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.284'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.286'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -71,6 +71,9 @@
       const lim = x.slice(0, Math.floor(n * 1.8)); const k = Math.max(lim.lastIndexOf('、'), lim.lastIndexOf('。'));
       let out = k >= n * 0.5 ? x.slice(0, k) : lim;
       if ((out.match(/「/g) || []).length > (out.match(/」/g) || []).length) out += '…」';
+      // v.286: 途中で切った文の括弧（ ）を閉じる
+      const openP = (out.match(/[（(]/g) || []).length - (out.match(/[）)]/g) || []).length;
+      if (openP > 0) out += '…' + '）'.repeat(openP);
       return out;
     }
     function focusIsHeadingCard(i) { return new RegExp('^' + FOCUS_HEAD_WORD + '$').test(String(i && i.text || '').normalize('NFKC').trim()); }
@@ -276,7 +279,12 @@
         const dayOf = i => (typeof suffDayOf === 'function' ? suffDayOf(i) : null);
         const postRows = postAll.filter(i => !/[〜~]\s*術後\d+日目まで/.test(i.text) && !(typeof isAssessmentBackgroundItem === 'function' && isAssessmentBackgroundItem(i)) && !(typeof cvHeadingOnly === 'function' && cvHeadingOnly(i)) && !(typeof cvOffTopic === 'function' && cvOffTopic(needId, i.text)));
         // 1. 入院前の生活
-        if (preAll.length) para.push(`入院前は、${preAll.map(i => `${focusFact(i.text, 50, i)}${lab(i)}`).join('、')}。`);
+        if (preAll.length) {
+          // v.286: 入院前の事実が多いときは、一文が長くなりすぎないよう、約100字ごとに文を分ける
+          const parts = preAll.map(i => `${focusFact(i.text, 50, i)}${lab(i)}`), chunks = [[]];
+          parts.forEach(x => { const cur = chunks[chunks.length - 1]; if (cur.length && (cur.join('、').length + x.length > 100)) chunks.push([x]); else cur.push(x); });
+          para.push(chunks.map((c, k) => `${k ? 'また、' : '入院前は、'}${c.join('、')}。`).join(''));
+        }
         // No pre-admission record: say nothing here; the judgment sentence names what is missing when it matters.
 
         if (events.length) para.push(`今回は、${events.map(i => `${focusFact(i.text, 50)}${i.fieldLabel === '診断名' ? 'と診断された' : ''}${lab(i)}`).join('。')}。`);
@@ -286,7 +294,7 @@
         // When the reasoning step below already explains the same problem from the record, the map chain is not repeated.
         const byTopic = p => reasons.slice(0, 2).some(r => r.topic.plan.test(p.problem));
         const chains = established.filter(p => isHome(p) && !byTopic(p)).slice(0, 2).map(p => ({ p, ch: focusMapChainRoles(cp, focusMapNodeOf(cp, p)).causes })).filter(x => x.ch.length);
-        if (chains.length) para.push(chains.map(x => `${cl(x.p.problem, 30).replace(/リスク状態.*$/, '')}の危険因子として、${x.ch.slice().reverse().join('、')}が挙げられる`).join('。また、') + '。');
+        if (chains.length) para.push(chains.map(x => `${cl(x.p.problem, 30).replace(/リスク状態.*$/, '')}の${stat(x.p).kind === 'actual' || !/リスク/.test(x.p.problem) ? '関連因子' : '危険因子'}として、${x.ch.slice().reverse().join('、')}が挙げられる`).join('。また、') + '。');
         const away = awayP;
         if (away.length) para.push(`${away.map(p => `${cl(p.problem, 30)}は「${focusNeedName(focusHomeNeed(p))}」`).join('、')}の項で述べた状態が、この欲求にも関わっている。`);
         reasons.slice(0, 2).forEach(r => crNarrative(r, data.labels).forEach(x => para.push(x)));
@@ -355,7 +363,7 @@
         if (vName && !(VITAL_NEED[vName] || []).includes(needId)) vName = '';
         if (vName && evList.every(f => String(f.text).match(VITAL)[1] === vName)) {
           const valOf = f => (String(f.item.text).normalize('NFKC').match(new RegExp(vName + '[^\\d]{0,3}([\\d.\\/]+\\s*(?:度|℃|%|回\\/分|mmHg)?)')) || [])[1] || '';
-          evNarr = `${vName}は${evDays.map(d => `${dayName(d)}${evList.filter(f => stageOf(f.item) === d).map(f => { citedIds.add(String(f.id)); return `${valOf(f)}${lab(f.item)}`; }).join('・')}`).join('、')}と推移している。`;
+          evNarr = `${vName}は${evDays.map(d => `${dayName(d)}${evList.filter(f => stageOf(f.item) === d).map(f => { citedIds.add(String(f.id)); return `${valOf(f)}${lab(f.item)}`; }).join('・')}`).join('、')}${evList.length > 1 ? 'と推移している' : `であった`}。`;
         } else if (evDays.length) {
           const polOf = d => evList.some(f => stageOf(f.item) === d && f.pol === 'ng') ? 'ng' : 'ok';
           const frag = (f, last) => {
@@ -434,8 +442,11 @@
         }
         integration.push(t);
       }
+      // v.286: 同じ欲求の中で、前の問題と同じ内容の欄は「#nと同じ」と書く（同じ文を繰り返さない）
+      const prevF = {};
+      const sameF = (field, val, i) => { const arr = prevF[field] = prevF[field] || []; const k = val ? arr.indexOf(val) : -1; arr[i] = val; return k >= 0 && k < i ? `#${k + 1}と同じ` : val; };
       let problem = established.length
-        ? `よって、${established.map(p => focusClip(p.problem, 34)).join('、')}が、この欲求の看護問題として挙がる。\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${ch.slice().reverse().join('、')}` : ''}${rl.symptoms.length ? `\n　症状・状態：${rl.symptoms.join('、')}` : ''}${rl.interventions.length ? `\n　実施中の介入：${rl.interventions.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
+        ? `よって、${established.map(p => focusClip(p.problem, 34)).join('、')}が、この欲求の看護問題として挙がる。\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const own = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => `${x.label}（${focusClip(x.fact, 22)}${focusLabelsOf([x.id], data.labels)}）`); const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${sameF('ch', ch.slice().reverse().join('、'), i)}` : ''}${own.length ? `\n　この患者の要因：${sameF('own', own.join('、'), i)}` : ''}${rl.symptoms.length ? `\n　症状・状態：${sameF('sym', rl.symptoms.join('、'), i)}` : ''}${rl.interventions.length ? `\n　実施中の介入：${rl.interventions.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
         : (all.length ? 'この欲求から明確になる看護問題は、現時点ではない。' : '');
       const cand2 = reasons.filter(r => r.status !== 'confirmed' && !established.some(p => r.topic.plan.test(p.problem)));
       const sup2 = cand2.filter(r => r.status === 'supported'), weak2 = cand2.filter(r => r.status !== 'supported');
