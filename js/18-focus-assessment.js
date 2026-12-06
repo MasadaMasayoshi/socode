@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -516,7 +516,7 @@
           if (ngDims.length) t += `主な未充足の要因は${ngDims.join('・')}である。`;
           if (okD.length) t += `一方、${okD.join('・')}は保たれている。`;
           if (actualP.length) t += `今ある問題は${actualP.map(p => focusClip(p.problem, 24)).join('、')}で、`;
-          if (riskP2.length) t += `${actualP.length ? '加えて' : ''}${riskP2.map(p => focusClip(p.problem, 24)).join('、')}を予防する必要がある。`;
+          if (riskP2.length) t += `${actualP.length ? '加えて' : ''}${riskP2.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 24).replace(/(?:の)?リスク状態$|リスク$/, '')).join('、')}の発生を予防する必要がある。`;
           else if (actualP.length) t += '解消に向けた援助が要る。';
           if (established.length && [2, 3, 4, 6, 8].includes(needId) && actualP.length) t += `行える動作は本人に任せ、できない部分を補う援助を${established.length > 1 ? '優先順位をつけて' : ''}進める。`;
           else if (verdict === 'met') t += '現時点で看護問題は挙がらない。';

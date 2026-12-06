@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -393,9 +393,8 @@
       const into = new Map();
       // v.265: treatment/management links are not causes of the finding they treat (e.g. an analgesic does not cause the wound pain).
       const byId = new Map(map.nodes.map(n => [n.id, n]));
-      // v.290: 年齢・性別だけの背景（「58歳男性」）は原因の流れの起点にしない（背景として図には残す）
-      const basicOnly = id => { const n = byId.get(id); return n && n.type === 'patient_fact' && /^\s*(?:\d+\s*歳)?\s*(?:男性|女性)?\s*$/.test(String(n.label).normalize('NFKC')); };
-      map.edges.forEach(e => { if (RM_NON_CAUSAL_RELATIONS.has(e.relation) || basicOnly(e.source)) return; if (!into.has(e.target)) into.set(e.target, []); into.get(e.target).push(e.source); });
+      // 年齢・性別（「A氏 58歳男性」）は必ず関連図に入れる。流れの起点として残し、線は「背景」として書く（原因とは書かない）。
+      map.edges.forEach(e => { if (RM_NON_CAUSAL_RELATIONS.has(e.relation)) return; if (!into.has(e.target)) into.set(e.target, []); into.get(e.target).push(e.source); });
       const out = [];
       const walk = (id, path) => {
         if (out.length >= 24) return;
@@ -417,7 +416,7 @@
         const head = `<span class="rm-cl-prob">${esc(rmDisplayLabel(p))}</span>`;
         if (!chains.length) return `<section class="rm-cl-card">${head}</section>`;
         // v.274: 線の種類を画面の一覧でも区別する（原因／可能性／根拠として参照）。
-        const linkWord = (a, b) => { const c = rmChainConnector(map, a, b); return /根拠として参照/.test(c) ? '根拠として参照' : /可能性/.test(c) ? '可能性' : ''; };
+        const linkWord = (a, b) => { const c = rmChainConnector(map, a, b); return /根拠として参照/.test(c) ? '根拠として参照' : /背景/.test(c) ? '背景' : /可能性/.test(c) ? '可能性' : ''; };
         const body = chains.map(ch => `<ol class="rm-cl-chain"><li class="rm-cl-cause">↑ ${linkWord(ch[0], p) || '原因'}</li>${ch.map((n, k) => { const t = rmType(n); return `${k ? `<li class="rm-cl-arrow" aria-hidden="true">↑${linkWord(ch[k], ch[k - 1]) ? ' ' + linkWord(ch[k], ch[k - 1]) : ''}</li>` : ''}<li><span class="rm-cl-node${t.shape === 'ellipse' ? ' is-ellipse' : ''}" style="border-color:${t.stroke};background:${t.fill}">${esc(rmDisplayLabel(n))}</span></li>`; }).join('')}</ol>`).join('');
         return i === 0
           ? `<section class="rm-cl-card">${head}${body}</section>`
@@ -3116,9 +3115,12 @@
         const sexWord = basics.sex === 'male' ? '男性' : basics.sex === 'female' ? '女性' : '';
         const ageWord = Number.isFinite(age) && age > 0 ? `${age}歳` : '';
         const anchor = disease || surgery;
-        if ((ageWord || sexWord) && anchor && !aging) {
+        // v.291: 年齢・性別（氏名があれば「A氏 58歳男性」）は、病名・手術がない記録でも必ず関連図に置く
+        if ((ageWord || sexWord) && !aging) {
           const basicItems = items.filter(i => !i.deleted && /年齢|性別/.test(String(i.fieldLabel || '')) || /^\s*\S{0,6}氏\s*[•・]?\s*\d+\s*[歳歲]/.test(String(i.text || '').normalize('NFKC')));
-          E(N('patient_basic', 'patient_fact', `${ageWord}${sexWord}`, { items: basicItems }), anchor, 'related_to', { evidence: '年齢・性別は検査値の基準や発達段階の判断に使う背景情報（原因とは断定しない）' });
+          const nameM = String((basicItems[0] && basicItems[0].text) || '').normalize('NFKC').match(/^\s*([^\s、。:：]{1,6}氏)/);
+          const bn = N('patient_basic', 'patient_fact', `${nameM ? nameM[1] + ' ' : ''}${ageWord}${sexWord}`, { items: basicItems });
+          if (anchor) E(bn, anchor, 'related_to', { evidence: '年齢・性別は検査値の基準や発達段階の判断に使う背景情報（原因とは断定しない）' });
         }
       }
       const stage = rmLifeStage(age);
@@ -4484,6 +4486,8 @@ ${perProblem ? probs.map(p => { const sub = rmProblemSubmap(map, p.id); return s
       const e = (map.edges || []).find(x => x.source === a.id && x.target === b.id);
       // v.274: 「根拠として参照」の線は、向かう先が看護問題でも原因とは書かない（検査値の低下などは、問題の原因ではなく根拠として参照する所見）。
       if (e && e.relation === 'supports') return ' ―根拠として参照→ ';
+      // 年齢・性別などの背景からの線は、原因ではなく背景として書く
+      if (e && e.relation === 'related_to' && a.type === 'patient_fact' && /歳|男性|女性/.test(String(a.label))) return ' ―背景→ ';
       if (e && e.certainty === 'possible') return ' ―可能性→ ';
       return ' → ';
     }
@@ -4537,5 +4541,5 @@ ${perProblem ? probs.map(p => { const sub = rmProblemSubmap(map, p.id); return s
     if (typeof document !== 'undefined' && document.getElementById && document.getElementById('view-relation')) initRelationMapUi();
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { relationMapExportText, relationMapPrintSection, rmChainReport, RM_TYPES, RM_RELATIONS, rmWrapText, rmDisplayLabel, normalizeRelationMap, rmClinicalFields, rmEpistemicStatus, rmPrepareClinicalMap, findRelationEvidence, relationMapTextHtml, rmImportClinicalEntities, layoutRelationMap, buildRelationMapFromRecord, rmSufficiencyLineHtml, relationMapSvg, relationMapPrintHtml, rmRouteEdges, rmDragRoutes, rmRoutePath, rmRect, rmApplyBridges, rmInsertBetween, RM_BRIDGE_RULES, rmZoomAt, rmHideAdded, rmShowAdded, rmLabAttachments, validateRelationMap, rmApplyFixes, rmProblemCategory, rmSetFullscreen, rmPhaseOfItems, rmCleanProblemLabel, rmShorten, rmProblemSubmap, rmCauseChains, rmReduceShortcuts, rmNodeSize, RM_PROBLEM_NOTES, rmPlainNote, rmLifeStage, rmMergeDuplicateProblems, rmLabsAsEvidence, layoutRelationMapOnce });
+  Object.assign(module.exports, { rmChainConnector, relationMapExportText, relationMapPrintSection, rmChainReport, RM_TYPES, RM_RELATIONS, rmWrapText, rmDisplayLabel, normalizeRelationMap, rmClinicalFields, rmEpistemicStatus, rmPrepareClinicalMap, findRelationEvidence, relationMapTextHtml, rmImportClinicalEntities, layoutRelationMap, buildRelationMapFromRecord, rmSufficiencyLineHtml, relationMapSvg, relationMapPrintHtml, rmRouteEdges, rmDragRoutes, rmRoutePath, rmRect, rmApplyBridges, rmInsertBetween, RM_BRIDGE_RULES, rmZoomAt, rmHideAdded, rmShowAdded, rmLabAttachments, validateRelationMap, rmApplyFixes, rmProblemCategory, rmSetFullscreen, rmPhaseOfItems, rmCleanProblemLabel, rmShorten, rmProblemSubmap, rmCauseChains, rmReduceShortcuts, rmNodeSize, RM_PROBLEM_NOTES, rmPlainNote, rmLifeStage, rmMergeDuplicateProblems, rmLabsAsEvidence, layoutRelationMapOnce });
 }

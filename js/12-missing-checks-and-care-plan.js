@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.285'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -1882,7 +1882,7 @@
     const CP_DOMAINS = [
       { key: 'inf', re: /感染/, words: /感染|発熱|体温|創部|刺入部|発赤|WBC|CRP/,
         op: [['体温・熱型', /体温|発熱|熱型|℃/], ['創部・刺入部の発赤・腫脹・熱感・痛み', /発赤|腫脹|熱感|創部|刺入部/], ['滲出液・ドレーン排液・尿の性状', /滲出|排液|ドレーン|尿の(?:性状|色|混濁)|性状/], ['WBC・CRPなどの検査値', /WBC|CRP|白血球|検査/]],
-        goal: c => `退院まで、発熱が続かず、${c.urinary ? '尿の混濁がなく、' : ''}創部に発赤・腫脹・滲出液が見られない` },
+        goal: c => `退院まで、感染を疑う発熱を認めず、${c.urinary ? '尿の混濁がなく、' : ''}創部・刺入部に発赤・腫脹・熱感・異常な滲出液を認めない` },
       { key: 'leak', re: /縫合不全/, words: /ドレーン|排液|腹痛|発熱|吻合|縫合不全/,
         op: [['ドレーン排液の量・性状', /ドレーン|排液/], ['発熱・腹痛・腹部の張り', /発熱|腹痛|腹部/], ['WBC・CRP・体温の推移', /WBC|CRP|体温|検査/]],
         goal: () => '術後の経過中、縫合不全を疑う徴候（発熱・腹痛の増強・排液の性状変化）がない' },
@@ -2003,7 +2003,7 @@
       return c && c.opioid ? `鎮痛薬（オピオイド${c.epidural ? '・硬膜外' : ''}）の安全面：呼吸数・SpO2、眠気・鎮静の程度、血圧低下、悪心・かゆみ${c.epidural ? '、下肢のしびれ・脱力' : ''}を観察する` : '';
     }
     const CP_MODELS = {
-      pain: c => ({ goalLong: c.nrs != null && c.nrs <= 3 ? `退院までに、${c.painSite || '痛み'}の程度が今の範囲（NRS${c.nrs}）を超えて強くならず、痛みを我慢せずに自分から看護師へ伝えながら、トイレまで歩ける` : `退院までに、${c.painSite || '痛み'}が患者と相談した許容範囲に収まり、痛みを我慢せずに自分から看護師へ伝えながら、トイレまで歩ける`,
+      pain: c => ({ goalLong: c.nrs != null && c.nrs <= 3 ? `退院までに、${c.painSite || '痛み'}が本人の許容範囲内にコントロールされ、痛みを我慢せずに看護師へ伝えながら、必要な日常生活動作を行える` : `退院までに、${c.painSite || '痛み'}が患者と相談した許容範囲に収まり、痛みを我慢せずに自分から看護師へ伝えながら、トイレまで歩ける`,
 
         goalShort: c.nrs != null && c.nrs <= 3 ? '次の評価日までに、体動時の疼痛が患者と相談した許容範囲に収まり、必要な深呼吸や体位変換を実施できる'
           : `次の評価日までに、安静時の${c.painSite || '痛み'}が${c.nrs != null ? `NRS${c.nrs}から` : ''}NRS3以下となり、苦痛なく休息できる`,
@@ -2013,7 +2013,7 @@
       inf: c => {
         if (c && c.immunoOnly) return CP_INF_IMMUNO();
         const line = /ドレーン|カテーテル|バルーン|膀胱留置/.test((c && c.text) || '');
-        return { goalLong: '退院まで、発熱が続かず、傷に感染の徴候（発赤・腫脹・熱感・滲出液・においの増加）が出ない',
+        return { goalLong: '退院まで、感染を疑う発熱を認めず、傷に感染の徴候（発赤・腫脹・熱感・異常な滲出液・においの増加）が出ない',
         goalShort: '次の評価日までに、傷のまわりの発赤・腫脹・熱感・滲出液が、初回の記録（初回所見）より増えず、発熱が続かない',
         tp: [`処置の前後に手指消毒を行い、傷${line ? '・刺入部' : ''}は清潔な操作で処置する`, '医師の指示（洗浄の方法・使う軟膏や被覆材・回数）を確認し、指示どおりに処置する', '体温の上昇や、初回所見より傷の悪化があれば、院内の報告基準・医師の指示に従って報告する'],
         ep: ['傷を触らない、食事前・トイレ後に手を洗うことを説明し、自分で手洗いをしてもらって確認する'],
@@ -2727,7 +2727,7 @@
         if (noAct || sameSite) return { long: '退院までに、血糖の測定値に応じて補食と報告を自分で判断して行え、注射部位を変えながら安全にインスリンを続けられる', short: '次の評価日までに、測定値が低いときの補食と報告の手順を、場面を想定して自分の言葉で説明・実演でき、注射部位を変える方法を示せる' };
         return { long: '入院中、血糖値が大きく変動せず、低血糖の症状に自分で気づいて知らせられる', short: '次の評価日までの観察期間中、低血糖（70mg/dL未満）を認めず、症状が出たときはすぐ看護師に知らせられる' };
       },
-      leak: () => ({ long: '術後の経過中、縫合不全を疑う徴候（発熱・腹痛の増強・排液の性状変化）がなく、あれば早く医師へ報告される', short: '次の評価日までの観察期間中、ドレーン排液の性状が変わらず、腹痛の増強・発熱がない' }),
+      leak: () => ({ long: '退院までに縫合不全を生じることなく、指示された食事摂取の段階へ移行できる', short: '次の評価日までの観察期間中、発熱・腹痛の増強・頻脈・異常なドレーン排液の性状変化を認めない' }),
       fall: () => ({ long: '入院中、転倒・転落を起こさない', short: '次の評価日までの観察期間中、転倒・転落がなく、移動時は看護師を呼べる' })
     };
     function cpRiskGoalFor(plan, ctx) {
@@ -3491,12 +3491,37 @@
       { k: 'ep', re: /目的|理由|なぜ|予防/, why: '目的が分かると、痛みや面倒さがあっても本人が自分から取り組みやすいため', fact: /「|理解|質問|不安/ },
       { k: 'ep', re: /服薬|内服|鎮痛薬/, why: '薬の使い方を理解していないと、痛みの我慢や自己判断の中止につながるため', fact: /鎮痛|内服|薬/ }
     ];
-    function cpItemWhy(kind, list, pool) {
+    // v.291: 看護問題の種類（領域）ごとの理由。同じ観察項目でも、問題によって観察する理由が違う
+    // （腹痛・腹部膨満：出血リスクでは腹腔内出血、便秘では腸の動き）。領域に合う規則があれば、一般の規則より優先する。
+    const CP_ITEM_WHY_DOM = [
+      { d: 'bleed', k: 'op', re: /創部|ガーゼ|出血/, why: '創部からの出血や血腫の形成を早く見つけるため', fact: /創|出血|ガーゼ/ },
+      { d: 'bleed', k: 'op', re: /腹痛|腹部膨満|腹部の張り/, why: '腹腔内出血による腹部症状の変化を早く見つけるため', fact: /腹|ドレーン/ },
+      { d: 'bleed', k: 'op', re: /水分出納|尿量|IN|OUT/, why: '循環血液量の減少による腎血流の低下や尿量の減少を把握するため', fact: /尿|出納|輸液/ },
+      { d: 'bleed', k: 'op', re: /Hb|Ht|ヘモグロビン|ヘマトクリット|検査値/, why: '出血や輸液による希釈の影響を考え、循環動態と合わせて評価するため', fact: /Hb|Ht|RBC|出血/ },
+      { d: 'bleed', k: 'op', re: /血圧|脈拍|バイタル/, why: '出血による循環血液量の減少は、血圧の低下や頻脈として現れるため', fact: /血圧|脈拍|BP/ },
+      { d: 'bleed', k: 'op', re: /ドレーン|排液/, why: '術後出血は、ドレーン排液の量の増加や血性への変化として現れるため', fact: /ドレーン|排液/ },
+      { d: 'vte', k: 'op', re: /胸痛|呼吸困難|SpO2|頻脈/, why: '下肢などにできた血栓が肺動脈へ流れると肺塞栓症となり、突然の呼吸困難・胸痛・頻脈・酸素化の低下が現れるため', fact: /SpO2|呼吸|脈/ },
+      { d: 'vte', k: 'op', re: /水分出納|尿量|水分/, why: '体液量の減少による血液の濃縮は、血栓の形成に関わるため', fact: /尿|出納|輸液|絶飲食/ },
+      { d: 'resp', k: 'op', re: /鎮痛薬|PCA|フェンタニル|オピオイド|鎮静/, why: '医療用麻薬による呼吸抑制や過度の鎮静を早く見つけるため', fact: /PCA|フェンタニル|オピオイド|鎮痛/ },
+      { d: 'resp', k: 'op', re: /トライボール|呼吸訓練|インセンティブ/, why: '呼吸訓練の実施状況は、肺を広げる力と合併症予防への取り組みの手がかりになるため', fact: /トライボール|呼吸訓練/ },
+      { d: 'resp', k: 'tp', re: /口腔ケア|口腔内/, why: '口腔内の清潔を保って細菌の増殖を抑え、分泌物の誤嚥による肺炎を防ぐため', fact: /口腔|痰|咳/ },
+      { d: 'fall', k: 'op', re: /ドレーン|点滴|カテーテル|ライン|チューブ/, why: 'ライン類が歩行や移乗の妨げになり、つまずきやバランスの崩れ、事故抜去につながるため', fact: /ドレーン|点滴|ライン|チューブ|カテーテル/ },
+      { d: 'leak', k: 'op', re: /排液|ドレーン/, why: '縫合不全では、排液の混濁や量の増加など異常な性状変化が現れるため', fact: /ドレーン|排液/ },
+      { d: 'leak', k: 'op', re: /体温|発熱|腹痛|炎症|CRP|WBC/, why: '縫合不全による腹膜炎では、発熱・腹痛の増強・炎症反応の上昇が現れるため', fact: /体温|腹痛|CRP|WBC/ },
+      { d: 'nutr', k: 'op', re: /摂取量|食事|水分|摂取できない/, why: '摂取量の低下が続くと、創傷治癒や筋力の回復が遅れるため、量と理由を継続して確かめる', fact: /摂取|食事|絶飲食|割/ },
+      { d: 'nutr', k: 'op', re: /体重|Alb|アルブミン|TP/, why: '体重や栄養の値の推移は、栄養状態の変化を確かめる手がかりになるため', fact: /体重|Alb|TP|BMI/ },
+      { d: 'nutr', k: 'op', re: /ダンピング|冷汗|動悸/, why: '胃の切除後は、食べたものが急速に小腸へ流入してダンピング症状が起こりやすいため', fact: /胃|切除|全摘/ },
+      { d: 'anx', k: 'op', re: /不安|心配|表情|言動/, why: '不安の内容と強さ、生活への影響を知ることで、本人に合った支援を選べるため', fact: /不安|怖|心配|「/ },
+      { d: 'act', k: 'op', re: /脈拍|血圧|SpO2|自覚症状|息切れ/, why: '活動による脈拍・血圧・酸素化の変化と自覚症状は、体がその活動に耐えられるかを判断する手がかりになるため', fact: /脈拍|血圧|SpO2|安静/ },
+      { d: 'inf', k: 'op', re: /創部|刺入部|発赤|腫脹|熱感/, why: '創部や刺入部の発赤・腫脹・熱感・滲出液は、局所の感染の早い徴候であるため', fact: /創|刺入|ドレーン|ライン/ }
+    ];
+    function cpItemWhy(kind, list, pool, domKey) {
       const out = [], seen = new Set();
       (list || []).forEach(raw => {
         const text = String(raw || '').normalize('NFKC');
         // 一番長く言葉が一致した規則を使う（短い一致の偶然で別の理由が付かないように）
         let rule = null, best = 0;
+        CP_ITEM_WHY_DOM.forEach(r => { if (r.k !== kind || r.d !== domKey) return; const m = text.match(r.re); if (m && m[0].length + 100 > best) { best = m[0].length + 100; rule = r; } });
         CP_ITEM_WHY.forEach(r => { if (r.k !== kind) return; const m = text.match(r.re); if (m && m[0].length > best) { best = m[0].length; rule = r; } });
         if (!rule) return;
         // v.284: 注意機構で、項目と理由に最も関連の強い記録を選ぶ（否定された記録は根拠にしない）。規則の語に合う記録に限る。
@@ -3599,7 +3624,7 @@
       // v.283: 項目ごとの根拠（一括の一文ではなく、観察・援助・教育の一つ一つに理由と、その患者の記録の事実を添える）
       try {
         const pool = [...evid, ...factors, ...signs, ...quotes, ...String(ctx.text || '').split(/[。\n]/).map(x => x.trim()).filter(x => x.length > 3 && x.length < 60)];
-        ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool); if (w.length) design.basis[k] = w.join('。'); });
+        ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool, dom && dom.key); if (w.length) design.basis[k] = w.join('。'); });
       } catch (e) { /* 項目別の根拠は補助。生成できなければ従来の根拠を使う */ }
     }
     function cpDesignLines(p) {

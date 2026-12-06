@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.291'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -61,7 +61,7 @@
         care: ['下肢の観察を続け、弾性ストッキングや足関節の運動、早めの離床で血流を保つ援助が必要である']
       },
       resp: {
-        interp: [['痰の喀出が十分にできず、気道の分泌物がたまりやすい', /痰|喀出|喀痰|湿性|ゴロ/], ['呼吸が浅く、肺が十分に広がっていない', /浅い|浅く|深呼吸|呼吸音.*減弱|無気肺/], ['息切れがあり、少しの活動でも呼吸の負担が大きい', /息切れ|息苦し|呼吸困難|労作時/], '換気や酸素化が十分でなく、呼吸の状態が不安定である'],
+        interp: [['酸素投与下で酸素化は保たれており、投与量の調整に伴う変化を確認する必要がある', /酸素\s*\d|O2\s*\d|酸素(?:投与|吸入)|L\/分/], ['痰の喀出が十分にできず、気道内に分泌物が貯留しやすい', /喀出(?:が|でき)?(?:て)?(?:いな|な|不十分|困難)|出せない|出せていな|排痰困難|出しにく/], ['気道内に分泌物が存在している可能性があり、喀痰の量・性状と自力での喀出の可否を確認する必要がある', /痰|湿性|ゴロ|咳/], ['呼吸が浅く、肺が十分に広がっていない', /浅い|浅く|深呼吸|呼吸音.*減弱|無気肺/], ['息切れがあり、少しの活動でも呼吸の負担が大きい', /息切れ|息苦し|呼吸困難|労作時/], '換気や酸素化が十分でなく、呼吸の状態が不安定である'],
         strength: ['酸素化が保たれており、呼吸の状態は安定している', '自分で痰を出すことができ、気道の清浄化が保たれている'],
         risk: ['このままでは無気肺や肺炎を起こし、酸素化がさらに悪化するおそれがある', '呼吸の状態が悪化すると、活動の制限や回復の遅れにつながるおそれがある'],
         care: ['呼吸の状態を観察し、深呼吸や咳、体位の工夫で痰を出しやすくし、肺を広げる援助が必要である']
@@ -121,7 +121,7 @@
         care: ['できる部分は本人が行えるよう時間と方法を工夫し、できない部分を補う援助が必要である']
       },
       circulation: {
-        interp: [['貧血や出血の所見があり、酸素を運ぶ力が低下している', /貧血|Hb|ヘモグロビン|出血|下血|吐血/], ['起立時に血圧が下がりやすく、立ち上がるときにふらつきやすい', /起立|立位|立ち上が|蒼白|ふらつ/], '循環の状態が不安定で、血圧や脈拍の変動に注意が必要である'],
+        interp: [['貧血や出血の所見があり、酸素運搬能が低下している', /貧血|Hb|ヘモグロビン|出血|下血|吐血/], ['起立時に血圧が下がりやすく、立ち上がるときにふらつきやすい', /起立性|立位で|立ち上が[^。]{0,6}ふらつ|起立時/], ['顔色が蒼白であり、循環動態や血液検査値の推移を確認する必要がある', /蒼白/], '循環の状態が不安定で、血圧や脈拍の変動に注意が必要である'],
         strength: ['血圧・脈拍が安定しており、循環の状態は保たれている'],
         risk: ['循環の状態が悪化すると、起立時のふらつきや転倒、臓器の血流の不足につながるおそれがある'],
         care: ['血圧・脈拍と起立時の症状を観察し、ゆっくりと体位を変えるなど、急な変化を防ぐ援助が必要である']
@@ -340,6 +340,8 @@
     function apClause(text, key) {
       const c = (typeof CTX_CONCEPTS !== 'undefined' ? CTX_CONCEPTS : []).find(x => x.key === key);
       let t = String(text || '').normalize('NFKC').replace(/^\s*[\[［【][^\]］】]{1,10}[\]］】]\s*/, '').replace(/^[^:：「」、。]{1,10}[:：]\s*/, '').trim();
+      // 【項目】で区切られた記録は、項目ごとの区切りとして扱う（「…【症状】胃のむかつき感あり」→「胃のむかつき感あり」）
+      t = t.replace(/\s*【[^】]{1,8}】\s*/g, '。').replace(/^。+/, '');
       if (!c) return t;
       const re = c.bad || c.re;
       const sents = t.split(/(?<=。)/).map(x => x.trim()).filter(Boolean);
@@ -375,6 +377,18 @@
     const AP_WORSE = /悪化|増強|増加|出現|続いて|続く|不安定/;
     // 難しさ・つまずきを示す言い方（これを含む記録は強みの根拠にしない）
     const AP_DIFFICULT = /頭に入らない|覚えられな|間違え|できな|難し|わから|面倒|自信がない|不安|怖/;
+    // 心理・理解・家族・痛み・睡眠に関わる概念（本人の言葉が原因や結果の根拠になってよいもの）
+    const AP_PSY = new Set(['anxiety', 'knowledge', 'family', 'pain', 'sleep', 'u:役割・仕事', 'u:楽しみ・気分転換', 'u:信仰・価値観']);
+    // 時系列の位置：入院前 < 入院N日目（手術のある記録では術前） < 術後N日目
+    function apTime(f, pool) {
+      if (!f || f.day === null || f.day === undefined) return -5000;
+      if (f.day <= -50) return f.day - 1000;
+      const t = String((f.item && f.item.timestamp) || '');
+      if (/術前|手術前/.test(t)) return f.day - 1000;
+      const post = /術後|手術当日|POD/.test(t);
+      const surgical = (pool || []).some(g => /術後|手術当日|POD/.test(String((g.item && g.item.timestamp) || '')));
+      return post ? f.day : surgical ? f.day - 1000 : f.day;
+    }
     function apHash(s) { let h = 0; String(s).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return h; }
     function apPick(list, seed) { return list && list.length ? list[apHash(seed) % list.length] : ''; }
 
@@ -393,6 +407,7 @@
       const focusOf = (f, k) => { const c = CTX_CONCEPTS.find(x => x.key === k); if (!c) return 0; const m = f.text.match(new RegExp(c.re.source, 'g')) || []; return m.join('').length / Math.max(8, f.text.length); };
       const out = [], used = new Set(), seed = `${needId}:${facts.length}:${opts.seed || ''}`;
       const meta = []; // 文ごとの部品（○×の評価に使う）
+      const allPool = (Array.isArray(opts.allItems) && opts.allItems.length ? opts.allItems : items || []).filter(i => i && !i.deleted).map(i => ctxFact(i));
       const interpParts = {}; // 解釈に使った記録の部分（援助の言い方を選ぶのに使う）
       const emit = (text, keys) => { out.push(text); meta.push({ text, keys }); };
       let endIdx = apHash(seed) % AP_ENDS.length;
@@ -415,16 +430,23 @@
         if (!f) return;
         // 同じ概念で、別の言い方（解釈）に当たる記録がもう一つあれば、それも述べる（HbA1c の高値と低血糖の出現は別のこと）
         const v1 = apPickFor(P.interp, apClause(f.text, k), seed + k);
-        const f2 = cand.slice(1).find(g => { const v = apPickFor(P.interp, apClause(g.text, k), seed + k); return Array.isArray(P.interp.find(x => Array.isArray(x) && x[0] === (Array.isArray(v) ? v[0] : v))) && (Array.isArray(v) ? v[0] : v) !== (Array.isArray(v1) ? v1[0] : v1); });
+        // 2つ目の記録は、その概念を主に述べている記録に限る（「咳すると痛い」は痛みの記録であって、痰の記録ではない）
+        const mainK = g => [...g.abnormal].every(x => focusOf(g, k) >= focusOf(g, x));
+        const f2 = cand.slice(1).filter(mainK).find(g => { const v = apPickFor(P.interp, apClause(g.text, k), seed + k); return Array.isArray(P.interp.find(x => Array.isArray(x) && x[0] === (Array.isArray(v) ? v[0] : v))) && (Array.isArray(v) ? v[0] : v) !== (Array.isArray(v1) ? v1[0] : v1); });
         if (f2 && n < 2) { used.add(f2.id); const p2 = apClause(f2.text, k); const v2 = apPickFor(P.interp, p2, seed + k); if (!(AP_IMPROVING.test(p2) && !AP_WORSE.test(p2))) emit(`${clip(p2, f2)}${cite(f2.id)}より、${Array.isArray(v2) ? v2[0] : v2}${end()}。`, [`p:interp:${k}:${Array.isArray(v2) ? v2[0] : v2}`]); }
         used.add(f.id);
         const part = apClause(f.text, k);
         // 最新の記録が改善を示しているとき（値が保たれている範囲のときも）は、改善の向きとして書く
         if ((AP_IMPROVING.test(part) && !AP_WORSE.test(part)) || apValueOk(part, k)) {
-          if (ok(`p:improving:${k}`)) emit(`${clip(part, f)}${cite(f.id)}より、${label(k)}に関する状態は改善に向かっている${end()}。`, [`p:improving:${k}`]);
+          // 値が保たれている範囲にあるだけ（比べる値がない）ときは「改善」とは書かず、現時点の程度として書く
+          const improving = AP_IMPROVING.test(part) && !AP_WORSE.test(part);
+          const okText = { pain: '疼痛は軽度にとどまっているが、体動時の変化や鎮痛の効果を継続して評価する必要がある', resp: '酸素化は保たれている', infection: '発熱は認められていない', nutrition: '食事は概ね摂取できている' }[k] || `${label(k)}に関する状態は現時点では保たれている`;
+          if (ok(`p:improving:${k}`)) emit(`${clip(part, f)}${cite(f.id)}より、${improving ? `${label(k)}に関する状態は改善に向かっている${end()}` : okText}。`, [`p:improving:${k}`]);
           return;
         }
-        const ip = pickOk(P.interp, 'interp', k, part, seed + k);
+        let ip = pickOk(P.interp, 'interp', k, part, seed + k);
+        // 術後早期（術後3日目まで）の WBC・CRP の上昇は、手術侵襲による炎症反応として読み、感染とは決めない
+        if (k === 'infection' && /CRP|WBC|白血球/.test(part) && f.day !== null && f.day >= 0 && f.day <= 3 && /術後|手術当日|帰室/.test(String((f.item && f.item.timestamp) || '') + f.text)) ip = '手術侵襲による炎症反応が考えられるが、創部や腹腔内の感染との区別のため推移を観察する必要がある';
         if (!ip) return;
         const ipText = Array.isArray(ip) ? ip[0] : ip;
         interpParts[k] = part;
@@ -440,7 +462,9 @@
         if (typeof ctxFactorsFor === 'function') {
           const fx = ctxFactorsFor(label(k), Array.isArray(opts.allItems) && opts.allItems.length ? opts.allItems : items, 3, [k]).filter(x => !used.has(x.id) || x.id === undefined);
           const withPhrase = fx.map(x => ({ x, keyA: (CTX_CONCEPTS.find(c => x.label.split('・').includes(c.label) || c.label === x.label) || {}).key }))
-            .map(o => ({ ...o, ph: o.keyA ? apEdge(o.keyA, k) : '' })).filter(o => o.ph && ok(`e:${o.keyA}>${k}`) && apEdgeFits(o.keyA, k, o.x.fact) && !((AP_IMPROVING.test(o.x.fact) && !AP_WORSE.test(o.x.fact))));
+            .map(o => ({ ...o, ph: o.keyA ? apEdge(o.keyA, k) : '' })).filter(o => o.ph && ok(`e:${o.keyA}>${k}`) && apEdgeFits(o.keyA, k, o.x.fact) && !((AP_IMPROVING.test(o.x.fact) && !AP_WORSE.test(o.x.fact))))
+            // 原因は結果より後の記録にしない（術前の「怖いね」の原因に術後の痛みを置かない）。体の変化の原因は、本人の言葉ではなく観察の記録から選ぶ
+            .filter(o => { const src = (allPool.find(g => g.id === o.x.id) || null); if (!src) return true; if (apTime(src, allPool) > apTime(f, allPool)) return false; return src.type !== 's' || AP_PSY.has(o.keyA) || AP_PSY.has(k); });
           if (withPhrase.length) {
             const o = withPhrase[0];
             const t = `${AP_CAUSE_HEADS[n % AP_CAUSE_HEADS.length]}、${o.x.label}（${clip0(apClause(o.x.fact, o.keyA))}${cite(o.x.id)}）があり、${o.ph}${end()}。`;
@@ -454,9 +478,10 @@
         const others = opts.allItems.filter(i => i && !i.deleted && !own.has(i.id) && (i.type === 's' || i.type === 'o')).map(i => ctxFact(i));
         const hit = keys.map(k => {
           const spec = f => [...f.abnormal].some(a => Array.isArray(AP_EDGE[`${a}>${k}`]) && apEdgeFits(a, k, f.text)) ? 1 : 0;
-          const cand = others.filter(f => [...f.abnormal].some(a => apEdge(a, k) && apEdgeFits(a, k, f.text) && ok(`e:${a}>${k}`))).sort((a, b) => spec(b) - spec(a) || recent(b) - recent(a))[0];
+          // ほかの欲求の記録は、条件付きの（記録の言葉で確かめられる）因果だけでつなぐ（広い因果で結ぶと無関係な記録を拾う）
+          const cand = others.filter(f => [...f.abnormal].some(a => Array.isArray(AP_EDGE[`${a}>${k}`]) && apEdgeFits(a, k, f.text) && ok(`e:${a}>${k}`) && (f.type !== 's' || AP_PSY.has(a)))).sort((a, b) => recent(b) - recent(a))[0];
           if (!cand) return null;
-          const a = [...cand.abnormal].find(x => apEdge(x, k) && apEdgeFits(x, k, cand.text));
+          const a = [...cand.abnormal].find(x => Array.isArray(AP_EDGE[`${x}>${k}`]) && apEdgeFits(x, k, cand.text));
           return { k, f: cand, a };
         }).find(Boolean);
         if (hit) emit(`${clip(apClause(hit.f.text, hit.a), hit.f)}${cite(hit.f.id)}より、${apEdge(hit.a, hit.k).replace(/(?:可能性がある|ている|ていた)$/, m => m === '可能性がある' ? '' : m)}可能性がある。`, [`e:${hit.a}>${hit.k}`]);
@@ -469,6 +494,7 @@
         if (!P || !P.strength.length) return;
         const f = facts.filter(x => x.concepts.has(k) && !x.abnormal.size && AP_NORMAL_CUE.test(apClause(x.text, k)) && !AP_DIFFICULT.test(x.text) && !used.has(x.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)))[0];
         if (!f || (latest > -999 && f.day !== null && f.day < latest - 3)) return;
+        if (facts.some(x => apTime(x, allPool) >= 0) && apTime(f, allPool) < -500) return; // 術後の記録があるのに、術前の記録を今の強みにしない
         const st = pickOk(P.strength, 'strength', k, undefined, seed + 's' + k);
         if (!st) return;
         used.add(f.id);
