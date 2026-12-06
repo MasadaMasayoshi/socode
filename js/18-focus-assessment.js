@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.286'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.288'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -311,6 +311,10 @@
               para.push(`${t.sentence}${focusLabelsOf(t.ids, data.labels)}${cause}。`);
             });
           } catch (e) { /* 変化の文は補助 */ }
+        }
+        // v.288: 定型文による解釈・原因・強み・予測（語の組み合わせ。事実は注意機構が記録から選ぶ）
+        if (typeof apComposeNeed === 'function') {
+          try { apComposeNeed(all, needId, id => focusLabelsOf([id], data.labels)).forEach(x => para.push(x)); } catch (e) { /* 定型文は補助 */ }
         }
         // Pain is read in the need whose function it disturbs (owner rule): outside 姿勢, where the pain itself is reasoned out,
         // one sentence says how pain affects this need, citing the records.
