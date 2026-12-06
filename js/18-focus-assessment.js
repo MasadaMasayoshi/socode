@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.288'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.289'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -216,7 +216,64 @@
       }
       return null;
     }
+    // v.289: 段落の一本化。各部（関連図の因果・知識表の推論・定型文・日ごとの経過）が足した文を「文のまとまり」に分け、
+    // 種類を判定して「入院前→今回の経緯→現在→変化→原因→強み→予測→判断→援助」の順に並べ直し、同じ内容の重複を除く。
+    // 「その背景には」「この要因として」「これは」など前の文を受ける文は、前の文と一つのまとまりとして動かす。
+    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'cause', 'strength', 'predict', 'judge', 'care'];
+    function focusKindOf(t) {
+      if (/^入院前は|^入院前の(?!.*判断)/.test(t)) return 'pre';
+      if (/^今回は/.test(t)) return 'event';
+      if (/と判断する。|判断を保留する|判断できない|が現在の問題である/.test(t)) return 'judge';
+      if (/へ変わり|と推移している|改善に向かっている/.test(t)) return 'change';
+      if (/強みである|は保たれている/.test(t)) return 'strength';
+      if (/^(?:今後は|この状態が続くと|退院後は)|おそれがある。$/.test(t)) return 'predict';
+      if (/関連因子として|危険因子として|が関係していると考えられる|の項で述べた状態が|記録からはわからない/.test(t)) return 'cause';
+      if (/必要である。$|援助を行う。$|観察を続ける。$|確認して判断を確かにする。$|確認が必要である。$/.test(t)) return 'care';
+      return 'now';
+    }
+    // 文に分ける（「」や（）の中の。では分けない）
+    function focusSplitSentences(t) {
+      const out = []; let cur = '', depth = 0;
+      for (const ch of String(t || '')) {
+        cur += ch;
+        if ('「『（('.includes(ch)) depth++;
+        else if ('」』）)'.includes(ch)) depth = Math.max(0, depth - 1);
+        else if (ch === '。' && depth === 0) { out.push(cur.trim()); cur = ''; }
+      }
+      if (cur.trim()) out.push(cur.trim());
+      return out.filter(Boolean);
+    }
+    function focusUnify(para) {
+      const units = [];
+      (para || []).forEach(block => focusSplitSentences(block).forEach(sent => {
+        const last = units[units.length - 1];
+        if (last && /^(?:その背景には|この要因として|これには|これは|それは|一方、|また、(?=.*痛み)|予防と早期発見のため)/.test(sent) && !/^これは強み/.test(sent)) { last.text += sent; return; }
+        units.push({ text: sent, kind: focusKindOf(sent) });
+      }));
+      const dice = (a, b) => { const g = t => { const s2 = String(t).replace(/[\s、。（）()「」・]/g, ''); const o = new Set(); for (let i = 0; i < s2.length - 1; i++) o.add(s2.slice(i, i + 2)); return o; }; const A = g(a), B = g(b); let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return A.size + B.size ? (2 * n) / (A.size + B.size) : 0; };
+      const conc = t => (typeof ctxFact === 'function' ? ctxFact(t).concepts : new Set());
+      const kept = [];
+      units.forEach(u => {
+        const same = kept.filter(k => k.kind === u.kind);
+        if (same.some(k => dice(k.text, u.text) >= 0.5)) return;
+        // 予測は、同じ概念について二度言わない（先に出た、問題に即した予測を残す）
+        if (u.kind === 'predict') {
+          const c = conc(u.text);
+          const hit = same.find(k => { const d = conc(k.text); return [...c].some(x => d.has(x) && x !== 'surgery' && x !== 'age'); });
+          // 問題に即した予測（「今後は〜」）を、定型文の予測（「この状態が続くと〜」）より優先する
+          if (hit) { if (/^今後は/.test(u.text) && /^この状態が続くと/.test(hit.text)) kept[kept.indexOf(hit)] = u; return; }
+        }
+        if (u.kind === 'care' && same.length >= 3) return;
+        kept.push(u);
+      });
+      // 数値の変化（注意機構）が改善を示しているのに、記録の判定から作った「経過とともに悪化している」が残る食い違いは、数値の変化を優先する
+      if (kept.some(u => u.kind === 'change' && /軽くなっている|下がってきている|改善している|延びている|増えている|改善に向かっている/.test(u.text)) && !kept.some(u => u.kind === 'change' && /強くなっている|上がってきている|低下している|短くなっている|減っている|悪化/.test(u.text))) {
+        for (let k = kept.length - 1; k >= 0; k--) if (/^経過とともに悪化している。$/.test(kept[k].text)) kept.splice(k, 1);
+      }
+      return FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => u.text));
+    }
     function buildFocusDraft(cp, needId) {
+      let focusGenMeta = [];
       if (typeof cpEnsureBuilt === 'function') cpEnsureBuilt(cp);
       const data = focusItemsByColumn(cp, needId);
       const all = [...data.cols.preadmission, ...data.cols.postadmission, ...data.cols.unclassified];
@@ -314,7 +371,12 @@
         }
         // v.288: 定型文による解釈・原因・強み・予測（語の組み合わせ。事実は注意機構が記録から選ぶ）
         if (typeof apComposeNeed === 'function') {
-          try { apComposeNeed(all, needId, id => focusLabelsOf([id], data.labels)).forEach(x => para.push(x)); } catch (e) { /* 定型文は補助 */ }
+          try {
+            const recordText = [cp.sourceText, ...(cp.items || []).filter(i => !i.deleted).map(i => i.text)].join('\n');
+            const ap = apComposeNeed(all, needId, id => focusLabelsOf([id], data.labels), { record: recordText });
+            ap.forEach(x => para.push(x));
+            focusGenMeta = ap.meta || [];
+          } catch (e) { /* 定型文は補助 */ }
         }
         // Pain is read in the need whose function it disturbs (owner rule): outside 姿勢, where the pain itself is reasoned out,
         // one sentence says how pain affects this need, citing the records.
@@ -427,7 +489,7 @@
         if (lack.length && verdict !== 'unknown') para.push(`${lack.join('・')}の記録がないため、確認して判断を確かにする。`);
         if (candidates.length) para.push(`${candidates.map(p => cl(p.problem, 24)).join('、')}は、根拠となる記録がそろっておらず、確認が必要である。`);
       }
-      const analysis = para;
+      const analysis = focusUnify(para);
       const integration = [];
       if (all.length) {
         const prgW = prog.label && prog.value !== 'unknown' ? `（${prog.label}）` : '';
@@ -457,7 +519,10 @@
       if (cand2.length && !established.length) problem = sup2.length ? '' : '現時点で確定できる看護問題はないが、次の候補を追加のアセスメントで確かめる。';
       if (cand2.length) problem += (problem ? '\n' : '') + sup2.map(r => `（候補）${crProblemLine(r)}（記録から原因と症状が確認できる）`).concat(weak2.map(r => crProblemLine(r))).join('\n');
       if (awayP.length) problem += (problem ? '\n' : '') + awayP.map(p => `関連する問題：${p.problem}（詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`).join('\n');
-      return { focusAnalysis: analysis.join('\n'), focusIntegration: integration.join(''), focusProblem: problem };
+      // v.289: 定型文で作った文の部品（○×の評価用）。最終の文に残ったものだけ
+      const finalText = analysis.join('\n');
+      const focusMeta = focusGenMeta.filter(m => finalText.includes(m.text.replace(/。$/, '')));
+      return { focusAnalysis: finalText, focusIntegration: integration.join(''), focusProblem: problem, focusMeta };
     }
 
     // 空欄、または前回の自動作成のまま（自分で手を入れていない）の欄だけ、最新の下書きに更新する。手で直した欄は変えない。
@@ -508,8 +573,29 @@
           <div class="fa-col fa-s-col"><div class="fa-head">主観的情報（S）</div><div class="fa-cell">${focusCellHtml(needId, 's', data)}</div></div>
           <div class="fa-col fa-o-col"><div class="fa-head">客観的情報（O）</div><div class="fa-cell">${focusCellHtml(needId, 'o', data)}</div></div>
           ${fields}
-        </div>`;
+        </div>${focusFeedbackHtml(cp, needId)}`;
     }
+    // v.289: 定型文で作った文ごとの○×。×の付いた言い方・因果・観点・要因は、以後どの患者でも使わない。
+    let focusFeedbackMeta = [];
+    function focusFeedbackHtml(cp, needId) {
+      let meta = [];
+      try { meta = buildFocusDraft(cp, needId).focusMeta || []; } catch (e) { meta = []; }
+      focusFeedbackMeta = meta;
+      if (!meta.length) return '';
+      const val = m => m.keys.reduce((a, k) => a || (typeof ctxFeedbackOf === 'function' ? ctxFeedbackOf(k) : 0), 0);
+      const rows = meta.map((m, i) => `<li class="fa-fb-row"><span class="fa-fb-text">${escapeHtml(m.text)}</span><span class="fa-fb-btns"><button type="button" class="btn btn-ghost text-[11px] py-0${val(m) > 0 ? ' active' : ''}" title="合っている" onclick="focusFeedback(${i}, 1)">○</button><button type="button" class="btn btn-ghost text-[11px] py-0${val(m) < 0 ? ' active' : ''}" title="違う（以後この言い方・因果・観点を使わない）" onclick="focusFeedback(${i}, -1)">×</button></span></li>`).join('');
+      return `<details class="fa-feedback mt-2"><summary class="text-[12px] text-[var(--ink-muted)] cursor-pointer">自動で作った文の評価（○×）　${meta.length}文</summary><p class="text-[11px] text-[var(--ink-muted)] my-1">×を押すと、その言い方・因果・観点・要因は、以後どの患者のアセスメントにも使いません（学習データ管理のバックアップに含まれます）。</p><ul class="flex flex-col gap-1">${rows}</ul></details>`;
+    }
+    window.focusFeedback = function(i, v) {
+      const m = focusFeedbackMeta[i];
+      if (!m || typeof ctxSetFeedback !== 'function') return;
+      const cur = m.keys.reduce((a, k) => a || ctxFeedbackOf(k), 0);
+      ctxSetFeedback(m.keys, cur === v ? 0 : v);
+      const cp = getCurrentPatient();
+      applyFocusDraft(cp, focusSelectedNeed(cp));
+      renderFocusAssessment();
+      showToast(cur === v ? '評価を取り消しました' : v < 0 ? '×を記録しました。以後この文の作り方は使いません' : '○を記録しました', 'info');
+    };
 
     window.focusSelectNeed = function(id) { focusNeedId = Number(id); renderFocusAssessment(); };
     const focusSaveTimers = {};
@@ -578,5 +664,5 @@
     }
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
+  Object.assign(module.exports, { focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
 }

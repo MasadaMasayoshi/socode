@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.288'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.289'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -347,8 +347,21 @@
       return sent.replace(/[「」]/g, '').replace(/と(?:話す|話した|言う|訴える|発言)$/, '').trim();
     }
     // 改善の言い方。「減少・少量」は症状（咳・痰・痛み・浮腫・吐き気・排液）に付いたときだけ改善とみなす（「活動量の減少」は改善ではない）
-    const AP_IMPROVING = /改善|軽快|軽減|落ち着いて|和らい|楽になっ|軽くなっ|消失|回復して|(?:咳|痰|浮腫|むくみ|嘔気|吐き気|痛み|疼痛|排液)[^、。]{0,4}?(?:は|も)?(?:減少|少量|減っ)/;
-    const AP_WORSE = /低下|悪化|増強|増加|出現|続いて|続く/;
+    const AP_IMPROVING = /改善|軽快|軽減|落ち着いて|和らい|楽になっ|軽くなっ|消失|回復して|(?:咳|痰|浮腫|むくみ|嘔気|吐き気|痛み|疼痛|排液|ふらつき)[^、。]{0,4}?(?:は|も)?(?:減少|少量|減っ|少ない|わずか|ほとんどない|ほぼない)|安定/;
+    // 値がこの範囲なら、その概念の状態は「保たれている（軽度）」とみなす（NRS 1〜2 の痛みを「動くことをためらう」と読まない）
+    const AP_OK_VALUE = [
+      { key: 'pain', re: /NRS\s*[:：]?\s*(\d{1,2})/, ok: v => v <= 2 },
+      { key: 'resp', re: /SpO2\s*[:：]?\s*(\d{2,3})/, ok: v => v >= 95 },
+      { key: 'infection', re: /(?:BT|体温|KT)\s*[:：]?\s*(3\d\.\d)/, ok: v => v < 37.5 },
+      { key: 'nutrition', re: /(\d{1,2})\s*割/, ok: v => v >= 8 }
+    ];
+    function apValueOk(part, key) {
+      const r = AP_OK_VALUE.find(x => x.key === key);
+      if (!r) return false;
+      const all = [...String(part).matchAll(new RegExp(r.re.source, 'g'))].map(m => Number(m[1]));
+      return all.length > 0 && all.every(r.ok);
+    }
+    const AP_WORSE = /悪化|増強|増加|出現|続いて|続く|不安定/;
     function apHash(s) { let h = 0; String(s).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return h; }
     function apPick(list, seed) { return list && list.length ? list[apHash(seed) % list.length] : ''; }
 
@@ -366,8 +379,18 @@
       // その概念を主に述べている記録か（概念の語が文に占める割合）
       const focusOf = (f, k) => { const c = CTX_CONCEPTS.find(x => x.key === k); if (!c) return 0; const m = f.text.match(new RegExp(c.re.source, 'g')) || []; return m.join('').length / Math.max(8, f.text.length); };
       const out = [], used = new Set(), seed = `${needId}:${facts.length}:${opts.seed || ''}`;
+      const meta = []; // 文ごとの部品（○×の評価に使う）
+      const emit = (text, keys) => { out.push(text); meta.push({ text, keys }); };
       let endIdx = apHash(seed) % AP_ENDS.length;
       const end = () => AP_ENDS[(endIdx++) % AP_ENDS.length];
+      const label = k => (CTX_CONCEPTS.find(c => c.key === k) || {}).label || k;
+      // ×が付いた言い方は使わない（すべてに×が付いたときは、その種類の文を出さない）
+      const ok = key => !(typeof ctxFeedbackOf === 'function' && ctxFeedbackOf(key) < 0);
+      const pickOk = (list, type, k, text, sd) => {
+        const usable = (list || []).filter(v => ok(`p:${type}:${k}:${Array.isArray(v) ? v[0] : v}`));
+        const v = text !== undefined ? apPickFor(usable, text, sd) : apPick(usable, sd);
+        return v;
+      };
       // 1. 解釈と原因：異常のある概念ごとに、最も新しく、その概念を主に述べた記録を一つ選ぶ
       const abnormalKeys = keys.filter(k => facts.some(f => f.abnormal.has(k)));
       abnormalKeys.slice(0, 3).forEach((k, n) => {
@@ -378,20 +401,26 @@
         if (!f) return;
         used.add(f.id);
         const part = apClause(f.text, k);
-        // 最新の記録が改善を示しているときは、改善の向きとして書く
-        if (AP_IMPROVING.test(part) && !AP_WORSE.test(part)) { out.push(`${clip(part, f)}${cite(f.id)}より、${(CTX_CONCEPTS.find(c => c.key === k) || {}).label || k}の状態は改善に向かっている${end()}。`); return; }
-        let s = `${clip(part, f)}${cite(f.id)}より、${apPickFor(P.interp, part, seed + k)}${end()}。`;
+        // 最新の記録が改善を示しているとき（値が保たれている範囲のときも）は、改善の向きとして書く
+        if ((AP_IMPROVING.test(part) && !AP_WORSE.test(part)) || apValueOk(part, k)) {
+          if (ok(`p:improving:${k}`)) emit(`${clip(part, f)}${cite(f.id)}より、${label(k)}に関する状態は改善に向かっている${end()}。`, [`p:improving:${k}`]);
+          return;
+        }
+        const ip = pickOk(P.interp, 'interp', k, part, seed + k);
+        if (!ip) return;
+        const ipText = Array.isArray(ip) ? ip[0] : ip;
+        emit(`${clip(part, f)}${cite(f.id)}より、${ipText}${end()}。`, [`p:interp:${k}:${ipText}`]);
         // 原因：この概念を起こす側の記録（注意機構で選ぶ）と、その因果の定型文
         if (typeof ctxFactorsFor === 'function') {
-          const label = (CTX_CONCEPTS.find(c => c.key === k) || {}).label || k;
-          const fx = ctxFactorsFor(label, items, 3, [k]).filter(x => !used.has(x.id) || x.id === undefined);
-          const withPhrase = fx.map(x => ({ x, keyA: (CTX_CONCEPTS.find(c => x.label.split('・').includes(c.label) || c.label === x.label) || {}).key })).map(o => ({ ...o, ph: o.keyA ? apEdge(o.keyA, k) : '' })).filter(o => o.ph);
+          const fx = ctxFactorsFor(label(k), items, 3, [k]).filter(x => !used.has(x.id) || x.id === undefined);
+          const withPhrase = fx.map(x => ({ x, keyA: (CTX_CONCEPTS.find(c => x.label.split('・').includes(c.label) || c.label === x.label) || {}).key }))
+            .map(o => ({ ...o, ph: o.keyA ? apEdge(o.keyA, k) : '' })).filter(o => o.ph && ok(`e:${o.keyA}>${k}`));
           if (withPhrase.length) {
             const o = withPhrase[0];
-            s += `${AP_CAUSE_HEADS[n % AP_CAUSE_HEADS.length]}、${o.x.label}（${clip0(apClause(o.x.fact, o.keyA))}${cite(o.x.id)}）があり、${o.ph}${end()}。`;
+            const t = `${AP_CAUSE_HEADS[n % AP_CAUSE_HEADS.length]}、${o.x.label}（${clip0(apClause(o.x.fact, o.keyA))}${cite(o.x.id)}）があり、${o.ph}${end()}。`;
+            out[out.length - 1] += t; meta.push({ text: t, keys: [`e:${o.keyA}>${k}`, `f:${k}<${o.keyA}`] });
           }
         }
-        out.push(s);
       });
       // 2. 強み：保たれている記録（正常・自立・できている）
       const strengths = [];
@@ -401,17 +430,107 @@
         if (!P || !P.strength.length) return;
         const f = facts.filter(x => x.concepts.has(k) && !x.abnormal.size && AP_NORMAL_CUE.test(x.text) && !used.has(x.id)).sort((a, b) => (recent(b) + 3 * focusOf(b, k)) - (recent(a) + 3 * focusOf(a, k)))[0];
         if (!f || (latest > -999 && f.day !== null && f.day < latest - 3)) return;
+        const st = pickOk(P.strength, 'strength', k, undefined, seed + 's' + k);
+        if (!st) return;
         used.add(f.id);
-        strengths.push(`${clip(apClause(f.text, k), f)}${cite(f.id)}より、${apPick(P.strength, seed + 's' + k)}。これは強みである`);
+        strengths.push({ t: `${clip(apClause(f.text, k), f)}${cite(f.id)}より、${st}。これは強みである`, key: `p:strength:${k}:${st}` });
       });
-      if (strengths.length) out.push(strengths.join('。') + '。');
-      // 3. 予測：異常のある概念の「このままでは」
-      const risks = abnormalKeys.slice(0, 2).map(k => apPhrasesOf(k)).filter(P => P && P.risk.length).map((P, n) => apPick(P.risk, seed + 'r' + n).replace(/^このままでは、?/, '').replace(/^[^、。]{0,16}が(?:続く|長引く|進む|悪化する|強いまま)(?:と|だと)、?/, ''));
-      // 4. 援助の方向性：異常のある概念の中で最も優先するもの（最初の概念）の「援助が必要である」
+      if (strengths.length) emit(strengths.map(x => x.t).join('。') + '。', strengths.map(x => x.key));
+      // 3. 予測：異常のある概念の「この状態が続くと」
+      const riskParts = abnormalKeys.slice(0, 2).map(k => ({ k, P: apPhrasesOf(k) })).filter(o => o.P && o.P.risk.length)
+        .map((o, n) => { const r = pickOk(o.P.risk, 'risk', o.k, undefined, seed + 'r' + n); return r ? { key: `p:risk:${o.k}:${r}`, r: r.replace(/^このままでは、?/, '').replace(/^[^、。]{0,16}が(?:続く|長引く|進む|悪化する|強いまま)(?:と|だと)、?/, '') } : null; }).filter(Boolean);
+      const risks = riskParts.filter((x, i, a) => a.findIndex(y => y.r === x.r) === i);
+      if (risks.length) emit(`この状態が続くと、${risks.map(x => x.r.replace(/おそれがある$/, 'おそれがあり')).join('、').replace(/おそれがあり$/, 'おそれがある')}。`, risks.map(x => x.key));
+      // 4. 援助の方向性：異常のある概念の中で最も優先するもの（最初の概念）
       const careK = abnormalKeys.find(k => { const P = apPhrasesOf(k); return P && P.care && P.care.length; });
-      const careS = careK ? apPick(apPhrasesOf(careK).care, seed + 'c') : '';
-      if (risks.length) out.push(`この状態が続くと、${[...new Set(risks)].map(r => r.replace(/おそれがある$/, 'おそれがあり')).join('、').replace(/おそれがあり$/, 'おそれがある')}。`);
-      if (careS) out.push(`そのため、${careS}。`);
+      const careS = careK ? pickOk(apPhrasesOf(careK).care, 'care', careK, undefined, seed + 'c') : '';
+      if (careS) emit(`${careS}。`, [`p:care:${careK}:${careS}`]);
+      // 5. 病気ごとの見るべき観点のうち、記録にないもの
+      if (opts.record !== undefined) apMissingViews(opts.record, needId).forEach(v => emit(v.text, v.keys));
+      out.meta = meta;
       return out;
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { AP_PHRASES, AP_EDGE, AP_NEED_CONCEPTS, apComposeNeed, apPhrasesOf, apEdge });
+    // ==========================================================================
+    // 病気ごとの「見るべき観点の型」（v.289）。記録に病名があり、その欲求で見るべき観点の記録がないとき、
+    // 「〜の記録がないため、確認して判断を確かにする」と示す。観点は修正提案の「観点：」行で足せる。
+    // 各観点：[欲求の番号, 確認する内容, 記録にあればよい語（正規表現）, 理由（「〜が」の前に置ける言い切り）]
+    // ==========================================================================
+    const AP_DISEASE_VIEWS = [
+      { name: '大腿骨頸部骨折・人工骨頭置換術', re: /大腿骨(?:頸部|転子部)?骨折|人工骨頭|人工股関節|THA|BHA/, views: [
+        [4, '脱臼を防ぐ肢位の理解と実施', /脱臼|肢位|外転枕|内旋|内転/, '股関節を深く曲げる・内側にひねる姿勢で人工骨頭が脱臼しやすい'],
+        [4, '荷重の指示と守れているか', /荷重|免荷/, '骨折や手術の部位に応じて荷重の制限が指示される'],
+        [9, '下肢の腫脹・痛み・左右差（深部静脈血栓症の徴候）', /腫脹|ホーマンズ|ダイマー|弾性|左右差/, '下肢の手術後と安静は、深部静脈血栓症を起こしやすい'],
+        [9, '転倒歴と転倒の危険の評価', /転倒/, '受傷の原因が転倒であることが多く、再転倒で再び骨折するおそれがある'],
+        [5, '夜間の睡眠と見当識', /眠|せん妄|見当識/, '高齢者の骨折・手術後はせん妄を起こしやすい'],
+        [3, '排便の状況', /排便|便秘/, '安静と鎮痛薬の使用で便秘になりやすい']] },
+      { name: '胃がんの術後（胃切除）', re: /胃(?:全摘|切除|がん|癌)|幽門側胃|噴門側胃/, views: [
+        [2, 'ダンピング症状（食後の冷汗・動悸・めまい・腹痛）', /ダンピング|冷汗|動悸|めまい/, '胃の切除後は、食べたものが急に腸に流れてダンピング症状が起こりやすい'],
+        [2, '食事の摂取量・回数と食べ方', /摂取|分割|割|食事/, '胃の容量が減り、一度に食べられる量が少なくなる'],
+        [9, 'ドレーン排液の量と性状', /排液|ドレーン/, '吻合部の縫合不全や出血は、排液の変化で早く見つけられる'],
+        [14, '退院後の食事の工夫（少量ずつ・ゆっくり・よく噛む）の理解', /少量|分割|ゆっくり|よく噛|食事指導|栄養指導/, '退院後も食事の工夫を自分で続ける必要がある']] },
+      { name: '大腸がんの術後', re: /大腸(?:がん|癌)|結腸(?:がん|癌|切除)|直腸(?:がん|癌|切除)|S状結腸/, views: [
+        [3, '排ガス・排便と腹部の状態', /排ガス|排便|腸蠕動|腸音|腹部膨満/, '腸の手術後は腸の動きが一時的に低下し、腸閉塞を起こすことがある'],
+        [9, '縫合不全の徴候（発熱・腹痛・排液の性状）', /排液|ドレーン|腹痛|発熱/, '腸をつないだ部分の縫合不全は、術後数日たってから起こることがある'],
+        [2, '食事開始後の腹部症状（張り・吐き気・腹痛）', /腹部膨満|腹痛|嘔気|吐き気|食事/, '食事の再開で腹部症状が出ることがある']] },
+      { name: '心不全', re: /心不全/, views: [
+        [2, '体重の変化と水分の出入り（IN/OUT）・浮腫', /体重|IN|OUT|浮腫|尿量/, '心不全では体に水分がたまりやすく、体重の増加が悪化の早いサインになる'],
+        [1, '呼吸困難・起座呼吸・SpO2', /呼吸困難|起座|息切れ|SpO2/, '肺に水分がたまると、横になると息苦しくなる'],
+        [4, '活動したときの症状（息切れ・脈拍の変化）', /労作|歩行|活動|リハビリ/, '心臓の予備力に合わせて、活動の量を決める必要がある'],
+        [14, '塩分・水分の制限と内服の理解', /塩分|水分制限|飲水制限|内服|服薬/, '退院後の自己管理が、再入院を防ぐ鍵になる']] },
+      { name: '肺炎', re: /肺炎/, views: [
+        [1, 'SpO2・呼吸数・痰の量と性状', /SpO2|呼吸数|痰/, '肺炎では酸素化の低下と痰の増加が起こる'],
+        [7, '体温と炎症の値（WBC・CRP）の推移', /体温|BT|CRP|WBC/, '治療の効果は、熱と炎症の値の推移で確かめる'],
+        [2, '飲み込みの状態（むせ・誤嚥）', /むせ|嚥下|誤嚥/, '高齢者の肺炎は、誤嚥が原因のことが多い'],
+        [2, '水分の摂取と脱水の徴候', /水分|脱水|口渇|尿量/, '発熱と呼吸の増加で水分が失われやすい']] },
+      { name: '脳梗塞・脳出血', re: /脳梗塞|脳出血|くも膜下出血|脳卒中/, views: [
+        [4, '麻痺の部位と程度（MMTなど）', /麻痺|MMT/, '麻痺の程度で、できる動作と必要な援助が決まる'],
+        [2, '飲み込みの機能（むせ・嚥下評価）', /嚥下|むせ|誤嚥/, '脳の障害で飲み込む機能が低下していることがある'],
+        [10, '言葉の障害とコミュニケーションの方法', /構音|失語|会話|言語/, '言葉の障害があると、気持ちや要求を伝えにくい'],
+        [1, '血圧の推移', /血圧|BP/, '急性期は血圧の管理が再発や悪化の予防に重要である']] },
+      { name: 'COPD・慢性呼吸器疾患', re: /COPD|慢性閉塞性肺疾患|肺気腫|間質性肺炎/, views: [
+        [1, '呼吸困難の程度・SpO2・酸素の量', /呼吸困難|息切れ|SpO2|酸素/, '慢性の呼吸器疾患では、もともと呼吸の予備力が少ない'],
+        [2, '栄養状態（体重・食事量）', /体重|BMI|Alb|食事/, '呼吸に多くのエネルギーを使い、痩せやすい'],
+        [14, '呼吸法・在宅酸素・吸入の理解', /口すぼめ|呼吸法|在宅酸素|HOT|吸入/, '退院後の呼吸の自己管理が、増悪を防ぐ']] },
+      { name: '糖尿病', re: /糖尿病|DM(?![A-Za-z])/, views: [
+        [2, '血糖値と食事の摂取量', /血糖|BS|HbA1c/, '食事量と治療の変化で血糖値が変動しやすい'],
+        [8, '足の観察（傷・感覚・血流）', /足|フットケア|しびれ|感覚/, '神経障害と血流の低下で、足の傷に気づきにくく治りにくい'],
+        [14, '低血糖の症状と対処の理解', /低血糖/, '治療中は低血糖を起こすことがあり、自分で気づいて対処する必要がある']] },
+      { name: '化学療法', re: /化学療法|抗がん剤|抗癌剤|寛解導入|シスプラチン|シタラビン/, views: [
+        [7, '白血球・好中球の値と発熱', /WBC|好中球|白血球|発熱|体温/, '骨髄抑制の時期は感染を起こしやすい'],
+        [9, '血小板の値と出血の徴候', /血小板|Plt|PLT|出血/, '血小板が減ると出血しやすくなる'],
+        [2, '吐き気・口内炎と食事の摂取量', /嘔気|吐き気|口内炎|口腔|摂取/, '副作用で食事が摂りにくくなる'],
+        [10, '治療や外見の変化（脱毛など）への思い', /不安|脱毛|怖|気持ち/, '治療の副作用や外見の変化は、心理的な負担になる']] },
+      { name: 'パーキンソン病', re: /パーキンソン/, views: [
+        [4, '歩行の様子（すくみ足・小刻み歩行）と転倒', /すくみ|小刻み|突進|歩行|転倒/, '歩行の障害で転倒しやすい'],
+        [2, '飲み込みの状態', /嚥下|むせ|誤嚥/, '病気の進行で飲み込む機能が低下しやすい'],
+        [3, '排便の状況', /排便|便秘/, '自律神経の障害と薬の影響で便秘になりやすい'],
+        [14, '薬を飲む時間と効き方（薬の効果が切れる時間）', /内服|服薬|レボドパ|オフ/, '薬の飲み方で、動ける時間が大きく変わる']] },
+      { name: '認知症', re: /認知症|アルツハイマー|HDS-R|MMSE/, views: [
+        [10, '理解の程度と伝わりやすい伝え方', /理解|会話|HDS|MMSE|伝わ/, '説明の伝え方を本人に合わせる必要がある'],
+        [9, '夜間の言動・見当識（せん妄の重なり）', /せん妄|見当識|夜間|不穏/, '入院による環境の変化で、せん妄が重なりやすい'],
+        [12, '家族の介護の状況と退院後の生活の場', /家族|介護|施設|同居/, '退院後の生活を支える体制を早くから考える必要がある']] },
+      { name: '産褥', re: /産褥|分娩|出産|帝王切開|褥婦/, views: [
+        [3, '悪露の量・性状と子宮の戻り（子宮底）', /悪露|子宮底|子宮復古/, '産後は子宮の戻りと悪露で回復を確かめる'],
+        [2, '授乳の様子と乳房の状態', /授乳|乳房|母乳|乳頭/, '授乳がうまくいくかは、母子双方の状態に関わる'],
+        [10, '育児への思いと気分の変化', /育児|不安|涙|気分|マタニティ/, '産後は気分が落ち込みやすい時期である']] },
+      { name: '小児の喘息', re: /喘息/, views: [
+        [1, '喘鳴・呼吸数・SpO2・陥没呼吸', /喘鳴|呼吸数|SpO2|陥没/, '発作の程度は、呼吸の様子と酸素化で判断する'],
+        [14, '吸入の方法と発作時の対応（家族も含めて）', /吸入|発作時|ピークフロー/, '退院後の発作の予防と対応は、本人と家族が担う']] },
+      { name: '腎不全・透析', re: /腎不全|透析|CKD/, views: [
+        [2, '水分・塩分・カリウムの制限と守れているか', /水分|塩分|カリウム|飲水/, '腎臓の働きが落ちると、水分や電解質がたまりやすい'],
+        [3, '尿量と体重の変化', /尿量|体重/, '水分のたまり具合は、尿量と体重で確かめる'],
+        [9, 'シャントの状態（スリル・音）', /シャント|スリル/, 'シャントは透析を続けるために守る必要がある']] }
+    ];
+    function apMissingViews(recordText, needId) {
+      const text = String(recordText || '').normalize('NFKC');
+      const extra = typeof CTX_VIEW_EXTRA !== 'undefined' ? CTX_VIEW_EXTRA : [];
+      const out = [];
+      [...AP_DISEASE_VIEWS, ...extra].forEach(d => {
+        if (!d.re.test(text)) return;
+        const miss = d.views.filter(v => v[0] === needId && !v[2].test(text)).filter(v => !(typeof ctxFeedbackOf === 'function' && ctxFeedbackOf(`v:${d.name}:${v[1]}`) < 0));
+        if (!miss.length) return;
+        out.push({ text: `${d.name}では${miss[0][3]}が、${miss.map(v => v[1]).join('、')}の記録がないため、確認して判断を確かにする。`, keys: miss.map(v => `v:${d.name}:${v[1]}`) });
+      });
+      return out.slice(0, 2);
+    }
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { AP_PHRASES, AP_EDGE, AP_NEED_CONCEPTS, AP_DISEASE_VIEWS, apComposeNeed, apPhrasesOf, apEdge, apMissingViews });

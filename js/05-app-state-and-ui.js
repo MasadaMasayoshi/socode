@@ -2,7 +2,7 @@
 // Confirmations and Undo verify the captured patient/target; local writes require full readback.
 // AI transport accepts image OCR only; classification and clinical generation stay local.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['05'] = 'v.285'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['05'] = 'v.289'; // Version stamp (scripts/stamp-version.js)
     // ==========================================================================
 
     // ==========================================================================
@@ -1920,7 +1920,7 @@
       const dict = globalAppData.learningUserDict || {};
       const count = Object.keys(dict).length;
       if (!count) { showToast('書き出す学習データがありません', 'info'); return false; }
-      const payload = { kind: 'nursing-learning-dict', version: 1, exportedAt: new Date().toISOString(), learningUserDict: dict, ctxProposals: typeof ctxLoadProposals === 'function' ? ctxLoadProposals() : [] };
+      const payload = { kind: 'nursing-learning-dict', version: 1, exportedAt: new Date().toISOString(), learningUserDict: dict, ctxProposals: typeof ctxLoadProposals === 'function' ? ctxLoadProposals() : [], ctxFeedback: typeof ctxFeedbackAll === 'function' ? ctxFeedbackAll() : {} };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       if (!(await downloadTextBlob(blob, `学習データ_${new Date().toISOString().slice(0, 10)}.json`))) return false;
       showToast(`学習データ${count}件を書き出しました`, 'success');
@@ -1937,6 +1937,7 @@
       if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return showToast('学習データの形式ではありません', 'warn');
       // v.285: バックアップに含まれる注意機構の修正提案も取り込む（同じ提案は一つにまとめる）
       if (parsed && Array.isArray(parsed.ctxProposals) && parsed.ctxProposals.length && typeof ctxStoreProposals === 'function') { ctxStoreProposals(parsed.ctxProposals); if (typeof ctxRenderProposalCount === 'function') ctxRenderProposalCount(); }
+      if (parsed && parsed.ctxFeedback && typeof parsed.ctxFeedback === 'object' && typeof ctxSetFeedback === 'function') Object.entries(parsed.ctxFeedback).forEach(([k, v]) => { if (!ctxFeedbackOf(k)) ctxSetFeedback([k], Number(v)); });
       const { dict, added, updated } = mergeLearningDicts(globalAppData.learningUserDict, incoming);
       if (!added && !updated) return showToast('新しく取り込む学習データはありませんでした', 'info');
       const ok = await openDialog({ title: '学習データを読み込みますか？', message: `新しい学習 ${added}件、票を更新する学習 ${updated}件を取り込みます。\n同じ文章の票（回数）は、多い方を残します。サーバーにつながっていれば全員に共有されます。`, confirmLabel: '読み込む' });

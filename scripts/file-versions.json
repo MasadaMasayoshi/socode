@@ -16,8 +16,8 @@
     "hash": "034cee265889e541"
   },
   "js/05-app-state-and-ui.js": {
-    "version": "v.285",
-    "hash": "5e0011fb0c5035e1"
+    "version": "v.289",
+    "hash": "463af8f615cb2bad"
   },
   "js/06-export.js": {
     "version": "v.285",
@@ -80,8 +80,8 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.288",
-    "hash": "fcb885e90f47b9c5"
+    "version": "v.289",
+    "hash": "5f3114852d509fac"
   },
   "js/19-clinical-validation.js": {
     "version": "v.275",
@@ -92,11 +92,11 @@
     "hash": "a0345fb5fe8e7454"
   },
   "js/21-context-attention.js": {
-    "version": "v.288",
-    "hash": "81a3b43aec73eaa2"
+    "version": "v.289",
+    "hash": "dbf238060ec41f38"
   },
   "js/22-assessment-phrases.js": {
-    "version": "v.288",
-    "hash": "809e3b7fac9f2134"
+    "version": "v.289",
+    "hash": "d1f082173c4201e2"
   }
 }
