@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.284'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3497,7 +3497,10 @@
         let rule = null, best = 0;
         CP_ITEM_WHY.forEach(r => { if (r.k !== kind) return; const m = text.match(r.re); if (m && m[0].length > best) { best = m[0].length; rule = r; } });
         if (!rule) return;
-        const fact = (pool || []).find(f => rule.fact.test(String(f)));
+        // v.284: 注意機構で、項目と理由に最も関連の強い記録を選ぶ（否定された記録は根拠にしない）。規則の語に合う記録に限る。
+        const fact = typeof ctxPickFact === 'function'
+          ? ctxPickFact(text + ' ' + rule.why, pool, { filter: f => rule.fact.test(f), min: 0.15 })
+          : (pool || []).find(f => rule.fact.test(String(f)));
         const key = rule.why + (fact || '');
         if (seen.has(key)) return;
         seen.add(key);
@@ -3541,6 +3544,16 @@
         }
       }
       const prob = String(plan.problem).replace(/（候補）$/, '').replace(/リスク状態.*$/, '');
+      // v.284: この患者に固有の要因（注意機構）。問題を起こす側の概念ごとに、記録で最も関連の強い事実を一つずつ選ぶ。
+      let ownFactors = [];
+      try {
+        if (typeof ctxFactorsFor === 'function') {
+          const src = (cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && (i.type === 's' || i.type === 'o'));
+          ownFactors = ctxFactorsFor(plan.problem, src, 4);
+          factors = factors.filter(f => !/未確認|記録上の危険因子/.test(f));
+          if (!factors.length) factors = ownFactors.map(x => `${x.label}（${cpClip(x.fact, 24)}）`);
+        }
+      } catch (e) { ownFactors = []; }
       if (risk && !refute) refute = `${prob}を疑う徴候（${(dom && dom.op && dom.op.slice(0, 3).map(x => x[0]).join('・')) || '関連する観察項目'}）が出ず、危険因子が解消すれば、問題から外す`;
       const evid = (plan.evidence || []).map(e => cpClip(e, 40));
       const quotes = (plan.evidenceIds || []).map(id => (cp.items || []).find(i => String(i.id) === String(id))).filter(i => i && i.type === 's' && /[「『]/.test(String(i.text))).map(i => cpClip(i.text, 40));
@@ -3565,6 +3578,10 @@
         refutation: risk ? refute : '',
         planned: '計画であり、実施済みではない。実施したことは「実施・評価」に記録したものだけを実施済みとする'
       };
+      // v.284: 要因の文は、関連図の要因と重ならないものだけを足す（同じことを二度書かない）。
+      const extra = ownFactors.filter(x => !factors.some(f => f.includes(x.label) || f.includes(cpClip(x.fact, 10))));
+      if (extra.length) design.clarification = `${String(design.clarification).replace(/。?$/, '。')}この患者では、${extra.map(x => `${x.label}（${cpClip(x.fact, 24)}）`).join('、')}が${prob}に関わっている`;
+      design.patientFactors = ownFactors.map(x => ({ label: x.label, fact: x.fact, id: x.id }));
       plan.design = design;
       // v.278: a plan whose problem rests on recorded findings always carries them as 根拠データ — taken from the recorded (not knowledge) nodes on its cause chain when the plan has none of its own.
       if (hit && !(plan.evidence || []).length) {

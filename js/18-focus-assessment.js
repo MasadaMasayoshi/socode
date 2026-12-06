@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.280'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.284'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -290,6 +290,20 @@
         const away = awayP;
         if (away.length) para.push(`${away.map(p => `${cl(p.problem, 30)}は「${focusNeedName(focusHomeNeed(p))}」`).join('、')}の項で述べた状態が、この欲求にも関わっている。`);
         reasons.slice(0, 2).forEach(r => crNarrative(r, data.labels).forEach(x => para.push(x)));
+        // v.284: 変化（注意機構の時間方向）：この欲求の記録の中で、同じ測定の最初と最後を比べて改善・悪化を一文にする。
+        // 悪化しているときは、その測定の概念を起こす側の記録（注意で選んだもの）を原因の候補として添える。
+        if (typeof ctxTrends === 'function') {
+          try {
+            ctxTrends(all).slice(0, 2).forEach(t => {
+              let cause = '';
+              if (!t.good && typeof ctxFactorsFor === 'function') {
+                const f = ctxFactorsFor(t.name === 'NRS' ? '疼痛' : t.name, all, 1)[0];
+                if (f) cause = `。背景に${f.label}（${focusClip(f.fact, 24)}${focusLabelsOf([f.id], data.labels)}）が関わっている可能性がある`;
+              }
+              para.push(`${t.sentence}${focusLabelsOf(t.ids, data.labels)}${cause}。`);
+            });
+          } catch (e) { /* 変化の文は補助 */ }
+        }
         // Pain is read in the need whose function it disturbs (owner rule): outside 姿勢, where the pain itself is reasoned out,
         // one sentence says how pain affects this need, citing the records.
         let painHits = [];
