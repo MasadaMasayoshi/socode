@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.296'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -184,6 +184,59 @@
       return scored.sort((a, b) => b.raw - a.raw || (b.fact.day || 0) - (a.fact.day || 0));
     }
     // 根拠に使う一文を一つ選ぶ（なければ null）。filter で候補を絞れる。
+    // v.296: その人らしさ（個別性）の抽出。記録（S・O）から、生活習慣・仕事・家族・楽しみ・本人の言葉（意欲・気がかり）を
+    // 項目ごとに一つずつ取り出す。看護計画のTP・EPとアセスメントの文に、その人に合わせた内容を足すために共通で使う。
+    const CTX_PERSON_FACETS = [
+      { key: 'smoke', re: /喫煙|たばこ|タバコ|煙草|ブリンクマン/, neg: /非喫煙|喫煙(?:歴)?\s*[:：]?\s*(?:なし|無し|ない)|吸わない|吸ったことがない/ },
+      { key: 'alcohol', re: /飲酒|アルコール|ビール|日本酒|焼酎|ワイン|晩酌/, neg: /飲酒\s*[:：]?\s*(?:なし|無し|しない)|飲まない|アルコール\s*[:：]?\s*(?:なし|無し)/ },
+      { key: 'diet', re: /朝食.{0,8}(?:食べない|抜く|抜い|とらない|取らない|摂らない)|外食|早食い|短時間で(?:済ませ|食べ)|偏食|(?:野菜|肉|魚|果物)(?:が|は)?嫌い|間食|甘い(?:物|もの)が好き|(?:肉|ラーメン|揚げ物|麺|ご飯|甘い物)[^。]{0,8}好き|食生活/ },
+      { key: 'work', re: /会社員|仕事(?!が忙|中)|職場|勤務|自営|職業|主婦|主夫|退職|定年|無職|パート(?:で|勤務)/, prefer: [/職業/, /会社員|勤務|自営|主婦|主夫|退職|定年|無職/] },
+      { key: 'busy', re: /仕事が忙し|忙しく|多忙|不規則な(?:勤務|生活)|夜勤/ },
+      { key: 'family', re: /キーパーソン|家族構成|妻|(?<!丈)夫(?=[はがとの、:：（(\s])|長男|長女|次男|次女|娘|息子|同居|独居|一人暮らし|ひとり暮らし/, neg: /家族歴|家系|亡く|死去|他界/, prefer: [/キーパーソン/, /妻|(?<!丈)夫(?=[はがとの、:：（(\s])/] },
+      { key: 'famhx', re: /家族歴|家系|(?:父|母|兄|姉|弟|妹|祖父|祖母)[^。]{0,12}(?:がん|癌|亡くな)/ },
+      { key: 'hobby', re: /趣味|楽しみ|生きがい|旅行|ゴルフ|釣り|ガーデニング|カラオケ|囲碁|将棋|手芸|園芸|孫と/ },
+      { key: 'exercise', re: /運動習慣|ウォーキング|ジョギング|ジム|水泳|体操|(?:毎日|毎朝|週\d回)[^。]{0,8}(?:歩|散歩|運動)/ },
+      { key: 'checkup', re: /検診を欠かさ|健診を欠かさ|定期的に(?:検診|健診|受診)|人間ドックを(?:毎年|定期)/ },
+      { key: 'worry', voice: true, re: /不安|心配|怖い|こわい|恐い|びっくり|ショック|落ち込|つらい|(?<![塩香甘])辛い|どうなる/ },
+      { key: 'motive', voice: true, re: /んですね|頑張|がんばり|がんばる|やってみ|やります|したい|早く(?:帰|退院|治|良く|元気)/, neg: /したくない|やりたくない/ }
+    ];
+    function ctxPersonProfile(items) {
+      const out = {};
+      const src = (items || []).filter(i => i && i.text && !i.deleted && !i.aiSuggested && !i.diseaseGeneral && (i.type === 's' || i.type === 'o'));
+      CTX_PERSON_FACETS.forEach(f => {
+        // 本人以外（家族の欄：「妻：58歳、主婦」など）の節は、家族の項目以外では本人のこととして使わない
+        const FAM_FIELD = /(?:妻|(?<!丈)夫|長男|長女|次男|次女|娘|息子|父|母|兄|姉|弟|妹|祖父|祖母)\s*[:：(（]/;
+        const pick = (i, re) => {
+          const segs = String(i.text).normalize('NFKC').replace(/\s*【([^】]{1,10})】\s*/g, '。$1：').split(/[。\n]/).map(x => x.trim()).filter(x => x.length > 2);
+          // 一続きに書かれた長い記録は、「、」で区切った節のうち、当てはまる節から取り出す（別の事柄まで引かない）
+          for (const x of segs) {
+            // 家族の項目は、続柄の語から先だけを取る（「父を亡くしている妻：58歳」→「妻：58歳」）
+            const cls = x.split(/[、，]/).map(c => (f.key === 'family' ? ((c.match(/(?:キーパーソン|妻|(?<!丈)夫(?=[はがとの、:：（(\s])|長男|長女|次男|次女|娘|息子)[\s\S]*/) || [c])[0]) : c));
+            const k = cls.findIndex((c, n) => re.test(c) && f.re.test(c) && !(f.neg && f.neg.test(c)) && (f.key === 'family' || f.key === 'famhx' || !FAM_FIELD.test(cls.slice(Math.max(0, n - 2), n + 1).join('、'))));
+            if (k >= 0) return cls.slice(k, k + 2).join('、');
+            if (cls.length === 1 && re.test(x) && f.re.test(x) && !(f.neg && f.neg.test(x))) return x;
+          }
+          return '';
+        };
+        const order = [...(f.prefer || []), /[\s\S]/];
+        const accept = (i, seg) => {
+          // 家族など本人以外の言葉は、本人の意欲・気がかりとして使わない
+          if (f.voice && /(?:妻|夫|娘|息子|家族|母親?|父親?|長男|長女|次男|次女|嫁|孫)(?:は|が|より)「/.test(seg)) return null;
+          const q = (seg.match(/「([^」]{3,60})」/) || String(i.text).normalize('NFKC').match(/「([^」]{3,60})」/) || [])[1] || '';
+          if (f.voice && !(q ? f.re.test(q) : i.type === 's')) return null;
+          let voice = f.voice ? (q || seg.replace(/^[^:：]{1,8}[:：]\s*/, '')) : '';
+          // 長い言葉は、最初の一文（！・？・。まで）で切る
+          if (voice.length > 30) { const first = (voice.match(/^.{6,}?[。!！?？]/) || [])[0]; if (first) voice = first; }
+          const text = seg.replace(/^(?:S|O)\s*[:：]\s*/, '').replace(/\s+/g, ' ');
+          return { key: f.key, id: i.id, text: text.length > 44 ? text.slice(0, 43) + '…' : text, quote: voice.length > 44 ? voice.slice(0, 43) + '…' : voice, past: f.key === 'smoke' ? /禁煙|やめ|止め|以前|過去/.test(seg) : undefined };
+        };
+        for (const re of order) {
+          for (const it of src) { const seg = pick(it, re); const r = seg && accept(it, seg); if (r) { out[f.key] = r; break; } }
+          if (out[f.key]) break;
+        }
+      });
+      return out;
+    }
     function ctxPickFact(query, pool, opts = {}) {
       const ranked = ctxAttend(query, pool, opts).filter(x => !opts.filter || opts.filter(x.fact.text));
       return ranked.length ? ranked[0].fact.text : null;
@@ -695,4 +748,4 @@
       });
       ctxRenderProposalCount();
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage, CTX_BUILTIN_KNOWLEDGE, ctxLearnCandidates, ctxLearnText, ctxFeedbackOf, ctxSetFeedback });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { ctxPersonProfile, CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage, CTX_BUILTIN_KNOWLEDGE, ctxLearnCandidates, ctxLearnText, ctxFeedbackOf, ctxSetFeedback });

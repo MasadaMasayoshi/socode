@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.296'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3541,6 +3541,8 @@
     }
     function cpEnrichPlan(cp, plan) {
       if (!plan || plan.userEdited || !['rules', 'map', 'import', 'ai'].includes(plan.source)) return;
+      // v.296: 前に足した個別の文は外してから作り直す（cpPersonalizePlans で足し直す）
+      if (plan.personal) { plan.tp = (plan.tp || []).filter(t => !(plan.personal.tp || []).includes(t)); plan.ep = (plan.ep || []).filter(t => !(plan.personal.ep || []).includes(t)); plan.personal = null; }
       const risk = cpIsRisk(plan);
       const hit = cpPlanMapNode(cp, plan);
       const ctx = cpRecordContext(cp);
@@ -3630,6 +3632,70 @@
         ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool, dom && dom.key); if (w.length) design.basis[k] = w.join('。'); });
       } catch (e) { /* 項目別の根拠は補助。生成できなければ従来の根拠を使う */ }
     }
+    // v.296: 個別性。記録から取り出したその人らしさ（生活習慣・仕事・家族・楽しみ・本人の言葉・年齢）を、
+    // 関係する看護問題のTP・EPに、その人に合わせた援助・説明として足す。同じ事柄は多くても2つの問題までにする（繰り返さない）。
+    // 自動で作った計画だけに足し、作り直すときは前に足した文を外してから足し直す。
+    const CP_PERSONAL_TOPICS = [
+      [/安静|動|歩|離床|起き|リハビリ/, /活動|血栓|塞栓|呼吸|無気肺|肺炎|イレウス|消化管運動|転倒|体力|廃用/, '体を動かすこと'],
+      [/食|ご飯|食事/, /栄養|摂取|食|体重/, '食事をとること'],
+      [/痛/, /疼痛|痛/, '痛みを和らげること'],
+      [/息|呼吸|痰|深呼吸|トライボール/, /呼吸|肺|気道|排痰/, '呼吸の練習'],
+      [/薬/, /服薬|自己管理|血糖/, '薬を続けること'],
+      [/帰|退院|家に/, /活動|転倒|自己管理|体液|心|栄養/, '退院に向けた準備']
+    ];
+    function cpPersonalizePlans(cp) {
+      const P = typeof ctxPersonProfile === 'function' ? ctxPersonProfile(cp.items || []) : {};
+      const plans = carePlanList(cp).filter(p => !p.userEdited && ['rules', 'map', 'import', 'ai'].includes(p.source)).sort((a, b) => (a.order || 0) - (b.order || 0));
+      plans.forEach(p => { if (p.personal) { p.tp = (p.tp || []).filter(t => !(p.personal.tp || []).includes(t)); p.ep = (p.ep || []).filter(t => !(p.personal.ep || []).includes(t)); } p.personal = null; });
+      const ctxText = (cpRecordContext(cp) || {}).text || '';
+      let age = null;
+      try { if (typeof extractClinicalBasics === 'function') age = extractClinicalBasics((cp.items || []).map(i => i.text).join('\n')).age; } catch (e) { age = null; }
+      const used = {};
+      const clip = (t, n) => (typeof clauseClip === 'function' ? clauseClip(String(t), n) : String(t).slice(0, n));
+      const add = (p, facet, kind, line, why) => {
+        if ((p[kind] || []).includes(line)) return false;
+        used[facet] = (used[facet] || 0) + 1;
+        p[kind] = [...(p[kind] || []), line];
+        p.personal = p.personal || { tp: [], ep: [] };
+        p.personal[kind].push(line);
+        if (p.design && p.design.basis) { const b = p.design.basis[kind === 'tp' ? 'tp' : 'ep'] || ''; p.design.basis[kind === 'tp' ? 'tp' : 'ep'] = `${b ? b.replace(/。?$/, '。') : ''}「${clip(line.replace(/[（(][^）)]*[）)]/g, '').replace(/[「」]/g, ''), 16)}」は、${why}`; }
+        return true;
+      };
+      // 項目の値から「嗜好品：」「職業：」などの欄の名前を外す
+      const val = x => String((x && x.text) || '').replace(/^[^:：「]{1,8}[:：]\s*/, '');
+      const sameEx = P.hobby && P.exercise && P.hobby.text === P.exercise.text;
+      const motiveTopic = P.motive && CP_PERSONAL_TOPICS.find(([q]) => q.test(P.motive.quote));
+      // [項目, 足す問題の上限, 優先する問題の順（正規表現）, 文を作る]
+      const rules = [
+        ['motive', 2, motiveTopic ? [/活動|離床|体力|廃用/, motiveTopic[1]] : [], () => ['tp', `本人は「${P.motive.quote.replace(/。$/, '')}」と話しており、${motiveTopic[2]}の必要性を理解しているため、その気持ちを生かして目標を本人と決め、できたことを一緒に確かめる`, '本人が理解し意欲を示していることを生かすと、援助を続けやすいため']],
+        ['diet', 2, P.diet ? [/栄養|摂取量|食事|ダンピング|体重|嚥下/, /血糖|糖尿|塩分|体液|心不全/] : [], p => ['ep', `普段の食生活（${val(P.diet)}）${P.busy ? `や、仕事中の食事の取り方（${val(P.busy)}）` : ''}をふまえ、退院後も続けられる食べ方${/胃切除|胃全摘|幽門側|噴門側|ダンピング/.test(p.problem + ctxText) ? '（1回の量を減らして回数を増やす・時間をかけてよく噛む）' : ''}を本人と一緒に具体的に考える`, '食べ方の説明は、普段の習慣に合っていないと退院後に続かないため']],
+        ['smoke', 2, P.smoke ? [/呼吸|肺炎|無気肺|気道|排痰|ガス交換|換気|喀痰/, ...(P.smoke.past ? [] : [/縫合不全|創|感染|血栓|循環|心/])] : [], p => (/呼吸|肺炎|無気肺|気道|排痰|ガス交換|換気|喀痰/.test(p.problem)
+          ? ['ep', P.smoke.past ? `喫煙歴（${val(P.smoke)}）があり、痰が増えやすく肺の合併症を起こしやすいことを伝え、深呼吸・排痰の練習が本人にとって特に大切な理由として説明する` : `喫煙（${val(P.smoke)}）が続いているため、呼吸や回復への影響を説明し、禁煙について本人の考えを聞いたうえで支援する`, '喫煙歴のある人は気道の分泌物が多く、肺の合併症を起こしやすいため']
+          : ['ep', `喫煙（${val(P.smoke)}）は傷の治りや血液の流れに影響するため、入院中に吸わないことの必要性を、本人の考えを聞きながら説明する`, '喫煙は組織の血流を悪くし、回復を遅らせるため'])],
+        ['alcohol', 1, P.alcohol ? [/栄養|摂取量|肝|膵|ダンピング|血糖|糖尿/, /せん妄|転倒|出血|睡眠/] : [], () => ['ep', `飲酒の習慣（${val(P.alcohol)}）があるため、退院後の飲酒の量・時期を、医師の指示に沿って本人と話し合う`, '飲酒は栄養・血糖・回復に影響し、退院後に元の習慣へ戻りやすいため']],
+        ['work', 1, P.work ? [/活動|体力|自己管理|知識|退院/, /栄養|摂取量|ボディ|不安|ストーマ|体液|心/] : [], () => ['ep', `仕事・役割（${val(P.work)}）への復帰を見すえ、退院後に気をつけることを、普段の過ごし方（休憩・食事・体への負担）に合わせて具体的に話し合う`, '生活の中心である仕事や役割の場面に合わせないと、退院後に実行しにくいため']],
+        ['family', 2, P.family ? [/栄養|摂取量|自己管理|知識|血糖|服薬|ストーマ|退院|体液|心/, /活動|転倒|せん妄|不安/] : [], () => ['ep', `家族（${String(P.family.text).replace(/[:]/g, '：')}）にも同じ内容を説明し、退院後の生活で家族が協力できることを一緒に確かめる`, '退院後の生活を支えるのは本人と家族であるため']],
+        ['exercise', 1, P.exercise ? [/活動|体力|廃用|離床/, /血栓|塞栓|転倒/] : [], () => ['tp', `${sameEx ? '楽しみでもある' : ''}運動の習慣（${val(P.exercise)}）があるため、許可された範囲で、本人のペースを尊重しながら離床・運動の目標を本人と決め${sameEx ? '、それを再び楽しめることを回復の目標の一つとして共有す' : ''}る`, 'もともとの運動の習慣や楽しみは、離床を進め回復への意欲を支える力になるため']],
+        ['hobby', 1, P.hobby && !sameEx ? [/活動|体力|不安|抑うつ|意欲|ボディ|悲嘆/, /疼痛|心/] : [], () => ['tp', `楽しみ（${val(P.hobby)}）を話題にし、それを再び楽しめることを回復の目標の一つとして本人と共有する`, '本人にとって意味のある目標は、回復への意欲を支えるため']],
+        ['checkup', 1, P.checkup ? [/自己管理|知識/, /栄養|摂取量|血糖|服薬|体液|心/] : [], () => ['ep', `これまで検診を欠かさず受けてきた（${val(P.checkup)}）ように健康管理への意識が高いため、退院後の自己管理の方法を、本人が自分で記録して確かめられる形で伝える`, '本人の強みを生かすと、自己管理が続きやすいため']],
+        ['elderly', 2, age !== null && age >= 75 ? [/転倒|せん妄|自己管理|知識|服薬/, /活動|栄養|呼吸|体液|心/] : [], () => ['ep', `${age}歳であり、説明は一度に多くせず、要点を書いて渡し、本人が実際にやってみる場面で理解を確かめる`, '一度に多くの説明を覚えるのは難しいため、少しずつ確かめながら伝える']]
+      ];
+      rules.forEach(([facet, cap, pri, make]) => {
+        const done = new Set();
+        pri.forEach(re => plans.forEach(p => {
+          if ((used[facet] || 0) >= cap || done.has(p) || !re.test(String(p.problem).replace(/（[^）]*）/g, ''))) return;
+          const r = make(p);
+          if (r && add(p, facet, r[0], r[1], r[2])) done.add(p);
+        }));
+      });
+      // 本人の気がかりは、不安・痛み・知識などの問題に添える。当てはまる問題がなければ、最も優先度の高い問題に一つだけ添える
+      if (P.worry) {
+        const line = `「${P.worry.quote.replace(/。$/, '')}」と気持ちを話しているため、援助や説明の前に気がかりを聞く時間をとり、本人のペースで進める`;
+        const why = '気がかりが残ったままでは、説明が頭に入りにくく援助にも参加しにくいため';
+        const hits = plans.filter(p => /不安|恐怖|疼痛|知識|ボディ|悲嘆|コーピング|自己|意思決定/.test(p.problem));
+        (hits.length ? hits : plans).slice(0, 1).forEach(p => add(p, 'worry', 'tp', line, why));
+      }
+    }
     function cpDesignLines(p) {
       const d = p && p.design;
       if (!d) return [];
@@ -3688,6 +3754,7 @@
       cpExplainDistinct(cp);
       prioritizeCarePlans(cp);
       carePlanList(cp).forEach((p, n) => { p.order = n + 1; });
+      try { cpPersonalizePlans(cp); } catch (e) { console.warn('Care plan personalization failed:', e); }
       try { cpSyncMapNumbers(cp); } catch (e) { console.warn('Problem number sync failed:', e); }
       return { merged, refsRemoved, regenerated };
     }
@@ -3770,7 +3837,7 @@
       try {
         if (!(cp.relationMap && cp.relationMap.nodes && cp.relationMap.nodes.length) && typeof buildRelationMapFromRecord === 'function') {
           const map = buildRelationMapFromRecord(cp);
-          if (map && map.nodes.length) { try { rmImportClinicalEntities(map, cp); } catch (e) { /* keep the base map */ } if (typeof rmCommit === 'function') rmCommit(cp, map, { pushUndo: false, render: false }); else cp.relationMap = map; }
+          if (map && map.nodes.length) { try { rmImportClinicalEntities(map, cp, { looseDrugs: false }); } catch (e) { /* keep the base map */ } if (typeof rmCommit === 'function') rmCommit(cp, map, { pushUndo: false, render: false }); else cp.relationMap = map; }
         }
       } catch (e) { console.warn('Relation map preparation failed:', e); }
       try { autoBuildCarePlans(cp, { notify: false }); } catch (e) { console.warn('Care plan preparation failed:', e); }

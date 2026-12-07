@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.292'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.296'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -228,8 +228,9 @@
     // v.289: 段落の一本化。各部（関連図の因果・知識表の推論・定型文・日ごとの経過）が足した文を「文のまとまり」に分け、
     // 種類を判定して「入院前→今回の経緯→現在→変化→原因→強み→予測→判断→援助」の順に並べ直し、同じ内容の重複を除く。
     // 「その背景には」「この要因として」「これは」など前の文を受ける文は、前の文と一つのまとまりとして動かす。
-    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'cause', 'strength', 'predict', 'judge', 'care'];
+    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'cause', 'strength', 'person', 'predict', 'judge', 'care'];
     function focusKindOf(t) {
+      if (/^生活の背景として/.test(t)) return 'person';
       if (/^入院前は|^入院前の(?!.*判断)/.test(t)) return 'pre';
       if (/^今回は/.test(t)) return 'event';
       if (/と判断する。|判断を保留する|判断できない|が現在の問題である/.test(t)) return 'judge';
@@ -301,6 +302,30 @@
         for (let k = kept.length - 1; k >= 0; k--) if (/^経過とともに悪化している。$/.test(kept[k].text)) kept.splice(k, 1);
       }
       return FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => focusTidy(u.text)));
+    }
+    // v.296: 欲求ごとに、その人の生活の背景（記録から取り出した項目）を一文にして、これからの看護との関係を述べる。
+    // 前の文ですでに引いた記録は番号（O-5など）だけで指し、同じ内容を繰り返さない。
+    function focusPersonSentences(cp, needId, para, labels) {
+      if (typeof ctxPersonProfile !== 'function') return [];
+      const P = ctxPersonProfile(cp.items || []);
+      const said = (para || []).join('');
+      const tidy = t => String(t || '').replace(/^[^:：「]{1,8}[:：]\s*/, '').replace(/周\s*(\d+)\s*回/g, '週$1回');
+      const ref = (x, noun) => { const l = focusLabelsOf([x.id], labels || {}); return l && said.includes(l) ? `${noun}${l}` : `${noun}（${focusClip(tidy(x.text), 40)}）${l}`; };
+      const ctx = (cp.items || []).map(i => i.text).join(' ');
+      const gastric = /胃切除|胃全摘|幽門側|噴門側/.test(ctx);
+      const surgical = typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp);
+      const out = [];
+      if (needId === 1 && P.smoke) out.push(P.smoke.past
+        ? `生活の背景として、${ref(P.smoke, '喫煙歴')}があり、禁煙後も気道の分泌物が多く${surgical ? '、術後は痰を出しにくく肺の合併症を起こしやすい' : '、呼吸器の合併症を起こしやすい'}背景があると考える。`
+        : `生活の背景として、${ref(P.smoke, '喫煙')}が続いており、呼吸機能や回復への影響があるため、禁煙について本人の考えを確かめる必要がある。`);
+      if (needId === 2 && P.diet) out.push(`生活の背景として、${ref(P.diet, '普段の食生活')}${P.busy ? `や${ref(P.busy, '仕事中の食事の取り方')}` : ''}があり、${gastric ? '胃切除後は1回に食べられる量が減るため、この食べ方のままでは摂取量が不足しやすく' : 'この食べ方のままでは退院後の食事の調整を続けにくく'}、本人の生活に合った食べ方を一緒に考える必要がある。`);
+      if (needId === 2 && P.alcohol) out.push(`生活の背景として、${ref(P.alcohol, '飲酒の習慣')}があり、退院後の飲酒の仕方も本人と確かめる必要がある。`);
+      if (needId === 4 && P.exercise) out.push(`生活の背景として、${ref(P.exercise, '運動の習慣')}があり、体を動かすことへの意欲や体力は、離床と回復を進める強みになると考える。`);
+      if (needId === 10 && P.family) out.push(`生活の背景として、家族（${String(P.family.text).replace(/:/g, '：').slice(0, 30)}）${focusLabelsOf([P.family.id], labels || {})}がおり、退院後の生活を支える存在として、説明や相談に加わることができると考える。`);
+      if (needId === 12 && P.work) out.push(`生活の背景として、${ref(P.work, '仕事・役割')}があり、復帰を見すえて、退院後の過ごし方を本人と調整する必要がある。`);
+      if (needId === 13 && (P.hobby || P.exercise)) { const h = P.hobby || P.exercise; out.push(`生活の背景として、${ref(h, '楽しみ')}があり、それを再び楽しめることが本人にとっての回復の目標になると考える。`); }
+      if (needId === 14 && (P.checkup || P.famhx)) { const c = P.checkup || P.famhx; out.push(`生活の背景として、${P.famhx && P.checkup && P.famhx.id === P.checkup.id ? ref(P.famhx, '家族歴をふまえた健康管理') : ref(c, P.checkup ? '検診を欠かさない習慣' : '家族歴')}があり、健康管理への意識の高さは、退院後の自己管理を身につけていく強みになると考える。`); }
+      return out;
     }
     function buildFocusDraft(cp, needId) {
       let focusGenMeta = [];
@@ -502,6 +527,8 @@
         const strengths = (a.facts && a.facts.for || []).filter(f => postIds.has(f.id) && /自立|可能|できて|できた|自力|保たれ|良好|問題な|不具合はない/.test(f.text)).slice(0, 2);
         if (okDims.length) para.push(`${okDims.join('・')}は保たれている。`);
         else if (strengths.length) para.push(`${strengths.map(f => `「${cl(f.text, 40)}」${focusLabelsOf([f.id], data.labels)}`).join('、')}は保たれている。`);
+        // v.296: その人らしさ（個別性）。生活習慣・家族・仕事・楽しみ・健康管理の記録を、この欲求のこれからの看護に結びつけて解釈する
+        try { focusPersonSentences(cp, needId, para, data.labels).forEach(t => para.push(t)); } catch (e) { /* 個別の解釈は補助 */ }
         // 5. 判断と根拠
         // v.292: 判断の根拠に引く記録は、語だけ（「出血」）で、元の記録ではその語が否定されている（「出血なし」）ものを除く
         const evFacts = ((verdict === 'met' ? a.facts && a.facts.for : a.facts && a.facts.against) || []).filter(f => {

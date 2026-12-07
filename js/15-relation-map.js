@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.295'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.296'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -332,7 +332,7 @@
         x += sz.w + 24; rowH = Math.max(rowH, sz.h);
       });
     }
-    function rmImportClinicalEntities(map, cp, { includeUnlinked = true } = {}) {
+    function rmImportClinicalEntities(map, cp, { includeUnlinked = true, looseDrugs = true } = {}) {
       const items = (cp.items || []).filter(i => i && i.id && i.text && !i.aiSuggested && i.type !== 'unnecessary');
       const added = [];
       const add = n => {
@@ -354,7 +354,8 @@
         }
       });
       items.forEach(i => {
-        if (!includeUnlinked) return;
+        // v.296: 自動で作る関連図には、どこにもつながらない薬の四角を足さない（「取り込む」操作のときだけ足す）
+        if (!includeUnlinked || !looseDrugs) return;
         if (typeof findDrugsInText !== 'function') return;
         findDrugsInText(i.text).forEach(({ drug, term }) => {
 
@@ -3690,7 +3691,7 @@
         if (!cp || !(cp.items || []).some(i => i.type !== 'unnecessary')) return;
         if ((view === 'relation' || view === 'careplan') && !(cp.relationMap && cp.relationMap.nodes && cp.relationMap.nodes.length)) {
           const map = buildRelationMapFromRecord(cp);
-          if (map && map.nodes.length) { try { rmImportClinicalEntities(map, cp); } catch (e) { /* keep the base map */ } rmCommit(cp, map, { pushUndo: false, render: false }); }
+          if (map && map.nodes.length) { try { rmImportClinicalEntities(map, cp, { looseDrugs: false }); } catch (e) { /* keep the base map */ } rmCommit(cp, map, { pushUndo: false, render: false }); }
         }
         if (view === 'careplan' && cp.relationMap && typeof importCarePlansFromMap === 'function') {
           if (typeof autoBuildCarePlans === 'function') autoBuildCarePlans(cp, { notify: false });
