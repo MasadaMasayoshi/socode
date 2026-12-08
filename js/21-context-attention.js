@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.310'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -312,7 +312,9 @@
         // v.307: その概念の語がどの文にもないときは、別の事柄の文を引かない（「薬剤」に排尿の記録を引かない）
         if (cc && !sents2.some(x => cc.re.test(x) || (cc.bad && cc.bad.test(x)))) return;
         const one = (cc && (sents2.find(x => (cc.bad || cc.re).test(x)) || sents2.find(x => cc.re.test(x)))) || best.fact.text;
-        out.push({ key: k, label: ctxLabel(k), fact: one.replace(/^[（(]([^）)]*)[）)]$/, '$1'), id: best.fact.id, weight: best.raw });
+        // v.310: 高齢の要因は年齢の部分だけを引く（「B氏 82歳 男性 血液型 O Rh+」の血液型などは引かない）
+        const oneQ = k === 'age' ? ((one.match(/[^、。\s:：]{0,6}\s*\d{1,3}\s*歳(?:\s*[、,・]?\s*(?:男性|女性))?/) || [one])[0]).trim() : one;
+        out.push({ key: k, label: ctxLabel(k), fact: oneQ.replace(/^[（(]([^）)]*)[）)]$/, '$1'), id: best.fact.id, weight: best.raw });
       });
       // 因果の強さの順（記録が一つの事実で複数の要因を兼ねるときは一度だけ）
       const byFact = new Map();

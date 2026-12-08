@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.310'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -422,9 +422,13 @@
       const label = k => (CTX_CONCEPTS.find(c => c.key === k) || {}).label || k;
       // ×が付いた言い方は使わない（すべてに×が付いたときは、その種類の文を出さない）
       const ok = key => !(typeof ctxFeedbackOf === 'function' && ctxFeedbackOf(key) < 0);
+      const apProf = typeof kwProfileFromText === 'function' ? kwProfileFromText((items || []).filter(i => i && !i.deleted).map(i => String(i.text || '')).join('\n')) : null;
+      const nonSurg = !!apProf && !apProf.surgical;
       const pickOk = (list, type, k, text, sd) => {
         const usable = (list || []).filter(v => ok(`p:${type}:${k}:${Array.isArray(v) ? v[0] : v}`));
         const v = text !== undefined ? apPickFor(usable, text, sd) : apPick(usable, sd);
+        // v.310: 手術をしていない患者には、創の語を外す（「創の治癒や回復が遅れる」→「回復が遅れる」）
+        if (typeof v === 'string' && nonSurg) return v.replace(/創の治癒や回復/g, '回復').replace(/創の治癒の遅れや感染しやすさ、/g, '感染しやすさや').replace(/創の治癒の遅れや/g, '').replace(/創部・刺入部/g, '刺入部など').replace(/創部や/g, '');
         return v;
       };
       // 1. 解釈と原因：異常のある概念ごとに、最も新しく、その概念を主に述べた記録を一つ選ぶ

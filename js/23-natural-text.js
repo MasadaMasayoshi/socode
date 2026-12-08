@@ -5,7 +5,7 @@
 // ・同じ記録を二度引くときは番号で指す。長すぎる文は分ける
 // ・修正提案の「言い換え：」と、画面の「不自然」ボタンで足した規則を、全患者の文に使う
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.310'; // Version stamp (scripts/stamp-version.js)
 
     // 6. 略語・書き癖の言い換え（文章にするときだけ）
     const NAT_ABBREV = [
@@ -108,7 +108,8 @@
         const at = off + head.length;
         const hit = seen.some(x => x.lab === lab && x.key === key && (x.li < li || (x.li === li && x.at < at)));
         if (!hit) return m;
-        return tail === 'より、' ? `${head}${/^「/.test(body) ? 'この言葉' : 'この記録'}（${lab}）から、` : `${head}（${lab}）の言葉`;
+        // v.310: 二度目の言葉は「この言葉（S-2）から」と指す（「（S-2）の言葉から」と指す語のない形にしない）
+        return tail === 'より、' ? `${head}${/^「/.test(body) ? 'この言葉' : 'この記録'}（${lab}）から、` : `${head}この言葉（${lab}）`;
       }));
     }
 

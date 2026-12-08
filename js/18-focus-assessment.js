@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.309'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.310'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -102,11 +102,11 @@
       if ((m = x.match(/^(.*?)(?:は|も)?(?:見られず|みられず|認めず|認められず)$/))) return `${m[1]}は${present ? '見られない' : '見られなかった'}${label}`;
       if ((m = x.match(/^(.*?)(?:は|も)?(?:なし|無し)$/))) return `${m[1]}は${present ? 'ない' : 'なかった'}${label}`;
       if ((m = x.match(/^(.*?)(?:が)?(?:あり|有り)$/))) return `${m[1]}が${present ? 'ある' : 'あった'}${label}`;
-      if ((m = x.match(/^(.*?)(?:を)?(?:実施|施行)$/))) return `${m[1]}を${present ? '実施している' : '実施した'}${label}`;
+      if ((m = x.match(/^(.*?)(?:を)?(?:実施|施行)$/))) return `${m[1]}${/(?:ながら|て|で|に|と|、)$/.test(m[1]) ? '' : 'を'}${present ? '実施している' : '実施した'}${label}`;
       if (!present && /ていない$/.test(x)) return `${x.replace(/^(?:現在|今)は/, '').replace(/ていない$/, 'ていなかった')}${label}`;
       if (/(?:る|た|い|だ|ない|ず)$/.test(x)) return `${x}${label}`;
       // v.307: 動作の名詞で終わる一節（「2分で回復」「SpO2 88%まで低下」）は「〜である」にせず、した／している
-      if (/(?:回復|改善|低下|上昇|消失|出現|増加|減少|軽減|悪化|増強|再開|開始|終了)$/.test(x)) return `${x}${present ? 'している' : 'した'}${label}`;
+      if (/(?:回復|改善|低下|上昇|消失|出現|増加|減少|軽減|悪化|増強|再開|開始|終了|入眠|離床|帰宅|転倒|作動)$/.test(x)) return `${x}${present ? 'している' : 'した'}${label}`;
       // v.300: 動詞・形容詞の連用形で終わる一節（「転倒し」「制限され」「なく」「端坐位になり」）は、活用して言い切る（「〜しである」にしない）
       if ((m = x.match(/^(.*)(され|させ)$/))) return `${m[1]}${m[2]}${present ? 'ている' : 'た'}${label}`;
       if ((m = x.match(/^(.*[^でに])し$/))) return `${m[1]}${present ? 'している' : 'した'}${label}`;
@@ -264,6 +264,14 @@
     // 「36、5°C」→「36.5°C」、「周1回」→「週1回」、「20 本」→「20本」、「万μ/L」→「万/μL」、「●」を除く、【項目】→「項目：」、閉じていない括弧を閉じる
     // v.297: 欄の名前が「〜か」で終わるもの（「自分でトイレに行けるか」）は、「は保たれている」の前で「こと」にする
     // v.303: 記録を引いた一節が語の途中で切れているとき（「中心静脈カテーテル」→「中心静」）は、区切りまで戻す。戻せないときは、その文の終わりまで延ばす
+    // v.310: 患者の記録ではないカード（学生・看護師の解釈の文だけ、計画の行）は、経過や根拠の文に入れない
+    function focusNotRecord(i) {
+      const t = String(i && i.text || '').normalize('NFKC').trim();
+      // 記録者の解釈・計画の欄（「アセスメント：」「計画：」）と、番号付きの計画の行（「3. 転倒予防、起立性低血圧への対応」）
+      if (/^\s*【?(?:アセスメント|考察|(?:看護)?計画|目標|方針|評価)】?\s*[:：]/.test(t)) return true;
+      if (/^\s*\d+[.．)）]\s*[^。]{0,60}$/.test(t) && /(?:予防|対応|援助|指導|支援|管理|観察|傾聴|調整)(?:[、。]|$)/.test(t) && !/(?:あり|なし|みられ|認め|訴え|話す|\d+\s*(?:%|回|mmHg|℃))/.test(t)) return true;
+      return false;
+    }
     function focusWholeClause(clause, itemText) {
       const cn = String(clause || '').normalize('NFKC').replace(/[。、\s]+$/, '');
       const t = String(itemText || '').normalize('NFKC');
@@ -477,9 +485,9 @@
         // Admission-day records (主訴・受傷の経緯・診断) describe why the patient came in, not the life before admission.
         const atAdmission = i => /入院時|入院日|入院当日/.test(String(i.timestamp || '')) || i.fieldLabel === '主訴' || i.fieldLabel === '診断名';
         const events = preSet.filter(i => (EVENT_RE.test(i.text) || atAdmission(i)) && !/既往|通院|^氏名[:：]/.test(String(i.text).normalize('NFKC')) && !/既往/.test(String(i.fieldLabel || '')) && !focusIsHeadingCard(i)).sort((x, y) => (x.fieldLabel === '診断名') - (y.fieldLabel === '診断名')).slice(0, 3);
-        const preAll = preSet.filter(i => (i.type === 'o' || i.type === 's') && !events.includes(i) && !focusIsHeadingCard(i) && !/^氏名[:：]/.test(String(i.text).normalize('NFKC')) && !(typeof cvOffTopic === 'function' && cvOffTopic(needId, i.text)) && !(EVENT_RE.test(i.text) && !/既往|通院/.test(i.text))).slice(0, 5);
+        const preAll = preSet.filter(i => (i.type === 'o' || i.type === 's') && !focusNotRecord(i) && !events.includes(i) && !focusIsHeadingCard(i) && !/^氏名[:：]/.test(String(i.text).normalize('NFKC')) && !(typeof cvOffTopic === 'function' && cvOffTopic(needId, i.text)) && !(EVENT_RE.test(i.text) && !/既往|通院/.test(i.text))).slice(0, 5);
         const dayOf = i => (typeof suffDayOf === 'function' ? suffDayOf(i) : null);
-        const postRows = postAll.filter(i => !/[〜~]\s*術後\d+日目まで/.test(i.text) && !(typeof isAssessmentBackgroundItem === 'function' && isAssessmentBackgroundItem(i)) && !(typeof cvHeadingOnly === 'function' && cvHeadingOnly(i)) && !(typeof cvOffTopic === 'function' && cvOffTopic(needId, i.text)));
+        const postRows = postAll.filter(i => !focusNotRecord(i) && !/[〜~]\s*術後\d+日目まで/.test(i.text) && !(typeof isAssessmentBackgroundItem === 'function' && isAssessmentBackgroundItem(i)) && !(typeof cvHeadingOnly === 'function' && cvHeadingOnly(i)) && !(typeof cvOffTopic === 'function' && cvOffTopic(needId, i.text)));
         // 1. 入院前の生活
         if (preAll.length) {
           // v.286: 入院前の事実が多いときは、一文が長くなりすぎないよう、約100字ごとに文を分ける
@@ -563,7 +571,7 @@
         // 学生・看護師の解釈（「〜が課題である」「〜のリスクがある」）も、記録された経過として語らない
         const NURSE_ACT = /(?:する|しない|受診する|連絡する|伝える|控える)こと$|よう(?:に)?(?:説明|指導|促し)|(?:説明|指導)(?:した|を行った|実施)?$|伝えた|促した|課題である$|課題$|リスクが(?:ある|高い)$|と考え(?:る|られる)$|と思われる$/;
         const evList = [...fromCards, ...fromFacts]
-          .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')) && focusClauseInDaySentence(f.text, f.item) && !(typeof afFromNurseAct === 'function' && afFromNurseAct(f.item, f.text)))
+          .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')) && focusClauseInDaySentence(f.text, f.item) && !focusNotRecord(f.item) && !(typeof afFromNurseAct === 'function' && afFromNurseAct(f.item, f.text)))
           .filter((f, k, arr) => arr.findIndex(g => String(g.id) === String(f.id)) === k);
         const evDays = [...new Set(evList.map(f => stageOf(f.item)))].sort((x, y) => x - y).slice(-3);
         const citedIds = new Set();
@@ -608,11 +616,11 @@
           else if (evDays.length > 1 && polOf(evDays[0]) === 'ok' && polOf(evDays[evDays.length - 1]) === 'ng') evNarr += (evDays[0] <= -2 && evDays[evDays.length - 1] >= -1 && typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) ? '術前の状態と比べて、術後に新たな課題が出てきている（手術の侵襲や術後の治療による変化で、術前からの悪化とは区別する）。' : [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(needId) ? '経過とともに悪化している。' : (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) ? '術後になって新たな課題が出てきている。' : '入院後に新たな課題が出てきている。');
         }
         // 計画の行（「計画：1. …」）も患者の記録ではないので入れない
-        const dayCards = d => byDay.get(d).filter(i => !focusIsHeadingCard(i) && !/^\s*(?:(?:看護)?計画|目標|方針)\s*[:：]/.test(String(i.text).normalize('NFKC')) && !(typeof afNurseFacts === 'function' && afNurseFacts(i).length && afNurseFacts(i).length === afFactsOfItem(i).length));
+        const dayCards = d => byDay.get(d).filter(i => !focusIsHeadingCard(i) && !focusNotRecord(i) && !(typeof afNurseFacts === 'function' && afNurseFacts(i).length && afNurseFacts(i).length === afFactsOfItem(i).length) && !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45))));
         if (evNarr) para.push(evNarr);
         // v.309: 医療者の関わりだけの記録（説明・指導）は、日ごとの経過に入れない（別の文で述べる）
-        else if (dayKeys.length && dayKeys.some(d => dayCards(d).length)) para.push(dayKeys.filter(d => dayCards(d).length).map(d => `${dayWord(d)}は、${dayCards(d).slice(0, 2).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}`).join('。') + `。${(prog.dims && prog.dims.some(d => d.dir !== 'same')) ? '' : prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
-        else if (narrRows.length) para.push(`入院後は、${narrRows.slice(0, 3).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}。`);
+        else if (dayKeys.length && dayKeys.some(d => dayCards(d).length)) para.push(dayKeys.filter(d => dayCards(d).length).map(d => `${dayWord(d)}は、${dayCards(d).slice(0, 2).map((i, k, arr) => (k === arr.length - 1 && !/[「」]/.test(i.text) && !/[うくすつぬむぶぐて]$/.test(focusFact(i.text, 45).replace(/[。.、\s]+$/, '')) ? focusPredicate(focusFact(i.text, 45), d === dayKeys[dayKeys.length - 1], lab(i)) : `${focusFact(i.text, 45)}${lab(i)}`)).join('、')}`).join('。') + `。${(prog.dims && prog.dims.some(d => d.dir !== 'same')) ? '' : prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
+        else if (narrRows.some(i => !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45))))) para.push(`入院後は、${narrRows.filter(i => !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45)))).slice(0, 3).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}。`);
         // Pain that disturbs this need and is not already part of the course above.
         const painPick = painHits.filter(h => !citedIds.has(String(h.i.id))).slice(-2);
         if (painPick.length) para.push(`${evNarr ? 'また、' : ''}${painPick.map(h => `${focusFact(h.cl, 40)}${lab(h.i)}`).join('、')}と、痛みが${name}にも影響している。`);
@@ -653,7 +661,7 @@
           return !(c.length && c.every(k => F.negated.has(k)));
         });
         // v.309: 看護師の関わり（説明・指導）の記録は、判断の根拠に引かない（別の文で述べる）
-        const ev = quoteOf((evFacts || []).filter(f => { const it = all.find(i => String(i.id) === String(f.id)); return !(typeof afFromNurseAct === 'function' && it && afFromNurseAct(it, f.text)); }));
+        const ev = quoteOf((evFacts || []).filter(f => { const it = all.find(i => String(i.id) === String(f.id)); return !(it && focusNotRecord(it)) && !(typeof afFromNurseAct === 'function' && it && afFromNurseAct(it, f.text)); }));
         if (verdict === 'unknown') { const why = [...new Set([res.pre && res.pre.need, res.post && res.post.need].filter(Boolean))]; para.push(why.length ? `${name}は、${why.join('うえ、')}ため、現時点では判断できない。` : `${name}の充足を判断するには情報が足りない。`); }
         else if (a.dimensionConflict) para.push(`${a.reason}ため、${name}は${vWord}と判断する。`);
         else if (verdict === 'hold') para.push(`${evNarr ? '' : (ev ? ev + 'という記録があり、' : '')}${name}が満たされているかは、現時点では判断を保留する。`);
@@ -887,5 +895,5 @@
     }
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { focusProgressText, focusWholeClause, focusClauseInDaySentence, focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
+  Object.assign(module.exports, { focusProgressText, focusNotRecord, focusWholeClause, focusClauseInDaySentence, focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
 }
