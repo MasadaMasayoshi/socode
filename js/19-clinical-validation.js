@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.305'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -402,16 +402,10 @@
     }
     function cvPatientProfile(cp) {
       const src = cvNorm([cp.sourceText || '', ...(cp.items || []).filter(i => i && !i.deleted).map(i => i.text)].join('\n'));
-      const age = (() => { const m = src.match(/(\d{1,3})\s*歳/); return m ? Number(m[1]) : null; })();
-      return {
-        src, age,
-        // 産科の患者は女性（記録の「男児」「夫」は本人ではない）
-        female: /女性|女児|褥婦|妊婦|産褥|分娩/.test(src), male: /男性|男児/.test(src) && !/産褥|分娩|褥婦|妊婦/.test(src),
-        obstetric: /産褥|分娩|妊娠|出産|帝王切開|授乳|褥婦/.test(src),
-        child: (age !== null && age < 15) || /患児|小児|乳児|幼児|児童/.test(src),
-        // 術後の時期の記録がなくても、手術を受けた記録（「内シャント造設術施行」「胆嚢摘出術後2日目」）があれば手術をした患者
-        surgical: (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) || /術後|手術|術式|[^\s、。]{1,12}術(?:を)?(?:施行|実施|後|を受け)/.test(src)
-      };
+      // v.306: 患者の読み取り（年齢・性別・産科・小児・手術）は js/24 の kwProfileFromText に一本化
+      const p = kwProfileFromText(src);
+      if (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) p.surgical = true;
+      return p;
     }
     const CV_MIX_RULES = [
       { re: /授乳|悪露|子宮復古|産褥|乳汁|後陣痛/, bad: p => !p.obstetric, why: '産科の記録がない患者に産褥期の説明' },

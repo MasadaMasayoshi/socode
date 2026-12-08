@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -87,6 +87,8 @@
         const ids = [];
         cards.forEach(c => String(c.text).normalize('NFKC').split(/[。\n]/).forEach(cl => {
           if (!def.re.test(cl)) return;
+          // v.306: 既往・〜歴（「白内障の手術歴がある」）は今の原因・所見として数えない
+          if (mode !== 'info' && !def.absence && (new RegExp(`(?:${def.re.source})[^。、]{0,4}(?:歴|の既往)`).test(cl) || /^\s*(?:既往|既往歴)[:：]/.test(cl))) return;
           let aff = def.absence || mode === 'info' ? true : (typeof cvAffirmed === 'function' ? !!cvAffirmed(def.re, cl) : true);
           // v.290: 注意機構の否定の読み（「痛みの訴えはなし(NRS 0)」「痛くないから」）でも確かめる。その語の概念が否定されていれば、ある所見として数えない
           if (aff && mode !== 'info' && !def.absence && typeof ctxFact === 'function') {

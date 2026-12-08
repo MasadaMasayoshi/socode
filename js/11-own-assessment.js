@@ -1,7 +1,7 @@
 // Own assessment and reevaluation. Keep evidence, interpretation and prediction separate.
 // Field histories and delayed checks are patient/need-scoped; reject later conflicting edits.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['11'] = 'v.282'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['11'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
 
     // ==========================================================================
 
@@ -1013,7 +1013,7 @@
         const walk = (text, steps, used) => {
           if (steps.length >= 3) return;
           RULES.forEach((r, ri) => {
-            if (used.has(ri) || !r.s.test(text) || (r.ctx && !r.ctx.test(ctx))) return;
+            if (used.has(ri) || !r.s.test(text) || (r.ctx && !r.ctx.test(ctx)) || (typeof kwApplies === 'function' && !kwApplies(r, kwProfile(cp)))) return;
             const path = steps.concat(r.step);
             live.forEach(it => {
               if (have.has(it.id) || !r.t.test(it.text) || it.text === seed) return;
@@ -1974,7 +1974,8 @@
       const nz = x => String(x || '').normalize('NFKC');
       const lists = { post: items.filter(i => !isPre(i)), pre: items.filter(isPre) };
       if (typeof subOf === 'function') { lists.preop = lists.post.filter(i => subOf(i) === 'pre'); lists.postop = lists.post.filter(i => ['post', 'op'].includes(subOf(i))); }
-      const chains = typeof RM_BRIDGE_RULES !== 'undefined' ? RM_BRIDGE_RULES : [];
+      const kwP = typeof kwProfileFromText === 'function' ? kwProfileFromText((items || []).map(i => i && i.text).join('\n')) : null;
+      const chains = (typeof RM_BRIDGE_RULES !== 'undefined' ? RM_BRIDGE_RULES : []).filter(r => !kwP || kwApplies(r, kwP)); // v.306: 当てはまらない橋渡しは使わない
       Object.keys(lists).forEach(k => {
         const list = lists[k]; if (!list.length) return;
         const joined = list.map(i => nz(i.text)).join('\n');
@@ -1995,7 +1996,7 @@
           if (r.refStandard) add(know.standards, String(r.refStandard).replace(/（参考基準）$/, ''));
           if (typeof cpKnowledgeRowsFor === 'function') {
             const byId = new Map(items.map(i => [i.id, i]));
-            (r.evidence || []).forEach(id => { const it = byId.get(id); if (it) cpKnowledgeRowsFor(it.text).forEach(row => add(know.rows, row.label)); });
+            (r.evidence || []).forEach(id => { const it = byId.get(id); if (it) cpKnowledgeRowsFor(it.text, kwP).forEach(row => add(know.rows, row.label)); });
           }
           if (know.standards.length || know.rows.length || know.combos.length || know.chains.length) r.knowledge = know;
         });
@@ -2014,6 +2015,7 @@
       const out = [];
       CARE_PLAN_KNOWLEDGE.forEach(row => {
         if (out.length >= 3 || !row.re.test(recorded)) return;
+        if (typeof kwApplies === 'function' && !kwApplies(row, kwProfile(cp))) return; // v.306: その患者に当てはまらない知識は使わない
         const points = row.op.filter(([text, re]) => {
           if (re.test(recorded)) return false;
           if (!sufOpNeedCache.has(text)) sufOpNeedCache.set(text, typeof detectMultipleHendersonTags === 'function' ? Array.from(detectMultipleHendersonTags(text)) : []);

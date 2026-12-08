@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -611,8 +611,11 @@
       const text = String(recordText || '').normalize('NFKC');
       const extra = typeof CTX_VIEW_EXTRA !== 'undefined' ? CTX_VIEW_EXTRA : [];
       const out = [];
+      // v.306: 疾患の観点にも適用条件（名前の「産褥」「小児」など）を当てる（出産歴のある骨折の患者に産褥の観点を出さない）
+      const prof = typeof kwProfileFromText === 'function' ? kwProfileFromText(text) : null;
       [...AP_DISEASE_VIEWS, ...extra].forEach(d => {
         if (!d.re.test(text)) return;
+        if (prof && !kwApplies({ label: d.name, when: d.when }, prof)) return;
         const miss = d.views.filter(v => v[0] === needId && !v[2].test(text) && (!v[4] || v[4].test(text))).filter(v => !(typeof ctxFeedbackOf === 'function' && ctxFeedbackOf(`v:${d.name}:${v[1]}`) < 0));
         if (!miss.length) return;
         const shown = ((d.names || []).find(([re]) => re.test(text)) || [null, d.name])[1];

@@ -40,12 +40,12 @@
     "hash": "e8efca85cb5ee334"
   },
   "js/11-own-assessment.js": {
-    "version": "v.282",
-    "hash": "3b0e4b3b84dcb254"
+    "version": "v.306",
+    "hash": "e2e2ecf84348f401"
   },
   "js/12-missing-checks-and-care-plan.js": {
-    "version": "v.303",
-    "hash": "4c324e5b62b5d9fc"
+    "version": "v.306",
+    "hash": "91d83862ac6585c9"
   },
   "js/13-compare-and-report.js": {
     "version": "v.255",
@@ -56,8 +56,8 @@
     "hash": "37636c1b1004a9ba"
   },
   "js/15-relation-map.js": {
-    "version": "v.301",
-    "hash": "756b575a41c6b381"
+    "version": "v.306",
+    "hash": "40716fd98ea3d746"
   },
   "style.css": {
     "version": "v.292",
@@ -84,27 +84,27 @@
     "hash": "8ca0c09bd6fecfbf"
   },
   "js/19-clinical-validation.js": {
-    "version": "v.305",
-    "hash": "a486d90735815fa1"
+    "version": "v.306",
+    "hash": "4095f515cf76ea9e"
   },
   "js/20-clinical-reasoning.js": {
-    "version": "v.300",
-    "hash": "82c081c9c2e11fa3"
+    "version": "v.306",
+    "hash": "55418936d0ea2e39"
   },
   "js/21-context-attention.js": {
     "version": "v.300",
     "hash": "c786dfd60be811a3"
   },
   "js/22-assessment-phrases.js": {
-    "version": "v.303",
-    "hash": "f14e50a6dff5c766"
+    "version": "v.306",
+    "hash": "9a3ca683e6a29e79"
   },
   "js/23-natural-text.js": {
     "version": "v.303",
     "hash": "dac6e8ef362b14f4"
   },
   "js/24-atomic-facts.js": {
-    "version": "v.305",
-    "hash": "142105ebf4bceeae"
+    "version": "v.306",
+    "hash": "6a3e3de142287ec5"
   }
 }

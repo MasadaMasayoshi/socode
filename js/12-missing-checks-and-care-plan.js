@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -2892,16 +2892,17 @@
       if (!confirm(`取り込んだ知識 ${n} 件をすべて消します。よろしいですか？（元から入っている知識は消えません）`)) return;
       impKnowledgeSave([]); impApplyKnowledge([]); showToast('取り込んだ知識を消しました', 'success');
     };
-    function cpKnowledgeRowsFor(text) {
+    // v.306: prof（患者の読み取り）を渡すと、その患者に当てはまる行だけを返す（小児・産科・高齢者・性別・手術の条件）
+    function cpKnowledgeRowsFor(text, prof = null) {
       const t = String(text || '').normalize('NFKC');
-      return CARE_PLAN_KNOWLEDGE.filter(r => r.re.test(t));
+      return CARE_PLAN_KNOWLEDGE.filter(r => r.re.test(t) && (!prof || typeof kwApplies !== 'function' || kwApplies(r, prof)));
     }
     // Non-binding suggestions: points of a matching row that the plan's own OP/TP/EP do not yet contain.
-    function cpKnowledgeSuggestions(plan) {
+    function cpKnowledgeSuggestions(plan, cp = null) {
       const p = plan || {};
       const trigger = [p.problem, ...(Array.isArray(p.evidence) ? p.evidence : [p.evidence]), p.note].join('\n');
       const out = [];
-      cpKnowledgeRowsFor(trigger).forEach(row => {
+      cpKnowledgeRowsFor(trigger, cp && typeof kwProfile === 'function' ? kwProfile(cp) : null).forEach(row => {
         [['op', 'OP'], ['tp', 'TP'], ['ep', 'EP']].forEach(([sec, short]) => {
           const have = (p[sec] || []).join('\n').normalize('NFKC');
           const miss = row[sec].filter(([, has]) => !has.test(have)).map(([text]) => text);
@@ -3305,7 +3306,7 @@
         stoma: /ストーマ|ストマ|人工肛門/.test(text), urinary: /膀胱留置|バルーン|尿道カテーテル/.test(text), text,
 
         pca: /PCA|硬膜外/.test(text), epidural: /硬膜外/.test(text), opioid: /フェンタニル|モルヒネ|オピオイド|オキシコドン|ペンタゾシン|トラマドール|PCA|硬膜外/.test(text),
-        surgical: /術後|術前|手術|術式|全摘|切除|開腹|腹腔鏡|オペ/.test(text), orthoLimb: /人工骨頭|人工関節|股関節|大腿骨|膝関節|THA|TKA|BHA|骨折|骨接合/.test(text) && !/胃|腸|直腸|肝|膵|胆|脾|開腹|腹腔鏡|食道|開胸|胸腔|肺切除|肺葉|乳房|子宮|卵巣|腎|膀胱|前立腺/.test(text.replace(/術後呼吸器|消化管|腸蠕動|排便|腹部膨満|腸管/g, '')), immunoOnly: /免疫抑制|ステロイド|プレドニゾロン|PSL|白血球(?:減少|低下)/.test(text) && !/創|傷口|ドレーン|カテーテル|褥瘡|潰瘍|刺入/.test(text.replace(/口腔潰瘍/g, '')), gastric: /胃(?:全摘|切除|亜全摘)/.test(text), gastricTotal: /胃全摘|胃を全摘/.test(text),
+        surgical: /術後|術前|手術(?!歴)|術式|全摘|切除(?!歴)|開腹|腹腔鏡|オペ/.test(text), orthoLimb: /人工骨頭|人工関節|股関節|大腿骨|膝関節|THA|TKA|BHA|骨折|骨接合/.test(text) && !/胃|腸|直腸|肝|膵|胆|脾|開腹|腹腔鏡|食道|開胸|胸腔|肺切除|肺葉|乳房|子宮|卵巣|腎|膀胱|前立腺/.test(text.replace(/術後呼吸器|消化管|腸蠕動|排便|腹部膨満|腸管/g, '')), immunoOnly: /免疫抑制|ステロイド|プレドニゾロン|PSL|白血球(?:減少|低下)/.test(text) && !/創|傷口|ドレーン|カテーテル|褥瘡|潰瘍|刺入/.test(text.replace(/口腔潰瘍/g, '')), gastric: /胃(?:全摘|切除|亜全摘)/.test(text), gastricTotal: /胃全摘|胃を全摘/.test(text),
         weightLoss: ((text.match(/(\d+\s*(?:か月|ヶ月|カ月|週間?)(?:で|間に|間で)?\s*(?:体重(?:が)?)?\s*\d+(?:\.\d+)?\s*kg\s*(?:減|低下|やせ|減少))/) || text.match(/(体重(?:が)?\s*\d+(?:\.\d+)?\s*kg\s*(?:減|低下|減少))/) || [])[1] || '').replace(/\s+/g, '') };
     }
 
@@ -3486,7 +3487,7 @@
         evMsgs.push(...inline.evidence);
         push('evidence', evMsgs, { evidence });
       }
-      const kn = cpKnowledgeSuggestions({ ...p, evidence });
+      const kn = cpKnowledgeSuggestions({ ...p, evidence }, cp);
       if (kn.length) push('knowledge', kn.map(k => k.msg), { level: 'info', knowledge: kn });
       const hr = cpHighRiskCombos([p.problem, ...(Array.isArray(evidence) ? evidence : [evidence]), p.note, ...(p.op || []), ...(p.tp || [])].join('\n'));
       if (hr.length) push('knowledge', hr.map(h => h.msg), { level: 'info', highRisk: hr });

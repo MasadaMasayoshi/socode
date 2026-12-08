@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.301'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -49,7 +49,7 @@
       { s: /心拍出量の低下|肺うっ血/, t: /呼吸困難|息切れ|酸素化|SpO2/, step: '肺に水分がたまり酸素の取り込みが妨げられる', why: '' },
       { s: /貧血|出血による/, t: /活動耐性|ふらつ|転倒|体動の制限/, step: '全身へ運ぶ酸素が減る（疲れやすさ・ふらつきが出やすい）', why: 'ヘモグロビンが少ないと、体へ運ぶ酸素が減る。疲れ・ふらつきが記録にないときは「出やすい」にとどめる' },
       { s: /認知症|せん妄|脳機能の一時的な低下/, t: /転倒|転落|自己抜去/, step: '危険の判断やナースコールで人を呼ぶことが難しい', why: '' },
-      { s: /\d+歳|高齢|加齢/, t: /転倒|転落/, step: '加齢による筋力・バランス・視力の低下の可能性（確認された所見ではなく、高齢者に起こりやすい変化）', why: '' },
+      { s: /\d+歳|高齢|加齢/, t: /転倒|転落/, when: { minAge: 60 }, step: '加齢による筋力・バランス・視力の低下の可能性（確認された所見ではなく、高齢者に起こりやすい変化）', why: '' },
       { s: /手術|入院|診断|生活の変化/, t: /家族の不安/, step: '家族が介護や今後の生活の見通しを持てない', why: '' },
       { s: /手術|入院|診断|生活の変化/, t: /不安/, step: '先の見通しが立たない・これまでの生活や役割を続けられるかの心配', why: '' },
       { s: /ステロイド|プレドニゾロン|免疫抑制/, t: /感染/, step: '免疫を担う細胞の働きが薬で抑えられる', why: '病原体を排除する力が落ち、感染しやすく治りにくい' },
@@ -3709,11 +3709,13 @@
       const norm = t => String(t || '').replace(/[\s・、（）()]/g, '');
       let added = 0;
       const ctx = map.nodes.filter(n => n.type === 'disease' || n.type === 'treatment').map(n => n.label).join(' ');
+      // v.306: 橋渡しの適用条件（年齢など）は、図の四角（年齢・性別を含む）から読んだ患者で確かめる
+      const prof = typeof kwProfileFromText === 'function' ? kwProfileFromText(map.nodes.map(n => n.label).join('\n')) : null;
       map.edges.slice().forEach(e => {
         if (e.relation === 'treats' || e.noBridge) return;
         const a = map.nodes.find(n => n.id === e.source), b = map.nodes.find(n => n.id === e.target);
         if (!a || !b || a.added || b.added) return;
-        const rule = RM_BRIDGE_RULES.find(r => r.s.test(a.label) && r.t.test(b.label) && (!r.ctx || r.ctx.test(ctx)));
+        const rule = RM_BRIDGE_RULES.find(r => r.s.test(a.label) && r.t.test(b.label) && (!r.ctx || r.ctx.test(ctx)) && (!prof || kwApplies(r, prof)));
         if (!rule) return;
         const key = norm(rule.step);
         const same = map.nodes.find(n => norm(n.label) === key);

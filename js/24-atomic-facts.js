@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.305'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -243,4 +243,77 @@
       return { ...v, dims: f.dims, source: 'both' };
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress });
+    // ---- v.306 段階4：知識の適用条件 ----
+    // 知識の行（CARE_PLAN_KNOWLEDGE）と関連図の橋渡し（RM_BRIDGE_RULES）に、当てはまる患者（年齢・性別・産科・小児・手術）と、
+    // 当てはまらないことを示す記録の言葉（not）を持たせる。明示の when がなければ、知識の名前（label）から読む。年齢が分からないときは止めない。
+    // 家族の年齢（「妻78歳」）や出来事の年齢（「閉経50歳」「60歳で退職」）は本人の今の年齢ではない
+    const KW_FAMILY_AGE = /(?:妻|夫|母|父|娘|息子|長男|長女|次男|次女|孫|兄|姉|弟|妹|祖母|祖父|嫁|婿|夫婦|閉経|初潮|初経|発症|診断|手術|受傷|結婚|退職|定年)\s*[（(]?\s*$/;
+    function kwProfileFromText(text) {
+      const src = String(text || '').normalize('NFKC');
+      let age = null;
+      const near = src.match(/(\d{1,3})\s*歳\s*[、,・\s]?\s*(?:男性|女性|男児|女児)|(?:男性|女性|男児|女児)\s*[、,・\s]?\s*(\d{1,3})\s*歳|(?:氏|さん|様|ちゃん|くん)\s*[、,・\s（(]*(\d{1,3})\s*歳/);
+      if (near) age = Number(near[1] || near[2] || near[3]);
+      else { const re = /(\d{1,3})\s*歳/g; let m; while ((m = re.exec(src))) { if (!KW_FAMILY_AGE.test(src.slice(Math.max(0, m.index - 6), m.index)) && !/^\s*(?:時|の時|のとき|頃|ごろ|から|まで)/.test(src.slice(m.index + m[0].length))) { age = Number(m[1]); break; } } }
+      // 出産歴（「出産歴2回」「出産時以外入院歴なし」）は今の産科の状態ではない
+      const obstetric = /産褥|分娩(?!歴)|妊娠\s*\d+\s*週|妊娠中|妊婦|褥婦|初産婦|経産婦|帝王切開(?!歴|の既往)/.test(src);
+      return {
+        src, age,
+        // 産科の患者は女性（記録の「男児」「夫」は本人ではない）
+        female: /女性|女児|褥婦|妊婦|産褥|分娩|出産歴|経産|閉経|月経/.test(src), male: /男性|男児/.test(src) && !/産褥|分娩|褥婦|妊婦/.test(src),
+        obstetric,
+        child: (age !== null && age < 15) || /患児|小児|乳児|幼児|児童|新生児/.test(src),
+        // 術後の時期の記録がなくても、手術を受けた記録（「内シャント造設術施行」「胆嚢摘出術後2日目」）があれば手術をした患者
+        surgical: /術後|手術(?!歴)|術式|[^\s、。]{1,12}術(?:を)?(?:施行|実施|後|を受け)/.test(src)
+      };
+    }
+    const kwCache = new WeakMap();
+    function kwProfile(cp) {
+      if (!cp) return null;
+      if (typeof cvPatientProfile === 'function') {
+        const sig = (cp.items || []).length + ':' + String(cp.sourceText || '').length;
+        const hit = kwCache.get(cp);
+        if (hit && hit.sig === sig) return hit.prof;
+        const prof = cvPatientProfile(cp);
+        kwCache.set(cp, { sig, prof });
+        return prof;
+      }
+      return kwProfileFromText((cp.items || []).map(i => i && i.text).join('\n'));
+    }
+    // 名前だけでは分からない行の条件（キーで指定）。{} は「名前から読まない」
+    const KW_WHEN_BY_KEY = {
+      'kawasaki-med-safety': { child: true },
+      'young-carer': {},
+      'elder-abuse-concern': { minAge: 65 },
+      'geriatric-drug': { minAge: 65 }
+    };
+    function kwWhenOf(e) {
+      if (!e) return {};
+      if (e.when) return e.when;
+      if (e.key && KW_WHEN_BY_KEY[e.key]) return KW_WHEN_BY_KEY[e.key];
+      const l = String(e.label || '').normalize('NFKC');
+      if (!l) return {};
+      const w = {};
+      if (/小児|患児|乳児|幼児|乳幼児|新生児|子ども|学童/.test(l)) w.child = true;
+      if (/産褥|妊娠|分娩|産婦|褥婦/.test(l)) w.obstetric = true;
+      if (/高齢者/.test(l)) w.minAge = 65;
+      if (/前立腺|精巣/.test(l)) w.sex = 'male';
+      if (/子宮|卵巣/.test(l)) w.sex = 'female';
+      // 「〜（術後）」「周術期」は手術を受けた患者。「破裂の早期発見と術後」のように術前も含む行は止めない
+      if (/周術期|手術後|（術後|術後）|^術後/.test(l) && !/と術後|・術後/.test(l)) w.surgical = true;
+      return w;
+    }
+    function kwApplies(e, prof) {
+      if (!prof) return true;
+      const w = kwWhenOf(e);
+      if (w.child && !prof.child) return false;
+      if (w.obstetric && !prof.obstetric) return false;
+      if (w.minAge && prof.age !== null && prof.age < w.minAge) return false;
+      if (w.maxAge && prof.age !== null && prof.age > w.maxAge) return false;
+      if (w.sex === 'male' && prof.female && !prof.male) return false;
+      if (w.sex === 'female' && prof.male && !prof.female) return false;
+      if (w.surgical && !prof.surgical) return false;
+      if (w.not && w.not.test(prof.src)) return false;
+      return true;
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
