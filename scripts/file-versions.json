@@ -1,7 +1,7 @@
 {
   "js/01-henderson-keywords.js": {
-    "version": "v.262",
-    "hash": "728a2ec263ab0a99"
+    "version": "v.308",
+    "hash": "6abf45576f4491f8"
   },
   "js/02-reference-data.js": {
     "version": "v.262",
@@ -24,8 +24,8 @@
     "hash": "32e6059ee48a1206"
   },
   "js/07-classification.js": {
-    "version": "v.283",
-    "hash": "234ee39c8f287b62"
+    "version": "v.308",
+    "hash": "9aece97cf338c103"
   },
   "js/08-assessment-tools.js": {
     "version": "v.292",
@@ -80,8 +80,8 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.307",
-    "hash": "bf85526a007b0c34"
+    "version": "v.308",
+    "hash": "84dfa50248d1313b"
   },
   "js/19-clinical-validation.js": {
     "version": "v.307",
@@ -104,7 +104,7 @@
     "hash": "dac6e8ef362b14f4"
   },
   "js/24-atomic-facts.js": {
-    "version": "v.307",
-    "hash": "6a1c761b51e658da"
+    "version": "v.308",
+    "hash": "86779e483b6d8bc2"
   }
 }

@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.308'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -248,7 +248,7 @@
       if (/強みである|は保たれている/.test(t)) return 'strength';
       if (/^(?:今後は|この状態が続くと|退院後は)|おそれがある。$/.test(t)) return 'predict';
       if (/関連因子として|危険因子として|が関係していると考えられる|の項で述べた|記録からはわからない/.test(t)) return 'cause';
-      if (/必要である。$|援助を行う。$|観察を続ける。$|確認して判断を確かにする。$|確認が必要である。$/.test(t)) return 'care';
+      if (/必要である。$|援助を行う。$|観察を続ける。$|確認して判断を確かにする。$|確認が必要である。$|の記録がないため、確認する。$/.test(t)) return 'care';
       return 'now';
     }
     // 文に分ける（「」や（）の中の。では分けない）
@@ -333,7 +333,15 @@
       if (cur.trim()) out.push(cur.trim());
       return out.filter(Boolean);
     }
-    function focusUnify(para) {
+    // v.308 教科書の表4-5の見出しの順（①なら呼吸の状態→循環の状態）。どの見出しの視点にも当たらない文は後ろ
+    function focusViewpointRank(needId, text) {
+      const vp = typeof NEED_VIEWPOINTS !== 'undefined' ? NEED_VIEWPOINTS[needId] : null;
+      if (!vp) return 0;
+      const t = String(text || '').normalize('NFKC').replace(/（[SO]-\d+(?:・[SO]-\d+)*）/g, '');
+      const i = vp.findIndex(g => g.items.some(it => it.re.test(t)));
+      return i < 0 ? vp.length : i;
+    }
+    function focusUnify(para, needId = null) {
       const units = [];
       (para || []).forEach(block => focusSplitSentences(block).forEach(sent => {
         const last = units[units.length - 1];
@@ -363,7 +371,17 @@
         for (let k = kept.length - 1; k >= 0; k--) if (/^経過とともに悪化している。$/.test(kept[k].text)) kept.splice(k, 1);
       }
       // v.299: 並べた文を、文章の自然さの規則（js/23：接続語・語尾・二度目の引用・長い文・言い換え・学んだ文体）で整える
-      const ordered = FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => ({ text: focusTidy(u.text), kind: u.kind })));
+      // v.308: 記録の事実と解釈（入院前・いま・変化）は、それぞれの中で教科書の表の見出しの順に並べる
+      // 日ごとの経過の文（「入院2日目は…」）の並びは崩さず、記録から解釈した文（「〜より、…と考えられる」）だけを、その位置の中で並べ替える
+      const isInterp = u => /(?:より|から)、[^。]*(?:考え|判断|アセスメント|推察|みられ|状態にある|可能性)/.test(u.text);
+      const byView = (k, list) => {
+        if (!needId || !['pre', 'now', 'change'].includes(k)) return list;
+        const pos = list.map((u, i) => (isInterp(u) ? i : -1)).filter(i => i >= 0);
+        const sorted = pos.map(i => ({ u: list[i], i, r: focusViewpointRank(needId, list[i].text) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.u);
+        const out = list.slice(); pos.forEach((p, n) => { out[p] = sorted[n]; });
+        return out;
+      };
+      const ordered = FOCUS_ORDER.flatMap(k => byView(k, kept.filter(u => u.kind === k)).map(u => ({ text: focusTidy(u.text), kind: u.kind })));
       return typeof natPolish === 'function' ? natPolish(ordered).map(focusTidy) : ordered.map(u => u.text);
     }
     // v.296: 欲求ごとに、その人の生活の背景（記録から取り出した項目）を一文にして、これからの看護との関係を述べる。
@@ -639,9 +657,12 @@
         if (ops.length && verdict !== 'met') para.push(`優先して${ops.join('、')}を観察し、患者の自立度を確認したうえで、必要な部分に援助を行う。`);
         const lack = (dims || []).filter(d => d.state === 'none').map(d => d.label);
         if (lack.length && verdict !== 'unknown') para.push(`${lack.join('・')}の記録がないため、確認して判断を確かにする。`);
+        // v.308 教科書の表4-5の視点のうち、記録にないもの（表の順に3つまで）
+        const vpMiss = typeof needViewpointsMissing === 'function' ? needViewpointsMissing(needId, all.map(i => i.text).join('\n'), 3) : [];
+        if (vpMiss.length) para.push(`アセスメントの視点のうち、${vpMiss.map(v => `「${v.label.replace(/（[^）]*）/g, '')}」`).join('')}の記録がないため、確認する。`);
         if (candidates.length) para.push(`${candidates.map(p => cl(p.problem, 24)).join('、')}は、根拠となる記録がそろっておらず、確認が必要である。`);
       }
-      const analysis = focusUnify(para);
+      const analysis = focusUnify(para, needId);
       const integration = [];
       if (all.length) {
         // v.305: 判断できる情報が足りないときは、経過の向きを添えない

@@ -2,7 +2,7 @@
 // Source structure and identity rules precede learned preferences; creation does not vote.
 // Preserve meaningful source fragments, S/O context, dates and separate admission periods.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['07'] = 'v.283'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['07'] = 'v.308'; // Version stamp (scripts/stamp-version.js)
 
     const FAMILY_HISTORY_DISEASE_CONTEXT_REGEX =
       /(祖父|祖母|父|母|兄|姉|弟|妹|叔父|叔母|伯父|伯母)を?[^。、]{0,20}(がん|癌)[^。]{0,15}(亡くな|亡くし|他界|死去)/;
@@ -186,6 +186,13 @@
       // (owner rule 2026-10-30; see CONDITIONAL_NEED_RULES).
       const effAdd = [...painEffectNeeds(t), ...conditionalNeedIds(t)];
       if (effAdd.length) ids = [...new Set([...ids, ...effAdd])].sort((x, y) => x - y);
+      // v.308 教科書の表4-5の視点に合わせる：表の欲求を足し、表と違う欲求にだけ付いていたもの（面会→⑨、ボランティア活動→④）は外す
+      if (typeof needViewpointTags === 'function') {
+        const vp = needViewpointTags(t);
+        // 先頭の欲求（主な欲求）の順は変えない：足す欲求は後ろに付ける
+        if (vp.add.length) ids = [...new Set([...ids, ...vp.add])];
+        vp.remove.forEach((re, from) => { if (ids.includes(from) && !detectMultipleHendersonTagsRaw(t.replace(new RegExp(re.source, 'g'), '')).includes(from)) ids = ids.filter(x => x !== from); });
+      }
       return ids;
     }
     // Owner rule (2026-10-30), extended with the usual nursing reading of pain: pain belongs to the need whose function it disturbs.
