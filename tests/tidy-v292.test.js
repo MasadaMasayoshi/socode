@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const app = require('./app-helpers').loadApp();
+const HAS_PRIVATE_CASES = require('fs').existsSync(require('path').join(__dirname, 'golden', 'cases')); // 非公開の事例ファイル（.gitignore）がある環境だけで動かす
 
 test('v.292 文章の表記を整える（記録そのものは変えない）', () => {
   const t = app.focusTidy('体温36、5°C、アルコールは周 1 回で、500 mlの缶ビールを 2~3 本。Plt 28.7 万μ/L。●酸素(5L/分で投与。');
@@ -23,7 +24,7 @@ test('v.292 否定の読み・強みの読み・並列の否定', () => {
   assert.ok(!/心の支え/.test(s));
 });
 
-test('v.292 関連図の書き出し：出発点だけが違う流れは一つにまとめる（同じ経路を繰り返さない）', () => {
+test('v.292 関連図の書き出し：出発点だけが違う流れは一つにまとめる（同じ経路を繰り返さない）', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const fs = require('fs'), path = require('path');
   ['事例7_糖尿病足病変_架空.txt', '胃がん_A氏58歳.txt'].forEach(f => {
     const text = fs.readFileSync(path.join(__dirname, 'golden', 'cases', f), 'utf8');

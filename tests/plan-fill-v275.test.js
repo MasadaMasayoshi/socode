@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { loadApp } = require('./app-helpers');
+const HAS_PRIVATE_CASES = require('fs').existsSync(require('path').join(__dirname, 'golden', 'cases')); // 非公開の事例ファイル（.gitignore）がある環境だけで動かす
 const app = loadApp();
 const dir = path.join(__dirname, 'golden', 'cases');
 const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.txt$/.test(f)) : [];
@@ -28,7 +29,7 @@ test('どの事例でも、取り込んだだけの空の計画を、保存後�
   });
 });
 
-test('空を補う処理は、利用者が書いた計画・実施記録のある計画に触らない（実施記録は消えない）', () => {
+test('空を補う処理は、利用者が書いた計画・実施記録のある計画に触らない（実施記録は消えない）', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mk(files.find(x => /胃がん_A/.test(x)) || files[0]);
   app.importCarePlansFromMap(cp);
   const list = Array.from(app.carePlanList(cp));
@@ -43,7 +44,7 @@ test('空を補う処理は、利用者が書いた計画・実施記録のあ�
   assert.ok(list.slice(2).every(p => !empty(by(p.id))));
 });
 
-test('補った計画を繰り返し処理しても内容は増えない', () => {
+test('補った計画を繰り返し処理しても内容は増えない', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mk(files[0]);
   app.importCarePlansFromMap(cp);
   app.autoBuildCarePlans(cp, { notify: false });

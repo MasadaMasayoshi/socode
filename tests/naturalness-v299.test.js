@@ -5,6 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { loadApp } = require('./app-helpers');
+const HAS_PRIVATE_CASES = require('fs').existsSync(require('path').join(__dirname, 'golden', 'cases')); // 非公開の事例ファイル（.gitignore）がある環境だけで動かす
 const app = loadApp();
 
 const DIR = path.join(__dirname, 'golden', 'cases');
@@ -15,7 +16,7 @@ const caseOf = f => {
   return cp;
 };
 
-test('全事例：アセスメント（14欲求）と看護計画の文に、不自然な言い回しが出ない', () => {
+test('全事例：アセスメント（14欲求）と看護計画の文に、不自然な言い回しが出ない', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const files = fs.readdirSync(DIR).filter(f => f.endsWith('.txt'));
   const found = [];
   files.forEach(f => {

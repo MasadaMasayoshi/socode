@@ -8,10 +8,14 @@ const path = require('path');
 const { loadApp } = require('./app-helpers');
 const app = loadApp();
 const cards = text => Array.from(app.classifyTextByRules(text)).filter(c => c.type !== 'unnecessary');
-const p36 = fs.readFileSync(path.join(__dirname, 'golden', 'cases', '患者36.txt'), 'utf8');
+// 患者36 は非公開の事例ファイル（.gitignore）。ない環境では、それを使うテストだけを飛ばす
+const P36_PATH = path.join(__dirname, 'golden', 'cases', '患者36.txt');
+const HAS_P36 = fs.existsSync(P36_PATH);
+const p36 = HAS_P36 ? fs.readFileSync(P36_PATH, 'utf8') : '';
+const skip36 = { skip: !HAS_P36 && '非公開の事例ファイルがない環境' };
 const find = (list, s) => list.find(c => c.text.includes(s));
 
-test('時刻には日（手術当日・術後1日目・術後2日目）を付ける', () => {
+test('時刻には日（手術当日・術後1日目・術後2日目）を付ける', skip36, () => {
   const c = cards(p36);
   assert.equal(find(c, '入室').timestamp, '手術当日 9:00');
   assert.equal(find(c, '帰室: 個室301号室').timestamp, '手術当日 12:00');
@@ -21,7 +25,7 @@ test('時刻には日（手術当日・術後1日目・術後2日目）を付け
   assert.equal(find(c, '血圧100〜110').timestamp, '手術当日 21:00');
 });
 
-test('「術後排便なし」「入院時の様子」のように語が続く「術後」「入院時」は日時として剥がさない', () => {
+test('「術後排便なし」「入院時の様子」のように語が続く「術後」「入院時」は日時として剥がさない', skip36, () => {
   const c = cards(p36);
   assert.equal(find(c, '痛み止めって我慢').timestamp, '術後1日目 10:00', '以前は「術後」になっていた');
   assert.equal(find(c, '術後排便なし').timestamp, '術後1日目 10:00');
@@ -30,7 +34,7 @@ test('「術後排便なし」「入院時の様子」のように語が続く�
   assert.equal(c.find(x => x.fieldLabel === '既往歴').timestamp, '入院前', '入院時の様子の後の既往歴が入院時にならない');
 });
 
-test('冒頭の事例紹介は日時不明ではなく入院前（入院日は入院時）、入院から手術までの経過は術前', () => {
+test('冒頭の事例紹介は日時不明ではなく入院前（入院日は入院時）、入院から手術までの経過は術前', skip36, () => {
   const c = cards(p36);
   assert.equal(c.find(x => x.fieldLabel === '現病歴').timestamp, '入院前');
   assert.equal(c.find(x => x.fieldLabel === '診断名').timestamp, '入院前');

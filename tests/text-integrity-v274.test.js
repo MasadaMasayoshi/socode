@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { loadApp } = require('./app-helpers');
+const HAS_PRIVATE_CASES = require('fs').existsSync(require('path').join(__dirname, 'golden', 'cases')); // 非公開の事例ファイル（.gitignore）がある環境だけで動かす
 const app = loadApp();
 const casesDir = path.join(__dirname, 'golden', 'cases');
 const caseFiles = fs.existsSync(casesDir) ? fs.readdirSync(casesDir).filter(f => /\.txt$/.test(f)) : [];
@@ -56,7 +57,7 @@ test('術後は絶飲食のとき、術前の全量摂取を理由に「実際�
   assert.notEqual(app.ruleSufficiencyFor(cp)[2].postop.verdict, 'met');
 });
 
-test('関連図の一覧・書き出しで、検査値から問題への線は「根拠として参照」と書き、原因の矢印にしない', () => {
+test('関連図の一覧・書き出しで、検査値から問題への線は「根拠として参照」と書き、原因の矢印にしない', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mkText(load('胃がん_A氏58歳.txt'), 'p14');
   const t = app.relationMapExportText(cp);
   const alb = t.split('\n').filter(l => /流れ\d+：（?Alb/.test(l));

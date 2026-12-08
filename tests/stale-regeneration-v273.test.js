@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { loadApp } = require('./app-helpers');
+const HAS_PRIVATE_CASES = require('fs').existsSync(require('path').join(__dirname, 'golden', 'cases')); // 非公開の事例ファイル（.gitignore）がある環境だけで動かす
 const app = loadApp();
 
 const casesDir = path.join(__dirname, 'golden', 'cases');
@@ -28,7 +29,7 @@ const makeStale = cp => {
 };
 const CASE = '胃がん_A氏58歳.txt';
 
-test('関連図を作り直すと、自動作成の古い計画の名前に引きずられず、新しく作った場合と同じ看護問題になる', () => {
+test('関連図を作り直すと、自動作成の古い計画の名前に引きずられず、新しく作った場合と同じ看護問題になる', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const fresh = mk(CASE);
   app.buildCarePlansByRules(fresh);
   const want = probs(fresh.relationMap).sort();
@@ -41,7 +42,7 @@ test('関連図を作り直すと、自動作成の古い計画の名前に引�
   assert.ok(!probs(stale.relationMap).some(l => /手術創部の侵襲/.test(l)), '古い名前が残らない');
 });
 
-test('古い自動作成の計画は、次に計画を作る処理で新しい内容に更新され、更新前の内容が残る', () => {
+test('古い自動作成の計画は、次に計画を作る処理で新しい内容に更新され、更新前の内容が残る', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mk(CASE);
   app.buildCarePlansByRules(cp);
   const n0 = plans(cp).length;
@@ -60,7 +61,7 @@ test('古い自動作成の計画は、次に計画を作る処理で新しい�
   plans(cp).forEach((pl, i) => { const n = mp.find(x => flat(x.label.replace(/（候補）$/, '')) === flat(pl.problem)); if (n) assert.equal(n.priority, i + 1); });
 });
 
-test('同じ処理を繰り返しても、計画も更新前の記録も増えない', () => {
+test('同じ処理を繰り返しても、計画も更新前の記録も増えない', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mk(CASE);
   app.buildCarePlansByRules(cp);
   makeStale(cp);
@@ -75,7 +76,7 @@ test('同じ処理を繰り返しても、計画も更新前の記録も増え�
   assert.equal(JSON.stringify(cp.carePlans), snap, '2回目以降は何も変わらない');
 });
 
-test('手で編集した計画・看護問題名を打ち直した計画・実施記録のある計画は、書き換えない', () => {
+test('手で編集した計画・看護問題名を打ち直した計画・実施記録のある計画は、書き換えない', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mk(CASE);
   app.buildCarePlansByRules(cp);
   makeStale(cp);
@@ -94,7 +95,7 @@ test('手で編集した計画・看護問題名を打ち直した計画・実�
   assert.ok(probs(cp.relationMap).some(l => /術後の出血が心配な状態/.test(l)));
 });
 
-test('削除した看護問題は、更新・関連図の作り直しで復活しない', () => {
+test('削除した看護問題は、更新・関連図の作り直しで復活しない', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const cp = mk(CASE);
   app.buildCarePlansByRules(cp);
   makeStale(cp);

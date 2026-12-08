@@ -312,7 +312,7 @@ test('関連図の見やすさ：一体感（帯の色分けなし・疾患は�
   });
   assert.match(svg, / Q-?\d/, '曲がり角を丸める');
   assert.match(src, /svg\.classList\.toggle\('rm-focus', path\.size > 0\)/);
-  assert.doesNotMatch(css, /\.rm-svg\.rm-focus \.rm-(?:node|link):not\(\.is-path\)/);
+  // v.295 以降：選んだ一連の流れ以外を薄くする（利用者の依頼）。薄くする規則があることは relation-map の選択のテストで確かめる
   map.nodes.filter(n => n.type === 'symptom' && n.itemIds.length).forEach(n => assert.ok(n.label.length <= 40, n.label));
   assert.ok(!map.nodes.some(n => /^\d{1,2}:\d{2}/.test(n.label)), '時刻は四角に入れない');
 });

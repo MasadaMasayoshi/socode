@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { loadApp } = require('./app-helpers');
+const HAS_PRIVATE_CASES = require('fs').existsSync(require('path').join(__dirname, 'golden', 'cases')); // 非公開の事例ファイル（.gitignore）がある環境だけで動かす
 const app = loadApp();
 
 const mk = (text, id = 'p') => {
@@ -260,7 +261,7 @@ test('術後出血：術中出血・淡血性ドレーン・Hbだけではリス
   assert.ok(!cp.relationMap.nodes.some(n => n.type === 'nursing_problem' && /^出血（術後出血）/.test(n.label)));
 });
 
-test('術後出血：鮮血性の排液が増えるなど出血の所見が記録にあるときは実在の問題になる', () => {
+test('術後出血：鮮血性の排液が増えるなど出血の所見が記録にあるときは実在の問題になる', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const raw = fs.readFileSync(goldenPath, 'utf8').replace(/\r\n?/g, '\n') + '\n術後1日目 ドレーン排液が鮮血性に変わり、出血が持続している。血圧92/50、脈拍108。\n';
   const cp = mk(raw, 'p15m');
   assert.ok(cp.relationMap.nodes.some(n => n.type === 'nursing_problem' && /^出血（術後出血）/.test(n.label)));
@@ -295,7 +296,7 @@ test('関連図：1秒率70%未満とブリンクマン指数（本数×年数�
   assert.doesNotMatch(t, /喫煙[^\n]*→ 気道の線毛機能/);
 });
 
-test('関連図：1秒率が70%以上なら呼吸予備力の低下の根拠にしない／従来の「FEV1%」表記も読む', () => {
+test('関連図：1秒率が70%以上なら呼吸予備力の低下の根拠にしない／従来の「FEV1%」表記も読む', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const base = fs.readFileSync(goldenPath, 'utf8').replace(/\r\n?/g, '\n');
   const normal = mk(base.replace('一秒率69.33％', '一秒率82.10％'), 'p15fn');
   assert.doesNotMatch(chainsText(normal), /1秒率 82/);
@@ -303,7 +304,7 @@ test('関連図：1秒率が70%以上なら呼吸予備力の低下の根拠に�
   assert.match(chainsText(old), /1秒率 62%/);
 });
 
-test('関連図：ブリンクマン指数が400未満なら結ばない／年数の書き方（喫煙歴○年）も読む', () => {
+test('関連図：ブリンクマン指数が400未満なら結ばない／年数の書き方（喫煙歴○年）も読む', { skip: !HAS_PRIVATE_CASES && '非公開の事例ファイルがない環境' }, () => {
   const base = fs.readFileSync(goldenPath, 'utf8').replace(/\r\n?/g, '\n');
   assert.ok(base.includes('20歳から喫煙（20本／日）していたが、10年前に禁煙した'));
   const low = mk(base.replace('20歳から喫煙（20本／日）していたが、10年前に禁煙した', '喫煙歴5年（10本／日）、10年前に禁煙した'), 'p15bl');

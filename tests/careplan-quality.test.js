@@ -78,7 +78,7 @@ test('OP/TP/EP：定型文にせず、記録にある質問から教育計画を
   const cp = surgery();
   const p = app.createCarePlan(cp, mk('術後呼吸器合併症リスク状態'));
   const m = app.cpModelFor(p, app.cpRecordContext(cp));
-  assert.match(m.ep[0], /呼吸訓練の目的.*患者自身に実施してもらい/);
+  assert.match(m.ep[0], /呼吸訓練の目的.*患者自身に実施/); // 「〜してもらう」は使わない決まり（v.29x）
   assert.match(m.ep.join(''), /分かりました」の返事だけで習得したとはみなさない/);
   assert.ok(m.op.every(t => t.length > 12) && m.tp.every(t => t.length > 20));
   assert.ok(![...m.op, ...m.tp, ...m.ep].some(t => /患者の状態に合わせて|を和らげる援助/.test(t)));
