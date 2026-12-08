@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.297'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.298'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -2735,7 +2735,7 @@
       const c = { ...ctx, post: /術後/.test((ctx && ctx.text) || '') };
       if (dom && CP_RISK_GOALS[dom.key]) return CP_RISK_GOALS[dom.key](c);
       const label = (dom && dom.op && dom.op[0] && dom.op[0][0]) || '関連する観察項目';
-      const prob = String(plan.problem || '').replace(/リスク状態$/, '').replace(/^.*に関連した/, '');
+      const prob = String(plan.problem || '').replace(/(?:の)?リスク状態$/, '').replace(/^.*に関連した/, '');
       return { long: `入院中、${prob}の徴候を認めず、安全に経過する`, short: `次の評価日までの観察期間中、${label}などの異常を認めず、異常があればすぐに報告・対応できる` };
     }
 
@@ -3429,7 +3429,23 @@
     // v.265: patient-specific design of an auto-built plan — problem clarification, the basis of each section, evaluation indicators,
     // and a conditional oral-care line. Everything is read from the record/relation map; nothing is written as already done.
     const CP_ORAL_CARE_TP = '口腔ケア（誤嚥・肺炎の予防の一部として）：行う前に、意識の状態・嚥下の状態・咳嗽の力・本人が自分でできる範囲・誤嚥のリスク・絶飲食の指示・口腔内の状態（汚れ・乾燥・義歯）を確認する。そのうえで、食事の前後・就寝前・離床の前など生活の流れに合わせて、看護師が（本人ができる部分は本人に）、上体を起こせる安静度なら座位または上体挙上の姿勢で、歯みがき・うがいを行う（絶飲食やうがいができないときは、指示の範囲で湿らせたスポンジ等による清拭）。誤嚥させない姿勢と吸引の準備を整え、回数や使う物は指示・状態に合わせて決める。口腔ケアだけで肺炎を完全に防げるわけではなく、離床・排痰の援助と合わせて行う';
-    function cpClip(t, n) { return clauseClip(t, n); }
+    // v.297: 引いた記録の表記を整える（●を除く、「喫煙：嗜好品:…」の二重の欄名を一つにする、切れた「」を閉じる）
+    function cpBalanceQuote(t) {
+      let x = String(t || '');
+      const o = (x.match(/「/g) || []).length, c = (x.match(/」/g) || []).length;
+      if (c > o && !/^「/.test(x)) x = '「' + x;
+      else if (o > c) x = x.replace(/[。、]?$/, '」');
+      return x;
+    }
+    function cpTidyText(t) { return String(t || '').replace(/[●◎]\s*/g, '').replace(/^\s*[SOAP]\s*[)）]\s*/, '').replace(/^([^:：「」]{1,8}[：:])\s*[^:：、。（）「」]{1,6}[:：]\s*/, '$1'); }
+    function cpClip(t, n) { return cpBalanceQuote(clauseClip(cpTidyText(t), n)); }
+    // 根拠の見出しに引く援助の文は、最初のまとまり（10字以上・32字まで）だけにする
+    function cpHead(t) {
+      const cls = String(t || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[「」]/g, '').split('、');
+      let h = '';
+      for (const c of cls) { h = h ? `${h}、${c}` : c; if (h.length >= 10) break; }
+      return h.length > 32 ? h.slice(0, 32) : h;
+    }
     function cpPlanMapNode(cp, plan) {
       try {
         const m = typeof rmMap === 'function' ? rmMap(cp) : null;
@@ -3532,15 +3548,16 @@
         const key = rule.why + (fact || '');
         if (seen.has(key)) return;
         seen.add(key);
-        const head = clauseClip(text.replace(/[（(][^）)]*[）)]/g, '').replace(/[「」]/g, ''), 16);
+        const head = cpHead(text);
         // v.292: 引用は、理由に関わる語を含む区切り（文・【項目】）だけを取り出す（「朝食全量摂取【排便】…」のように別の事柄まで引かない）
         const seg = fact ? (String(fact).normalize('NFKC').replace(/\s*【([^】]{1,8})】\s*/g, '。$1：').replace(/[●◎]/g, '').split(/[。]/).map(x => x.trim()).filter(Boolean).find(x => rule.fact.test(x)) || String(fact).normalize('NFKC')) : '';
-        out.push(`「${head}」は、${rule.why}${seg ? `（この患者：${clauseClip(seg, 30)}）` : ''}`);
+        out.push(`「${head}」は、${rule.why}${seg ? `（この患者：${cpBalanceQuote(clauseClip(cpTidyText(seg), 30))}）` : ''}`);
       });
       return out;
     }
     function cpEnrichPlan(cp, plan) {
       if (!plan || plan.userEdited || !['rules', 'map', 'import', 'ai'].includes(plan.source)) return;
+      if (Array.isArray(plan.evidence)) plan.evidence = plan.evidence.map(cpTidyText);
       // v.296: 前に足した個別の文は外してから作り直す（cpPersonalizePlans で足し直す）
       if (plan.personal) { plan.tp = (plan.tp || []).filter(t => !(plan.personal.tp || []).includes(t)); plan.ep = (plan.ep || []).filter(t => !(plan.personal.ep || []).includes(t)); plan.personal = null; }
       const risk = cpIsRisk(plan);
@@ -3628,7 +3645,7 @@
       if (risk && dom && dom.key === 'resp' && (ctx.surgical || /誤嚥|嚥下|人工呼吸|挿管/.test(ctx.text)) && !(plan.tp || []).some(t => /口腔ケア/.test(t))) plan.tp = [...(plan.tp || []), CP_ORAL_CARE_TP];
       // v.283: 項目ごとの根拠（一括の一文ではなく、観察・援助・教育の一つ一つに理由と、その患者の記録の事実を添える）
       try {
-        const pool = [...evid, ...factors, ...signs, ...quotes, ...String(ctx.text || '').split(/[。\n]/).map(x => x.trim()).filter(x => x.length > 3 && x.length < 60)];
+        const pool = [...evid, ...factors, ...signs, ...quotes, ...String(ctx.text || '').split(/[。\n]/).map(x => x.trim()).filter(x => x.length > 3 && x.length < 60 && !/^(?:[AP]|A\/P|アセスメント|計画)\s*[)）:：]/.test(x))];
         ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool, dom && dom.key); if (w.length) design.basis[k] = w.join('。'); });
       } catch (e) { /* 項目別の根拠は補助。生成できなければ従来の根拠を使う */ }
     }
@@ -3658,7 +3675,7 @@
         p[kind] = [...(p[kind] || []), line];
         p.personal = p.personal || { tp: [], ep: [] };
         p.personal[kind].push(line);
-        if (p.design && p.design.basis) { const b = p.design.basis[kind === 'tp' ? 'tp' : 'ep'] || ''; p.design.basis[kind === 'tp' ? 'tp' : 'ep'] = `${b ? b.replace(/。?$/, '。') : ''}「${clip(line.replace(/[（(][^）)]*[）)]/g, '').replace(/[「」]/g, ''), 16)}」は、${why}`; }
+        if (p.design && p.design.basis) { const b = p.design.basis[kind === 'tp' ? 'tp' : 'ep'] || ''; p.design.basis[kind === 'tp' ? 'tp' : 'ep'] = `${b ? b.replace(/。?$/, '。') : ''}「${cpHead(line)}」は、${why}`; }
         return true;
       };
       // 項目の値から「嗜好品：」「職業：」などの欄の名前を外す
