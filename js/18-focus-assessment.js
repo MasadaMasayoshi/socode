@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.304'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.305'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -287,6 +287,19 @@
       const own = key ? ss.find(x => x.replace(/\s/g, '').includes(key)) : null;
       return !own || DAY.test(own);
     }
+    const FOCUS_PROG_VERB = { assist: ['上がった', '下がった'], mobility: ['広がった', '狭まった'], NRS: ['上がった', '下がった'], SpO2: ['上がった', '下がった'], 体温: ['上がった', '下がった'], 摂取: ['増えた', '減った'], O2: ['増えた', '減った'] };
+    function focusProgressText(prog, labels) {
+      const ds = ((prog && prog.dims) || []).filter(d => d.dir !== 'same').slice(0, 2);
+      if (!ds.length) return '';
+      const day = (d, e) => `${d.kind}${e.day}日目`;
+      const one = d => {
+        const l = typeof focusLabelsOf === 'function' ? focusLabelsOf([d.from.itemId, d.to.itemId].filter((x, k, a) => a.indexOf(x) === k), labels || {}) : '';
+        if (d.key === 'restriction') return `${day(d, d.from)}は動作が${d.from.val ? '許可されていた' : '制限・中止されていた'}が、${day(d, d.to)}は${d.to.val ? '許可されている' : '制限・中止されている'}${l}`;
+        const v = FOCUS_PROG_VERB[d.key] || ['変わった', '変わった'];
+        return `${d.name}は${day(d, d.from)}の${d.from.show}から${day(d, d.to)}の${d.to.show}へ${d.to.val > d.from.val ? v[0] : v[1]}${l}`;
+      };
+      return `経過をみると、${ds.map(one).join('。また、')}。`;
+    }
     function focusDimNoun(l) { return String(l || '').replace(/か$/, 'こと'); }
     function focusTidy(t) {
       let x = String(t || '');
@@ -571,7 +584,7 @@
           else if (evDays.length > 1 && polOf(evDays[0]) === 'ok' && polOf(evDays[evDays.length - 1]) === 'ng') evNarr += (evDays[0] <= -2 && evDays[evDays.length - 1] >= -1 && typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) ? '術前の状態と比べて、術後に新たな課題が出てきている（手術の侵襲や術後の治療による変化で、術前からの悪化とは区別する）。' : [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(needId) ? '経過とともに悪化している。' : (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) ? '術後になって新たな課題が出てきている。' : '入院後に新たな課題が出てきている。');
         }
         if (evNarr) para.push(evNarr);
-        else if (dayKeys.length) para.push(dayKeys.map(d => `${dayWord(d)}は、${byDay.get(d).filter(i => !focusIsHeadingCard(i)).slice(0, 2).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}`).join('。') + `。${prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
+        else if (dayKeys.length) para.push(dayKeys.map(d => `${dayWord(d)}は、${byDay.get(d).filter(i => !focusIsHeadingCard(i)).slice(0, 2).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}`).join('。') + `。${(prog.dims && prog.dims.some(d => d.dir !== 'same')) ? '' : prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
         else if (narrRows.length) para.push(`入院後は、${narrRows.slice(0, 3).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}。`);
         // Pain that disturbs this need and is not already part of the course above.
         const painPick = painHits.filter(h => !citedIds.has(String(h.i.id))).slice(-2);
@@ -625,11 +638,17 @@
       const analysis = focusUnify(para);
       const integration = [];
       if (all.length) {
-        const prgW = prog.label && prog.value !== 'unknown' ? `（${prog.label}）` : '';
+        // v.305: 判断できる情報が足りないときは、経過の向きを添えない
+        const prgW = prog.label && prog.value !== 'unknown' && verdict !== 'unknown' ? `（${prog.label}）` : '';
         const ngDims = (dims || []).filter(d => d.state === 'ng').map(d => d.label);
-        const okD = (dims || []).filter(d => d.state === 'ok').map(d => d.label);
+        // v.305: 経過で悪くなった側面（摂取量が8割→2割）は「保たれている」と言わない
+        const worseL = new Set(((prog && prog.dims) || []).filter(d => d.dir === 'worse').map(d => ({ 摂取: '実際の摂取量', assist: '自分で食べられるか' })[d.key]).filter(Boolean));
+        const okD = (dims || []).filter(d => d.state === 'ok' && !worseL.has(d.label)).map(d => d.label);
         const actualP = established.filter(p => stat(p).kind !== 'risk'), riskP2 = established.filter(p => stat(p).kind === 'risk');
         let t = `${name}は${vWord}${prgW}。`;
+        // v.305: 経過の判定の根拠（事実の変化）を一文で示す。比べられる記録が2つの日にある側面だけ
+        const pText = focusProgressText(prog, data.labels);
+        if (pText && !/経過とともに改善している|前の日と比べて/.test(analysis)) t += pText;
         if (verdict !== 'unknown') {
           // v.303: 概ね満たされているときに「未充足の要因」とは書かない（判定と本文を食い違わせない）
           if (ngDims.length) t += verdict === 'met' ? `ただし、${ngDims.map(l => l.replace(/か$/, 'かどうか')).join('・')}の点では、まだ課題が残る。` : `主な未充足の要因は${ngDims.join('・')}である。`;
@@ -818,5 +837,5 @@
     }
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { focusWholeClause, focusClauseInDaySentence, focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
+  Object.assign(module.exports, { focusProgressText, focusWholeClause, focusClauseInDaySentence, focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
 }

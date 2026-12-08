@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.304'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.305'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -147,7 +147,8 @@
 
     // ---- ③' 進み具合を付ける ----
     function cvAttachProgress(cp, res) {
-      Object.keys(res || {}).forEach(nid => { if (res[nid] && res[nid].all) res[nid].all.progress = cvProgress(cp, Number(nid)); });
+      // v.305: 判定の経過に、事実の変化から見た経過（js/24 afProgress）を合わせる
+      Object.keys(res || {}).forEach(nid => { if (res[nid] && res[nid].all) { const v = cvProgress(cp, Number(nid)); res[nid].all.progress = typeof afProgress === 'function' ? afMergeProgress(v, afProgress(cp, Number(nid))) : v; } });
       return res;
     }
     function cvPostProcessSufficiency(cp, res) {
@@ -457,7 +458,8 @@
             // 臨床判断の項目名（「床上排泄や人に頼ることへの抵抗」）を引いたときは、その項目の見分け方（正規表現）が引用した記録に当てはまるか
             const crRe = cvCrLabelRe(frag);
             if (crRe) { if (!crRe.test(itemsText)) add('引用と記録の不一致', T.need, sent, `「${frag.slice(0, 24)}」の内容が ${m[1]} の記録（${String(items[0].text).slice(0, 24)}）にない`); }
-            else if (fragN.length >= 5 && /\d/.test(fragN) && !/[「」]/.test(frag)) {
+            // 経過のまとめ（「〜は術後1日目の床上から術後2日目の車椅子へ広がった」）は記録の引用ではないので、字の重なりでは比べない
+            else if (fragN.length >= 5 && /\d/.test(fragN) && !/[「」]/.test(frag) && !/日目の.{1,20}から.{1,24}日目の|(?:許可|制限・中止)されて/.test(frag)) {
               // 文の側で足した時期（「入院8日目は」）と語尾（「であった」）は比べない
               const body = cvNorm(frag).replace(/^(?:[^\s、。]{0,8}は)?\s*(?:入院|術後|産褥|手術)?\s*(?:\d{1,3}\s*日目|当日|時|前日)(?:は|に)?/, '').replace(/(?:であった|である|はなかった|はない|がなかった|があった|を実施した|を実施している|している|した)$/, '');
               const g = cvGrams(body); const ig = cvGrams(itemsText);

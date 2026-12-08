@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.304'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.305'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -15,17 +15,23 @@
       [/入院\s*(\d{1,3})\s*日目/, m => ({ phase: 'inpatient', hospDay: Number(m[1]) })],
       [/入院翌日/, () => ({ phase: 'inpatient', hospDay: 2 })],
       [/入院時|入院当日|入院日/, () => ({ phase: 'admission', hospDay: 1 })],
+      [/昨日|前日/, () => ({ rel: -1 })],
+      [/本日|今日|今朝/, () => ({ rel: 0 })],
       [/入院前|受傷前|発症前|普段は|普段から|もともと|元々|以前は|以前から|若い頃|退職前|自宅では|家では|自宅で[^。]{0,15}(?:ていた|していた)|\d{1,2}\s*歳(?:から|の時|頃|ごろ)|[0-9]+年前/, () => ({ phase: 'before' })]
     ];
     // 入院のきっかけの出来事（自宅で転倒し…と診断された）は、時期の語がなくても入院前のこと
     const AF_ONSET = /(?:自宅|外出先|職場|路上)[^。]{0,20}(?:転倒|倒れ|受傷|発症|搬送|発見)|救急(?:車|搬送)|搬送され|と診断され|受傷し|発症し|紹介され/;
-    const AF_COND = /安静時|動作時|体動時|歩行時|移乗時|移動時|離床時|体位変換時|労作時|排泄時|排便時|食事時|食後|空腹時|夜間|入浴時|リハビリ(?:時|中)|荷重時|咳嗽時|咳嗽・?体動時|深呼吸時|起き上がり時|立ち上がり時|座位時|端座位時|臥床時|酸素\s*\d+(?:\.\d+)?\s*L(?:\/分)?(?:投与)?下?|室内気|RA(?![A-Za-z])/g;
+    const AF_COND = /room\s*air|(?:食事|入浴|排泄|歩行|リハビリ|透析)中|安静時|動作時|体動時|歩行時|移乗時|移動時|離床時|体位変換時|労作時|排泄時|排便時|食事時|食後|空腹時|夜間|入浴時|リハビリ(?:時|中)|荷重時|咳嗽時|咳嗽・?体動時|深呼吸時|起き上がり時|立ち上がり時|座位時|端座位時|臥床時|酸素\s*\d+(?:\.\d+)?\s*L(?:\/分)?(?:投与)?下?|室内気|RA(?![A-Za-z])/g;
     const AF_STATE = [
+      // 目標（「退院目標：杖歩行で自宅退院」）は、いまの状態でも予定でもない
+      ['goal', /目標|目指|(?:で|して)(?:自宅)?退院(?:する)?$/],
+      // 訓練の名前の並び（「起立訓練、杖歩行訓練、階段昇降」）は、これから行う予定の一覧であって、できたことの記録ではない
+      ['planned', x => (x.match(/訓練/g) || []).length >= 2 && !/した|している|行った|実施|でき/.test(x)],
       // 過去の動詞がある一節（「指示通り鎮痛剤を投与し」「予定手術時間内で手術を終了」）は予定ではない
       ['planned', x => /予定|予約|明日|翌日から|翌週|方針|検討|指示(?:あり|が出)/.test(x) && !/(?:投与|実施|施行|開始|終了)(?:し|され)|行った|受けた|を終了|ていた|であった|予定(?:通り|どおり)|(?:実施|施行)$/.test(x)],
       ['stopped', /中止|見合わせ|延期|中断|不可となっ/],
       ['ended', /終了|抜去|離脱|完了|退院した/],
-      ['allowed', /許可|可となっ|開始可/],
+      ['allowed', /許可|可となっ|開始可|(?:移動|移乗|歩行|離床|荷重|入浴|シャワー|飲水|食事)(?:は|も)?可(?!能)/],
       ['done', /実施|施行|開始した|開始され|開始となっ|行った|受けた|投与し|装着|挿入|留置/]
     ];
     const AF_POSSIBLE = /疑い|可能性|おそれ|恐れ|リスク|懸念|かもしれ/;
@@ -46,8 +52,9 @@
       const push = (next) => { const x = buf.trim(); if (x) out.push({ text: x, contrast }); buf = ''; contrast = !!next; };
       for (let k = 0; k < t.length; k++) {
         const ch = t[k];
-        if ('「『（(【['.includes(ch)) depth++;
-        else if ('」』）)】]'.includes(ch)) depth = Math.max(0, depth - 1);
+        if ('「『（('.includes(ch)) depth++;
+        else if ('」』）)'.includes(ch)) depth = Math.max(0, depth - 1);
+        if (ch === '【' || ch === '】') continue; // 見出しの括弧は区切りの妨げにしない
         if (depth === 0 && (ch === '。' || ch === '\n')) { push(false); continue; }
         if (depth === 0 && ch === '、') {
           const head = buf.trim();
@@ -55,6 +62,8 @@
           if (cm && cm[1].length >= 3 && AF_PRED.test(cm[1])) { buf = cm[1]; push(true); continue; }
           const rest = t.slice(k + 1).split(/[。\n]/)[0];
           if (head.length >= 4 && rest.trim().length >= 4 && AF_PRED.test(head)) { push(false); continue; }
+          // 次の一節が別の時（「昨日…拒否し、本日より…可」）を言うときは分ける
+          if (head.length >= 4 && /^\s*(?:本日|今日|昨日|前日|翌日|現在|その後|今朝|夜間)/.test(rest)) { push(false); continue; }
           // 条件ごとの値の並び（「安静時2、座位時5」「NRS 4/10(体位変換時)、NRS 1/10(安静時)」）は、条件ごとに分ける
           const next = rest.split('、')[0];
           const hc = (head.match(AF_COND) || []).pop(), nc = (next.match(AF_COND) || [])[0];
@@ -92,6 +101,8 @@
         const fm = x.match(/^([^:：「」、。\d]{1,8})\s*[:：]/);
         if (fm) field = fm[1].trim(); else if (k && !clauses[k - 1].text.includes('、') && !c.contrast && owns[k]) field = '';
         let time = owns[k], source = time ? 'own' : '';
+        // 「昨日」「本日」は、カードの日から数える
+        if (time && time.rel !== undefined) { time = cardTime && (cardTime.day !== undefined || cardTime.hospDay !== undefined) ? { ...cardTime, ...(cardTime.day !== undefined ? { day: cardTime.day + time.rel } : { hospDay: cardTime.hospDay + time.rel }) } : null; source = time ? 'own' : ''; }
         if (!time && AF_ONSET.test(x) && !/現在|本日|今日/.test(x)) { time = { phase: 'before' }; source = 'inferred'; }
         if (!time && cardTime) { time = cardTime; source = 'card'; }
         if (!time) { time = { phase: null }; source = 'none'; }
@@ -153,4 +164,83 @@
       return { cards: cards.size, facts: facts.length, splitCards: [...cards].filter(id => facts.filter(f => f.itemId === id).length > 1).length, time: by(f => f.time.source), state: by('state'), withCond: facts.filter(f => f.conds.length).length };
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary });
+    // ---- v.305 段階3：経過（改善・悪化・維持）を、充足判定とは別に事実の変化から判定する ----
+    // 同じ側面（自立度・動ける範囲・制限・痛み〔同じ条件どうし〕・SpO2・酸素量・体温・摂取量・症状の有無）を、最初の日と最後の日で比べる。
+    // 比べられる記録が2つ以上の日にあるときだけ変化と言う。判定の言い回しは変えない。
+    const AF_ASSIST = [[/全介助/, 0], [/一部介助|軽介助|要介助|介助(?:で|にて|が必要|を要|下)/, 1], [/見守り|付き添い|近位監視|監視下/, 2], [/自立|自力で|一人で|ひとりで|自分で/, 3]];
+    const AF_MOBILITY = [[/床上安静|ベッド上安静|ベッド上で[^。]{0,24}(?:訓練|リハビリ)|臥床(?:中|のまま)/, 0], [/端座位|座位/, 1], [/車椅子|車いす|立位|移乗/, 2], [/歩行器|杖|平行棒|手すり|伝い歩き/, 3], [/独歩|歩行自立|自立歩行|階段/, 4]];
+    const AF_NEG_ACT = /できず|できない|不可|禁止|中止|見合わせ|困難|拒否/;
+    const AF_DIMS = [
+      { key: 'assist', name: '動作の自立度', needs: [2, 3, 4, 6, 8], better: 1, delta: 1, names: ['全介助', '一部介助', '見守り', '自立'],
+        get: f => { const t = afPlain(f.text); if (f.state === 'allowed' || f.state === 'planned' || AF_NEG_ACT.test(t) && !/自立/.test(t)) return null; const hit = AF_ASSIST.filter(([re]) => re.test(t)); return hit.length ? Math.min(...hit.map(h => h[1])) : null; } },
+      { key: 'mobility', name: '動ける範囲', needs: [4], better: 1, delta: 1, names: ['床上', '座位', '車椅子・立位', '補助具での歩行', '独歩'],
+        get: f => { const t = afPlain(f.text); if (AF_NEG_ACT.test(t) || f.state === 'planned' || f.state === 'allowed') return null; const hit = AF_MOBILITY.filter(([re]) => re.test(t)); return hit.length ? Math.max(...hit.map(h => h[1])) : null; } },
+      { key: 'restriction', name: '動作の制限', needs: [4], better: 1, delta: 1, names: ['制限・中止', '許可'],
+        get: f => { const t = afPlain(f.text); return f.state === 'stopped' || /(?:床上|ベッド上)安静|安静度|禁止|見合わせ/.test(t) && !/許可|解除/.test(t) ? 0 : f.state === 'allowed' || /解除/.test(t) ? 1 : null; } },
+      { key: 'NRS', name: '痛み（NRS）', needs: [4, 5], better: -1, delta: 2, unit: '', measure: 'NRS', cond: true },
+      { key: 'SpO2', name: 'SpO2', needs: [1], better: 1, delta: 2, unit: '%', measure: 'SpO2', cond: true },
+      { key: 'O2', name: '酸素の量', needs: [1], better: -1, delta: 1, unit: 'L/分',
+        get: f => { const m = f.text.match(/酸素\s*(\d+(?:\.\d+)?)\s*L/); return m ? Number(m[1]) : /室内気|RA(?![A-Za-z])|酸素(?:投与)?(?:終了|中止|オフ|off)/.test(f.text) ? 0 : null; } },
+      { key: '体温', name: '体温', needs: [7], better: -1, delta: 0.5, unit: '度', measure: '体温', from: 37.5 },
+      { key: '摂取', name: '食事の摂取量', needs: [2], better: 1, delta: 2, unit: '割', measure: '摂取' }
+    ];
+    // 本人・家族の言葉（「」の中）は、自立度や動ける範囲の記録として読まない
+    function afPlain(t) { return String(t || '').replace(/「[^」]*」/g, ''); }
+    // 条件の書かれていない測定値も、同じ一節に動作の語があれば動作時の値として扱う（「歩行器でトイレまで歩行、SpO2 88%まで低下」）
+    function afCondOf(f) { if (f.conds.length) return f.conds.join('・'); return /歩行|移乗|リハビリ|入浴|清拭|シャワー|トイレまで|労作|体動|離床/.test(afPlain(f.text)) ? '動作時' : ''; }
+    function afDayOf(f, item) {
+      const t = f.time || {};
+      if (t.phase === 'before' || t.phase === 'preop' || t.phase === 'admission' && t.source === 'own') return null;
+      if (t.source === 'own' && (t.day !== undefined || t.hospDay !== undefined)) return { kind: t.phase === 'postpartum' ? '産褥' : t.day !== undefined ? '術後' : '入院', day: t.day !== undefined ? t.day : t.hospDay };
+      const ts = String(item && item.timestamp || '').normalize('NFKC');
+      const d = typeof suffDayOf === 'function' ? suffDayOf(item) : null;
+      if (d === null || d === undefined) return null;
+      return { kind: /産褥|分娩後/.test(ts) ? '産褥' : /術後|POD|手術後/.test(ts) ? '術後' : /入院|病日/.test(ts) ? '入院' : (t.phase === 'postop' ? '術後' : t.phase === 'postpartum' ? '産褥' : '入院'), day: d };
+    }
+    function afProgress(cp, needId) {
+      const items = (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && !i.diseaseGeneral && (i.hendersonIds || []).includes(needId) && (i.assessmentCols?.[needId] || '') !== 'preadmission');
+      const byId = new Map(items.map(i => [i.id, i]));
+      const facts = items.flatMap(afFactsOfItem).filter(f => f.speaker !== 'family' && f.certainty === 'fact' && f.state !== 'planned' && f.state !== 'goal');
+      const pts = [];
+      AF_DIMS.filter(d => d.needs.includes(needId)).forEach(d => facts.forEach(f => {
+        const when = afDayOf(f, byId.get(f.itemId));
+        if (!when) return;
+        let val = null;
+        if (d.measure) { const ms = f.measures.find(m => m.name === d.measure); if (ms) val = ms.to !== null ? ms.to : ms.value; } else val = d.get(f);
+        if (val === null || val === undefined || Number.isNaN(val)) return;
+        const cond = d.cond ? afCondOf(f) : '';
+        pts.push({ dim: d, series: d.cond ? `${d.key}|${cond}` : d.key, cond, val, when, factId: f.id, itemId: f.itemId, text: f.text });
+      }));
+      // 時期の数え方（術後・産褥・入院）が混ざると日数を比べられないので、いちばん多い数え方だけを使う
+      const kinds = pts.reduce((o, p) => { o[p.when.kind] = (o[p.when.kind] || 0) + 1; return o; }, {});
+      const kind = Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a] || (a === '術後' ? -1 : 1))[0];
+      const use = pts.filter(p => p.when.kind === kind);
+      const dims = [];
+      [...new Set(use.map(p => p.series))].forEach(sk => {
+        const ps = use.filter(p => p.series === sk);
+        const days = [...new Set(ps.map(p => p.when.day))].sort((a, b) => a - b);
+        if (days.length < 2) return;
+        const at = day => ps.filter(p => p.when.day === day).pop();
+        const a = at(days[0]), b = at(days[days.length - 1]);
+        const d = a.dim, diff = (b.val - a.val) * d.better;
+        const dir = Math.abs(b.val - a.val) < d.delta ? 'same' : diff > 0 ? 'better' : 'worse';
+        dims.push({ key: d.key, name: d.cond && a.cond ? `${a.cond}の${d.name}` : d.name, dir, from: { day: days[0], val: a.val, show: afShow(d, a.val), itemId: a.itemId }, to: { day: days[days.length - 1], val: b.val, show: afShow(d, b.val), itemId: b.itemId }, kind });
+      });
+      if (!dims.length) return { value: 'unknown', label: '経過不明', dims: [], source: 'facts' };
+      const imp = dims.filter(x => x.dir === 'better').length, wor = dims.filter(x => x.dir === 'worse').length;
+      const value = imp && wor ? 'mixed' : imp ? 'improving' : wor ? 'worsening' : 'unchanged';
+      return { value, label: AF_PROGRESS_LABEL[value], dims, source: 'facts', evidence: [...new Set(dims.flatMap(x => [x.from.itemId, x.to.itemId]))] };
+    }
+    const AF_PROGRESS_LABEL = { improving: '改善傾向', worsening: '悪化傾向', unchanged: '変化なし', mixed: '改善と悪化が混在', unknown: '経過不明' };
+    function afShow(d, v) { return d.names ? d.names[v] : `${d.key === 'NRS' ? 'NRS ' : ''}${v}${d.unit || ''}`; }
+    // 判定の経過（カードの充足の変化）と、事実の経過を合わせる。食い違うときは「混在」とし、どちらの根拠も残す
+    function afMergeProgress(byVerdict, byFacts) {
+      const v = byVerdict || { value: 'unknown' }, f = byFacts || { value: 'unknown', dims: [] };
+      if (f.value === 'unknown') return { ...v, dims: [] };
+      if (v.value === 'unknown' || v.value === 'unchanged') return f;
+      const opp = (v.value === 'improving' && f.value === 'worsening') || (v.value === 'worsening' && f.value === 'improving');
+      if (opp) return { ...v, value: 'mixed', label: AF_PROGRESS_LABEL.mixed, dims: f.dims, source: 'both' };
+      return { ...v, dims: f.dims, source: 'both' };
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress });
