@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.296'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.297'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -321,8 +321,8 @@
       if (needId === 2 && P.diet) out.push(`生活の背景として、${ref(P.diet, '普段の食生活')}${P.busy ? `や${ref(P.busy, '仕事中の食事の取り方')}` : ''}があり、${gastric ? '胃切除後は1回に食べられる量が減るため、この食べ方のままでは摂取量が不足しやすく' : 'この食べ方のままでは退院後の食事の調整を続けにくく'}、本人の生活に合った食べ方を一緒に考える必要がある。`);
       if (needId === 2 && P.alcohol) out.push(`生活の背景として、${ref(P.alcohol, '飲酒の習慣')}があり、退院後の飲酒の仕方も本人と確かめる必要がある。`);
       if (needId === 4 && P.exercise) out.push(`生活の背景として、${ref(P.exercise, '運動の習慣')}があり、体を動かすことへの意欲や体力は、離床と回復を進める強みになると考える。`);
-      if (needId === 10 && P.family) out.push(`生活の背景として、家族（${String(P.family.text).replace(/:/g, '：').slice(0, 30)}）${focusLabelsOf([P.family.id], labels || {})}がおり、退院後の生活を支える存在として、説明や相談に加わることができると考える。`);
-      if (needId === 12 && P.work) out.push(`生活の背景として、${ref(P.work, '仕事・役割')}があり、復帰を見すえて、退院後の過ごし方を本人と調整する必要がある。`);
+      if (needId === 10 && P.family) out.push(P.family.alone ? `生活の背景として、${String(P.family.text).replace(/:/g, '：').slice(0, 30)}${focusLabelsOf([P.family.id], labels || {})}であり、退院後に困ったときに相談できる人や使えるサービスを確かめる必要がある。` : `生活の背景として、家族（${String(P.family.text).replace(/:/g, '：').slice(0, 30)}）${focusLabelsOf([P.family.id], labels || {})}がおり、退院後の生活を支える存在として、説明や相談に加わることができると考える。`);
+      if (needId === 12 && P.work) out.push(P.work.retired ? `生活の背景として、${ref(P.work, 'これまでの役割と今の暮らし方')}があり、退院後もその人らしい役割を続けられるよう、過ごし方を本人と調整する必要がある。` : `生活の背景として、${ref(P.work, '仕事・役割')}があり、復帰を見すえて、退院後の過ごし方を本人と調整する必要がある。`);
       if (needId === 13 && (P.hobby || P.exercise)) { const h = P.hobby || P.exercise; out.push(`生活の背景として、${ref(h, '楽しみ')}があり、それを再び楽しめることが本人にとっての回復の目標になると考える。`); }
       if (needId === 14 && (P.checkup || P.famhx)) { const c = P.checkup || P.famhx; out.push(`生活の背景として、${P.famhx && P.checkup && P.famhx.id === P.checkup.id ? ref(P.famhx, '家族歴をふまえた健康管理') : ref(c, P.checkup ? '検診を欠かさない習慣' : '家族歴')}があり、健康管理への意識の高さは、退院後の自己管理を身につけていく強みになると考える。`); }
       return out;
