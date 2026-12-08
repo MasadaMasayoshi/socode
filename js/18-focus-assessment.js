@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.305'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -105,6 +105,8 @@
       if ((m = x.match(/^(.*?)(?:を)?(?:実施|施行)$/))) return `${m[1]}を${present ? '実施している' : '実施した'}${label}`;
       if (!present && /ていない$/.test(x)) return `${x.replace(/^(?:現在|今)は/, '').replace(/ていない$/, 'ていなかった')}${label}`;
       if (/(?:る|た|い|だ|ない|ず)$/.test(x)) return `${x}${label}`;
+      // v.307: 動作の名詞で終わる一節（「2分で回復」「SpO2 88%まで低下」）は「〜である」にせず、した／している
+      if (/(?:回復|改善|低下|上昇|消失|出現|増加|減少|軽減|悪化|増強|再開|開始|終了)$/.test(x)) return `${x}${present ? 'している' : 'した'}${label}`;
       // v.300: 動詞・形容詞の連用形で終わる一節（「転倒し」「制限され」「なく」「端坐位になり」）は、活用して言い切る（「〜しである」にしない）
       if ((m = x.match(/^(.*)(され|させ)$/))) return `${m[1]}${m[2]}${present ? 'ている' : 'た'}${label}`;
       if ((m = x.match(/^(.*[^でに])し$/))) return `${m[1]}${present ? 'している' : 'した'}${label}`;
@@ -377,7 +379,8 @@
       const surgical = typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp);
       const out = [];
       if (needId === 1 && P.smoke) out.push(P.smoke.past
-        ? `生活の背景として、${ref(P.smoke, '喫煙歴')}があり、禁煙後も気道の分泌物が多く${surgical ? '、術後は痰を出しにくく肺の合併症を起こしやすい' : '、呼吸器の合併症を起こしやすい'}背景があると考える。`
+        // v.307: 禁煙した人に「分泌物が多い」とは記録なしに言わない。影響が残っている可能性として述べる
+        ? `生活の背景として、${ref(P.smoke, '喫煙歴')}があり、禁煙後も呼吸機能への影響が残っている可能性がある${surgical ? 'ため、術後は痰の出しやすさと肺の合併症に注意する' : 'ため、呼吸の状態を確かめる'}必要がある。`
         : `生活の背景として、${ref(P.smoke, '喫煙')}が続いており、呼吸機能や回復への影響があるため、禁煙について本人の考えを確かめる必要がある。`);
       if (needId === 2 && P.diet) out.push(`生活の背景として、${ref(P.diet, '普段の食生活')}${P.busy ? `や${ref(P.busy, '仕事中の食事の取り方')}` : ''}があり、${gastric ? '胃切除後は1回に食べられる量が減るため、この食べ方のままでは摂取量が不足しやすく' : 'この食べ方のままでは退院後の食事の調整を続けにくく'}、本人の生活に合った食べ方を一緒に考える必要がある。`);
       if (needId === 2 && P.alcohol) out.push(`生活の背景として、${ref(P.alcohol, '飲酒の習慣')}があり、退院後の飲酒の仕方も本人と確かめる必要がある。`);
@@ -550,12 +553,14 @@
         const latestStage = Math.max(-9, ...postAll.map(i => stageOf(i)).filter(v => v !== null));
         let evNarr = '';
         // A series of one vital sign is told as its trend (体温は術後1日目37.0度・36.8度、術後2日目36.7度と推移している).
+        // v.307: 略語（BT・KT・P・BP・RR）で書かれた検温も、同じ値として読む
+        const VITAL_ALIAS = { 体温: '(?:体温|BT|KT)', 脈拍: '(?:脈拍|P|HR|PR)', SpO2: 'SpO2', 呼吸数: '(?:呼吸数|RR|R)', 血圧: '(?:血圧|BP)' };
         const VITAL = /^(?:検温[:：]\s*)?(体温|脈拍|SpO2|呼吸数|血圧)/;
         const VITAL_NEED = { 体温: [7], 脈拍: [1], 血圧: [1], SpO2: [1], 呼吸数: [1] };
         let vName = evList.length && evList.every(f => VITAL.test(String(f.text))) ? String(evList[0].text).match(VITAL)[1] : '';
         if (vName && !(VITAL_NEED[vName] || []).includes(needId)) vName = '';
         if (vName && evList.every(f => String(f.text).match(VITAL)[1] === vName)) {
-          const valOf = f => (String(f.item.text).normalize('NFKC').match(new RegExp(vName + '[^\\d]{0,3}([\\d.\\/]+\\s*(?:度|℃|%|回\\/分|mmHg)?)')) || [])[1] || '';
+          const valOf = f => ((String(f.item.text).normalize('NFKC').match(new RegExp('(?<![A-Za-z])' + (VITAL_ALIAS[vName] || vName) + '(?![A-Za-z])[^\\d]{0,3}([\\d.\\/]+\\s*(?:度|℃|°C|%|回\\/分|mmHg)?)')) || [])[1] || '').replace(/°C/, '℃');
           evNarr = `${vName}は${evDays.map(d => `${dayName(d)}${evList.filter(f => stageOf(f.item) === d).map(f => { citedIds.add(String(f.id)); return `${valOf(f)}${lab(f.item)}`; }).join('・')}`).join('、')}${evList.length > 1 ? 'と推移している' : `であった`}。`;
         } else if (evDays.length) {
           const polOf = d => evList.some(f => stageOf(f.item) === d && f.pol === 'ng') ? 'ng' : 'ok';
@@ -626,7 +631,8 @@
         const surgicalPt = typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp);
         const comp = typeof complicationCandidates === 'function' && verdict !== 'met' ? complicationCandidates(cp, needId, all.map(i => i.text).join(' ')).filter(c => surgicalPt || !/術後|術中|手術/.test(c)).slice(0, 2) : [];
         if (riskP.length || comp.length) para.push(`今後は${(() => { const rs = riskP.map(p => focusRiskOutcome(cp, p) || cl(String(p.problem).replace(/[（(][^）)]*[）)]/g, '').replace(/(?:の)?リスク(?:状態)?$/, ''), 30)); const root = t => String(t).replace(/リスク状態.*$|（.*$/, '').replace(/^.*の/, '').replace(/[・･]/g, '').slice(0, 4); const extra = comp.map(c => String(c).replace(/（.*$/, '')).filter(c => !rs.some(r => root(r) && c.replace(/[・･]/g, '').includes(root(r).replace(/[・･]/g, '')))); const dom = t => /無気肺|肺炎|呼吸|肺/.test(t) ? 'r' : /イレウス|腸閉塞|消化管|縫合不全/.test(t) ? 'g' : /出血/.test(t) ? 'b' : /血栓|塞栓/.test(t) ? 'v' : /感染|創/.test(t) ? 'i' : ''; const all = [...rs, ...extra].filter((v, k, arr) => arr.indexOf(v) === k); return all.filter(t => !(/合併症$/.test(t) && dom(t) && all.some(o => o !== t && !/合併症$/.test(o) && dom(o) === dom(t)))); })().join('、')}を起こすおそれがある。予防と早期発見のため、観察を続ける。`);
-        const life = preSet.concat(postAll).find(i => /階段|2階|二階|一人暮らし|独居|段差|エレベーター|布団をひ/.test(i.text) && !/痛/.test(i.text));
+        // v.307: 「階段は息が切れる」は症状の記録であって生活環境ではない
+        const life = preSet.concat(postAll).find(i => /階段|2階|二階|一人暮らし|独居|段差|エレベーター|布団をひ/.test(i.text) && !/痛|息|苦し|切れ|疲れ|動悸|ふらつ/.test(i.text));
         if (life && verdict !== 'met') para.push(`退院後は「${cl(life.text, 40)}」${lab(life)}という生活環境に合わせて、安全な動作と移動の方法を身につける必要がある。`);
         // 7. 必要な看護
         const ops = [...new Set(established.flatMap(p => (p.op || []).slice(0, 2)).map(t => cl(t, 40).replace(/(?:を|について)?(?:観察|確認|測定|把握)(?:する)?$/, '').replace(/を?、?まず[、]?.*$/, '')))].filter(t => t && !/(?:する|して|にする|記録して|て)$|基準にする|記録して/.test(t)).slice(0, 3);
@@ -657,7 +663,8 @@
           if (riskP2.length) t += `${actualP.length ? '加えて' : ''}${riskP2.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 24).replace(/(?:の)?リスク(?:状態)?$/, '')).join('、')}の発生を予防する必要がある。`;
           else if (actualP.length) t += '解消に向けた援助が要る。';
           if (established.length && [2, 3, 4, 6, 8].includes(needId) && actualP.length) t += `行える動作は本人に任せ、できない部分を補う援助を${established.length > 1 ? '優先順位をつけて' : ''}進める。`;
-          else if (verdict === 'met') t += '現時点で看護問題は挙がらない。';
+          // v.307: 問題が挙がっているときに「挙がらない」と書かない
+          else if (verdict === 'met' && !established.length) t += '現時点で看護問題は挙がらない。';
         }
         integration.push(t);
       }
@@ -666,7 +673,7 @@
       const sameF = (field, val, i) => { const arr = prevF[field] = prevF[field] || []; const k = val ? arr.indexOf(val) : -1; arr[i] = val; return k >= 0 && k < i ? `#${k + 1}と同じ` : val; };
       let problem = established.length
         ? `よって、${established.map(p => focusClip(p.problem, 34)).join('、')}が、この欲求の看護問題として挙がる。\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const own = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => `${x.label}（${focusClip(String(x.fact).replace(/[●◎]\s*/g, '').split('。')[0], 22)}${focusLabelsOf([x.id], data.labels)}）`); const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${sameF('ch', ch.slice().reverse().join('、'), i)}` : ''}${own.length ? `\n　この患者の要因：${sameF('own', own.join('、'), i)}` : ''}${rl.symptoms.length ? `\n　症状・状態：${sameF('sym', rl.symptoms.join('、'), i)}` : ''}${rl.interventions.length ? `\n　実施中の介入：${rl.interventions.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
-        : (all.length ? 'この欲求から明確になる看護問題は、現時点ではない。' : '');
+        : (all.length && !/現時点で看護問題は挙がらない/.test(integration.join('')) ? (verdict === 'unmet' && awayP.length ? `この欲求の未充足は、ほかの項の看護問題（${awayP.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 20)).join('、')}）と合わせて援助する。` : 'この欲求から明確になる看護問題は、現時点ではない。') : '');
       const cand2 = reasons.filter(r => r.status !== 'confirmed' && !established.some(p => r.topic.plan.test(p.problem)));
       const sup2 = cand2.filter(r => r.status === 'supported'), weak2 = cand2.filter(r => r.status !== 'supported');
       if (cand2.length && !established.length) problem = sup2.length ? '' : '現時点で確定できる看護問題はないが、次の候補を追加のアセスメントで確かめる。';
@@ -675,7 +682,10 @@
       // v.289: 定型文で作った文の部品（○×の評価用）。最終の文に残ったものだけ
       const finalText = analysis.join('\n');
       const focusMeta = focusGenMeta.filter(m => finalText.includes(m.text.replace(/。$/, '')));
-      return { focusAnalysis: finalText, focusIntegration: integration.join(''), focusProblem: problem, focusMeta };
+      // v.307: 記録にない器具（ドレーン）の名前を、ライン類の言い方から外す
+      const devRec = all.concat(cp.items || []).map(i => i && i.text).join('\n');
+      const dev = t => (typeof kwHasDrain === 'function' && !kwHasDrain(devRec) ? String(t || '').replace(/点滴やドレーンなどの/g, '点滴などの').replace(/ドレーン・ライン/g, 'ライン（点滴・管）').replace(/ラインやドレーン/g, '点滴などのライン') : t);
+      return { focusAnalysis: dev(finalText), focusIntegration: dev(integration.join('')), focusProblem: dev(problem), focusMeta };
     }
 
     // 空欄、または前回の自動作成のまま（自分で手を入れていない）の欄だけ、最新の下書きに更新する。手で直した欄は変えない。

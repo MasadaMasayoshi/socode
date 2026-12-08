@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -248,8 +248,16 @@
     // 当てはまらないことを示す記録の言葉（not）を持たせる。明示の when がなければ、知識の名前（label）から読む。年齢が分からないときは止めない。
     // 家族の年齢（「妻78歳」）や出来事の年齢（「閉経50歳」「60歳で退職」）は本人の今の年齢ではない
     const KW_FAMILY_AGE = /(?:妻|夫|母|父|娘|息子|長男|長女|次男|次女|孫|兄|姉|弟|妹|祖母|祖父|嫁|婿|夫婦|閉経|初潮|初経|発症|診断|手術|受傷|結婚|退職|定年)\s*[（(]?\s*$/;
+    // 既往の出来事（「75歳 白内障手術」「既往歴：胃がん手術」）を除いた本文。手術を受けた患者かどうかは、今回の入院の記録で決める
+    function kwStripHistory(text) {
+      return String(text || '').normalize('NFKC').split(/\n/).filter(l => !/^\s*(?:【?既往(?:歴)?】?|既往歴)\s*[:：]?/.test(l)).join('\n')
+        .replace(/\d{1,3}\s*歳\s*[^\s、。\n]{0,14}(?:手術|術)[^、。\n]{0,20}/g, '').replace(/[^、。\n]{0,20}(?:手術歴|の既往)[^、。\n]{0,10}/g, '');
+    }
+    // ドレーン類が記録にあるか（「SBチューブ」「J-VAC」「排液」もドレーンとして数える）
+    function kwHasDrain(text) { return /ドレーン|SBチューブ|SB\s*バック|J-?VAC|排液/.test(String(text || '').normalize('NFKC')); }
     function kwProfileFromText(text) {
       const src = String(text || '').normalize('NFKC');
+      const now = kwStripHistory(src);
       let age = null;
       const near = src.match(/(\d{1,3})\s*歳\s*[、,・\s]?\s*(?:男性|女性|男児|女児)|(?:男性|女性|男児|女児)\s*[、,・\s]?\s*(\d{1,3})\s*歳|(?:氏|さん|様|ちゃん|くん)\s*[、,・\s（(]*(\d{1,3})\s*歳/);
       if (near) age = Number(near[1] || near[2] || near[3]);
@@ -263,7 +271,7 @@
         obstetric,
         child: (age !== null && age < 15) || /患児|小児|乳児|幼児|児童|新生児/.test(src),
         // 術後の時期の記録がなくても、手術を受けた記録（「内シャント造設術施行」「胆嚢摘出術後2日目」）があれば手術をした患者
-        surgical: /術後|手術(?!歴)|術式|[^\s、。]{1,12}術(?:を)?(?:施行|実施|後|を受け)/.test(src)
+        surgical: /術後|手術(?!歴)|術式|[^\s、。]{1,12}術(?:を)?(?:施行|実施|後|を受け)/.test(now)
       };
     }
     const kwCache = new WeakMap();
@@ -316,4 +324,4 @@
       return true;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });

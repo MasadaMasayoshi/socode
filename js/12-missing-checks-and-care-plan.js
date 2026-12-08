@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -409,7 +409,7 @@
       { key: 'ep', label: 'EP（教育計画）', short: 'EP', placeholder: '1行に1つずつ書きます\n例：痛みを我慢せずに伝えるよう説明する' }
     ];
     const CARE_PLAN_STATUSES = [
-      { key: 'draft', label: '下書き（要確認）' }, { key: 'planned', label: '計画作成済み' }, { key: 'scheduled', label: '実施予定' }, { key: 'active', label: '実施中' }, { key: 'done', label: '実施済み' }, { key: 'evaluating', label: '評価待ち' },
+      { key: 'draft', label: '下書き' }, { key: 'planned', label: '計画作成済み' }, { key: 'scheduled', label: '実施予定' }, { key: 'active', label: '実施中' }, { key: 'done', label: '実施済み' }, { key: 'evaluating', label: '評価待ち' },
       { key: 'continue', label: '継続' }, { key: 'revise', label: '修正' }, { key: 'ended', label: '終了' }, { key: 'resolved', label: '解決' }, { key: 'paused', label: '中止・保留' }
     ];
     const CARE_ACHIEVEMENTS = [
@@ -3306,7 +3306,7 @@
         stoma: /ストーマ|ストマ|人工肛門/.test(text), urinary: /膀胱留置|バルーン|尿道カテーテル/.test(text), text,
 
         pca: /PCA|硬膜外/.test(text), epidural: /硬膜外/.test(text), opioid: /フェンタニル|モルヒネ|オピオイド|オキシコドン|ペンタゾシン|トラマドール|PCA|硬膜外/.test(text),
-        surgical: /術後|術前|手術(?!歴)|術式|全摘|切除(?!歴)|開腹|腹腔鏡|オペ/.test(text), orthoLimb: /人工骨頭|人工関節|股関節|大腿骨|膝関節|THA|TKA|BHA|骨折|骨接合/.test(text) && !/胃|腸|直腸|肝|膵|胆|脾|開腹|腹腔鏡|食道|開胸|胸腔|肺切除|肺葉|乳房|子宮|卵巣|腎|膀胱|前立腺/.test(text.replace(/術後呼吸器|消化管|腸蠕動|排便|腹部膨満|腸管/g, '')), immunoOnly: /免疫抑制|ステロイド|プレドニゾロン|PSL|白血球(?:減少|低下)/.test(text) && !/創|傷口|ドレーン|カテーテル|褥瘡|潰瘍|刺入/.test(text.replace(/口腔潰瘍/g, '')), gastric: /胃(?:全摘|切除|亜全摘)/.test(text), gastricTotal: /胃全摘|胃を全摘/.test(text),
+        surgical: /術後|術前|手術(?!歴)|術式|全摘|切除(?!歴)|開腹|腹腔鏡|オペ/.test(typeof kwStripHistory === 'function' ? kwStripHistory(text) : text), orthoLimb: /人工骨頭|人工関節|股関節|大腿骨|膝関節|THA|TKA|BHA|骨折|骨接合/.test(text) && !/胃|腸|直腸|肝|膵|胆|脾|開腹|腹腔鏡|食道|開胸|胸腔|肺切除|肺葉|乳房|子宮|卵巣|腎|膀胱|前立腺/.test(text.replace(/術後呼吸器|消化管|腸蠕動|排便|腹部膨満|腸管/g, '')), immunoOnly: /免疫抑制|ステロイド|プレドニゾロン|PSL|白血球(?:減少|低下)/.test(text) && !/創|傷口|ドレーン|カテーテル|褥瘡|潰瘍|刺入/.test(text.replace(/口腔潰瘍/g, '')), gastric: /胃(?:全摘|切除|亜全摘)/.test(text), gastricTotal: /胃全摘|胃を全摘/.test(text),
         weightLoss: ((text.match(/(\d+\s*(?:か月|ヶ月|カ月|週間?)(?:で|間に|間で)?\s*(?:体重(?:が)?)?\s*\d+(?:\.\d+)?\s*kg\s*(?:減|低下|やせ|減少))/) || text.match(/(体重(?:が)?\s*\d+(?:\.\d+)?\s*kg\s*(?:減|低下|減少))/) || [])[1] || '').replace(/\s+/g, '') };
     }
 
@@ -4464,11 +4464,32 @@
       const S = (re, label, max) => { const t = cpRecSnip(cp, re, max || 36, fam); return t ? `${label}：${t}` : ''; };
       let list = [];
       if (d.key === 'ileus') list = [S(/胃(?:全摘|切除|亜全摘)[^\s。]{0,16}|(?:開腹|腹腔鏡下)[^\s。、]{0,14}(?:術|切除)/, '手術の内容', 44), S(/再建|R-?Y|吻合/, '再建・吻合'), S(/全身麻酔|挿管/, '麻酔'), S(/PCA|硬膜外|フェンタニル|モルヒネ|オピオイド|オキシコドン/, '術後の鎮痛（オピオイドなど）'), S(/床上安静|ベッド上安静|安静度/, '術後の活動の指示')];
-      else if (d.key === 'inf') list = [S(/創部|手術創|ガーゼ|ドレッシング/, '手術創'), S(/ドレーン/, 'ドレーン（排液の経路）', 40), S(/点滴|CV|中心静脈|末梢ライン|ルート|硬膜外カテーテル/, '血管内・硬膜外のライン'), S(/膀胱留置|バルーン|尿道カテーテル/, '尿道カテーテル')];
-      else if (d.key === 'nutr') list = [S(/体重[^。\n]{0,6}\d+(?:\.\d+)?\s*kg\s*(?:減|低下|減少)|\d+\s*(?:か月|ヶ月|週間?)[^。\n]{0,8}\d+(?:\.\d+)?\s*kg\s*(?:減|低下)/, (cpRecordContext(cp).surgical ? '術前' : '入院前') + 'からの体重の変化', 40), S(/食習慣|間食|偏食|嗜好品?[^。\n]{0,4}(?:甘|菓子|間食)|食欲|食事[^。\n]{0,6}(?:回数|量|時間|不規則)/, (cpRecordContext(cp).surgical ? '術前' : '入院前') + 'の食事の状況', 40), S(/絶飲食|絶食|NPO|禁食/, '術前後の絶飲食（指示。栄養不良の証拠ではない）')];
+      else if (d.key === 'inf') list = [S(/創部|手術創|ガーゼ|ドレッシング/, '手術創'), S(/ドレーン/, 'ドレーン（排液の経路）', 40), S(/点滴|CV|中心静脈|末梢ライン|ルート|硬膜外カテーテル/, /硬膜外/.test(cpEvidenceTexts(cp).all) ? '血管内・硬膜外のライン' : '血管内のライン'), S(/膀胱留置|バルーン|尿道カテーテル/, '尿道カテーテル')];
+      else if (d.key === 'nutr') list = [S(/体重[^。\n]{0,6}\d+(?:\.\d+)?\s*kg\s*(?:減|低下|減少)|\d+\s*(?:か月|ヶ月|週間?)[^。\n]{0,8}\d+(?:\.\d+)?\s*kg\s*(?:減|低下)/, (cpRecordContext(cp).surgical ? '術前' : '入院前') + 'からの体重の変化', 40), S(/食習慣|間食|偏食|嗜好品?[^。\n]{0,4}(?:甘|菓子|間食)|食欲|食事[^。\n]{0,6}(?:回数|量|時間|不規則)/, (cpRecordContext(cp).surgical ? '術前' : '入院前') + 'の食事の状況', 40), S(/絶飲食|絶食|NPO|禁食/, (cpRecordContext(cp).surgical ? '術前後の' : '') + '絶飲食（指示。栄養不良の証拠ではない）')];
       else if (d.key === 'act') list = [S(/床上安静|ベッド上安静|安静度|臨時指示/, '指示された安静度', 40), S(/ADL[^。\n]{0,10}自立|自立[^。\n]{0,6}(?:歩行|生活)|仕事|家事|歩行|運動習慣/, '術前の活動レベル（ADL）', 40), S(/離床|術後\s*\d+\s*日目まで/, '離床の予定・期間', 36)];
       else if (d.key === 'resp') list = [S(/全身麻酔|挿管/, '麻酔'), S(/喫煙|タバコ/, '喫煙'), S(/浅い|浅呼吸/, '呼吸の様子'), S(/酸素/, '酸素'), S(/FEV1?|1秒率|呼吸機能/, '呼吸機能検査')];
       return list.filter(Boolean);
+    }
+    // v.307: 記録にない器具・処置（ドレーン・硬膜外・PCA）の語を、自動作成の計画の行から外す。外すと意味がなくなる行は除く（各欄に1行は残す）
+    const CP_DEVICE_WORDS = [
+      { re: /ドレーン/, has: /ドレーン|SBチューブ|SB\s*バック|J-?VAC|排液/, strip: [/・ドレーン(?=類)/g, /(?:・|、)?ドレーン(?:類)?(?=・|、|など|類|）|\)|を|の)/g, /ドレーン(?:類)?・/g] },
+      { re: /硬膜外|PCA/, has: /硬膜外|PCA/, strip: [/(?:・|、)?(?:硬膜外(?:カテーテル)?|PCA)(?=・|、|など|）|\))/g, /(?:硬膜外(?:カテーテル)?|PCA)・/g] }
+    ];
+    function cpAdaptDeviceWords(cp, plan) {
+      const rec = cpEvidenceTexts(cp).all;
+      ['op', 'tp', 'ep'].forEach(k => {
+        const list = plan[k] || [];
+        if (!list.length) return;
+        const out = [];
+        list.forEach(line => {
+          let x = String(line);
+          CP_DEVICE_WORDS.forEach(w => { if (w.re.test(x) && !w.has.test(rec)) w.strip.forEach(r => { x = x.replace(r, ''); }); });
+          x = x.replace(/（\s*など）|\(\s*など\)/g, '').replace(/（\s*）|\(\s*\)/g, '').replace(/・・+/g, '・').replace(/([（(])・/g, '$1').replace(/・([）)])/g, '$1').replace(/^・|・(?=を|の|など)/g, '');
+          if (CP_DEVICE_WORDS.some(w => w.re.test(x) && !w.has.test(rec))) return; // 外せないときは行ごと除く
+          out.push(x);
+        });
+        if (out.length) plan[k] = out;
+      });
     }
     function cpApplyRiskEvidence(cp, plan) {
       if (!plan || plan.userEdited || plan.evRefined) return;
@@ -4480,7 +4501,8 @@
         if (d && d.key === 'ileus' && /^創部痛/.test(x) && rk.length >= 2) return false;
         if (d && d.key === 'nutr' && /^身長/.test(x) && x.length > 36) return false;
         return true;
-      }).map(e => /^(?:WBC|CRP|Alb|TP)\b/.test(cpNorm(e)) ? `参考：${e}（術後の影響を受けるため、単独では判断しない）` : e);
+      // v.307: 手術をしていない患者に「術後の影響」とは書かない
+      }).map(e => /^(?:WBC|CRP|Alb|TP)\b/.test(cpNorm(e)) ? `参考：${e}（${cpRecordContext(cp).surgical ? '術後の影響' : '治療や体液の状態の影響'}を受けるため、単独では判断しない）` : e);
       const seen = new Set();
       const _evAll = [...rk, ...keep].filter(e => { const k = cpNorm(e).replace(/\s+/g, ''); if (seen.has(k)) return false; seen.add(k); return true; });
       const _evOk = _evAll.filter(e => typeof cvEvidenceRelevant !== 'function' || cvEvidenceRelevant(plan.problem, e));
@@ -4937,6 +4959,7 @@
         if (p.status === 'active' && !p.records.length && ['rules', 'map', 'import', 'ai'].includes(p.source)) p.status = 'planned';
       });
       carePlanList(cp).forEach(p => { if (['rules', 'map', 'import', 'ai'].includes(p.source)) { cpApplyRiskEvidence(cp, p); cpDedupePlanLines(p); } });
+      carePlanList(cp).forEach(p => { if (['rules', 'map', 'import', 'ai'].includes(p.source) && !p.userEdited) cpAdaptDeviceWords(cp, p); });
       carePlanList(cp).forEach(p => { try { cpEnrichPlan(cp, p); } catch (e) { console.warn('Care plan design failed:', e); } });
       cpFinalizeAutoPlans(cp);
       cpLinkRelatedPlans(cp);
@@ -5416,6 +5439,6 @@ if (typeof module !== 'undefined' && module.exports) {
     addCareRecord, updateCareRecord, deleteCareRecord, parseCarePlanText, buildMissingInfoText, importCarePlans, guessPlanNeeds, buildCarePlansText, carePlanCardHtml,
     cpModelFor, CP_REVIEW_ITEMS, CP_DOMAINS, cpDomainOf, collapseVitalCards, collapseLabCards,
     globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
-    cpEducationLines, cpItemWhy, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
+    cpEducationLines, cpItemWhy, cpAdaptDeviceWords, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
   });
 }

@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -109,7 +109,9 @@
       // Pre-admission records are the baseline: they inform what is missing, but are not signs of the present problem.
       const all = crCards(cp);
       const ctxText = all.map(c => String(c.text || '')).join('\n').normalize('NFKC');
-      const fit = list => (list || []).filter(x => !x.ctx || x.ctx.test(ctxText));
+      // v.307: 記録にドレーンがないときは「ラインやドレーン」を「点滴などのライン」と呼ぶ（記録にない器具の名前を出さない）
+      const noDrain = !/ドレーン/.test(ctxText);
+      const fit = list => (list || []).filter(x => !x.ctx || x.ctx.test(ctxText)).map(x => (noDrain && /ドレーン/.test(x.label) ? { ...x, label: x.label.replace(/ラインやドレーン|ライン・ドレーン/, '点滴などのライン').replace(/(?:・|や)?ドレーン/, '') } : x));
       const topic = { ...topic0, triggers: fit(topic0.triggers), findings: fit(topic0.findings), causes: fit(topic0.causes), counter: fit(topic0.counter), info: fit(topic0.info) }; const cur = all.filter(c => String(c.timestamp || '').trim() && !/^入院前/.test(String(c.timestamp))); const cards = cur.length ? cur : all.filter(c => !/^入院前/.test(String(c.timestamp || '')));
       const trig = crScan(cards, topic.triggers, 'pos');
       const finds = crScan(cards, topic.findings, 'pos');
@@ -165,7 +167,8 @@
       if (contra.length) parts.push(`${contra.map(x => `${x.label}${L(x.ids)}`).join('、')}は記録上みられない`);
       if (r.counter.length) parts.push(`一方で、${r.counter.map(x => `${crNoun(x.label)}${L(x.ids)}`).join('、')}から、${r.counter[0].bearing || '判断の材料になる'}`);
       if (parts.length) out.push(parts.join('。') + '。');
-      const nonDoc = r.possible.filter(l => !r.supported.some(x => x.label === l) && !(opts.surgical === false && /手術|術後|創/.test(l)));
+      // v.307: 手術をしていない患者には、手術の場面の要因（ドレーン・脱臼・創）を「わからない」として並べない
+      const nonDoc = r.possible.filter(l => !r.supported.some(x => x.label === l) && !(opts.surgical === false && /手術|術後|創|ドレーン|脱臼/.test(l)));
       const ask = [];
       if (nonDoc.length && r.status !== 'none') ask.push(`${nonDoc.slice(0, 3).map(crNoun).join('・')}が関わっているかは記録からはわからない`);
       if (r.missing.length) ask.push(`${r.missing.slice(0, 4).join('・')}の記録がないため、確認して判断を確かにする`);

@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -2352,47 +2352,52 @@
         E(invasion, pain, 'causes', { evidence: painItem && !painSiteStated ? '組織損傷による疼痛刺激の可能性（術後の疼痛だが、部位は記録にないため創部痛とは決めない）' : '組織損傷による疼痛刺激', predicted: !painItem, ...(painItem && !painSiteStated ? { certainty: 'possible' } : {}) });
         const analgesiaItem = findItem(/PCA|硬膜外|鎮痛|ロキソ|アセトアミノフェン|カロナール|フェンタニル|モルヒネ|オキシコドン/);
         if (analgesiaItem && painItem) { const an = N('analgesia', 'treatment', /PCA|硬膜外/.test(analgesiaItem.text) ? '鎮痛薬・硬膜外PCA' : '鎮痛薬', { items: [analgesiaItem] }); E(an, pain, 'treats', { evidence: '創部痛に対する鎮痛' }); }
-        const suppress = N('suppress', 'pathophysiology', '深呼吸・咳嗽の抑制', { source: 'knowledge', observed: !!painItem });
+        // v.307: 局所麻酔だけの小さな手術（内シャント造設など）は、全身麻酔・胸腹部の創による術後呼吸器合併症の流れを作らない。痰の記録があるときだけ作る
+        const localOnly = has(/局所麻酔|局麻/) && !has(/全身麻酔|全麻|挿管|腰椎麻酔|脊椎麻酔|硬膜外麻酔/);
+        const sputumAny = !!(sputumActual || sputumWet);
+        if (!localOnly || sputumAny) {
+          const suppress = N('suppress', 'pathophysiology', '深呼吸・咳嗽の抑制', { source: 'knowledge', observed: !!painItem });
 
-        E(pain, suppress, 'causes', { evidence: '痛みで深く息を吸う・咳をするのを控える', predicted: !painItem, noBridge: true });
-        const anesMentioned = has(/全身麻酔|挿管/);
-        const anes = N('anes', 'treatment', '全身麻酔・気管内挿管（手術時）', { source: anesMentioned ? 'record' : 'knowledge' });
-        const reflex = N('reflex', 'pathophysiology', '咳嗽反射の低下・気道クリアランスの低下', { source: 'knowledge' });
-        E(anes, reflex, 'causes', { evidence: '麻酔薬・挿管による気道の線毛運動・咳嗽反射の低下', noBridge: true });
-        E(surgery, anes, 'results_in', { evidence: '手術のための麻酔' });
-        const sputum = N('sputum', 'symptom', sputumActual ? `排痰困難（${short(sputumActual, 24)}）` : sputumWet ? (/痰|喀痰|分泌物/.test(String(sputumWet.text)) ? `湿性咳嗽・痰の絡み（${short(sputumWet, 24)}）` : `湿性咳嗽（${short(sputumWet, 24)}）`) : '排痰困難', { items: [sputumActual || sputumWet], observed: !!(sputumActual || sputumWet) });
-        // v.278: a wet cough is an observation that suggests secretions, not their cause. When only such an observation exists, the causal path runs through 排痰能力の低下 and the finding hangs off the secretion node (manifests_as).
-        const sputumObsOnly = !sputumActual && !!sputumWet;
-        const clearance = sputumObsOnly ? N('clearance', 'pathophysiology', '排痰能力・換気量の低下（咳が弱く、深く息を吸えない）の可能性', { source: 'knowledge' }) : null;
-        const sputumTarget = clearance || sputum;
-        E(suppress, sputumTarget, 'causes', { evidence: '咳が弱く痰を出しにくい', predicted: !sputumActual, noBridge: true });
-        E(reflex, sputumTarget, 'contributes_to', { evidence: '気道の分泌物を出す力が下がる', predicted: !sputumActual, noBridge: true });
-        let reserve = null;
-        const briHigh = bri && bri.index >= 400;
-        if (smokeNow || aging || fev || briHigh) {
-          reserve = N('reserve', 'pathophysiology', smokeNow ? '気道の線毛機能の低下・分泌物の増加（呼吸予備力の低下）' : fev ? '閉塞性の換気障害の傾向（呼吸予備力の低下）' : briHigh ? '累積喫煙量による呼吸予備力の低下の可能性' : '加齢による呼吸予備力の低下', { source: 'knowledge' });
-          if (smokeNow) E(smokeNow, reserve, 'contributes_to', { evidence: '喫煙による気道への影響' });
-          if (briHigh) E(N('brinkman', 'patient_fact', `ブリンクマン指数 ${bri.index}（${bri.perDay}本/日×${bri.years}年）`, { items: [smokeItem], distinctEvidence: true }), reserve, 'contributes_to', { evidence: 'ブリンクマン指数は累積喫煙量の目安で、数値が大きいほど呼吸器疾患・術後合併症のリスクが高いとされる。繊毛機能そのものの評価ではない' });
-          if (aging) E(aging, reserve, 'contributes_to', { evidence: '加齢による呼吸機能の低下' });
-          if (fev) E(N('lab_fev', 'lab', `1秒率 ${fev[1]}%`), reserve, 'supports', { evidence: '1秒率70%未満は閉塞性の換気障害の目安' });
-          E(reserve, sputumTarget, 'contributes_to', { evidence: '分泌物が多く出しにくい', predicted: !sputumActual });
-        }
-        const secretion = N('secretion', 'pathophysiology', '気道内の分泌物の貯留', { source: secretionObs ? 'record' : 'knowledge', observed: secretionObs });
-        if (clearance) {
-          E(clearance, secretion, 'causes', { predicted: !secretionObs, evidence: '出しきれない痰が気道にたまる', ...(secretionObs ? {} : { certainty: 'possible' }) });
-          E(secretion, sputum, 'manifests_as', { predicted: true, evidence: '湿性咳嗽は分泌物があることを示す観察所見（実際に貯留しているかは、痰の量・性状・呼吸音で確認する）', certainty: 'possible' });
-        } else E(sputum, secretion, 'causes', { predicted: !secretionObs, evidence: secretionObs ? '出せない痰が気道にたまる' : '湿性咳嗽だけでは痰の貯留は確認できない（痰の量・性状・呼吸音の確認が必要）', ...(secretionObs ? {} : { certainty: sputumActual ? 'probable' : 'possible' }) });
-        const atel = N('atel', atelObs ? 'symptom' : 'future_risk', atelObs ? '無気肺・肺炎' : '無気肺・肺炎の可能性', { observed: atelObs, source: atelObs ? 'record' : 'knowledge' });
-        E(secretion, atel, atelObs ? 'causes' : 'predicts', { predicted: !atelObs, evidence: '分泌物で気道が詰まり肺胞がつぶれる・感染する', noBridge: true });
-        const pResp = N('p_resp', 'nursing_problem', sputumActual ? '非効果的気道浄化' : '術後呼吸器合併症リスク状態', { cat: 'resp' });
-        E(sputum, pResp, sputumObsOnly ? 'supports' : 'results_in', { evidence: sputumObsOnly ? '湿性咳嗽は気道の状態を評価する観察所見' : '排痰困難', predicted: !sputumActual });
+          E(pain, suppress, 'causes', { evidence: '痛みで深く息を吸う・咳をするのを控える', predicted: !painItem, noBridge: true });
+          const anesMentioned = has(/全身麻酔|挿管/);
+          const anes = N('anes', 'treatment', '全身麻酔・気管内挿管（手術時）', { source: anesMentioned ? 'record' : 'knowledge' });
+          const reflex = N('reflex', 'pathophysiology', '咳嗽反射の低下・気道クリアランスの低下', { source: 'knowledge' });
+          E(anes, reflex, 'causes', { evidence: '麻酔薬・挿管による気道の線毛運動・咳嗽反射の低下', noBridge: true });
+          E(surgery, anes, 'results_in', { evidence: '手術のための麻酔' });
+          const sputum = N('sputum', 'symptom', sputumActual ? `排痰困難（${short(sputumActual, 24)}）` : sputumWet ? (/痰|喀痰|分泌物/.test(String(sputumWet.text)) ? `湿性咳嗽・痰の絡み（${short(sputumWet, 24)}）` : `湿性咳嗽（${short(sputumWet, 24)}）`) : '排痰困難', { items: [sputumActual || sputumWet], observed: !!(sputumActual || sputumWet) });
+          // v.278: a wet cough is an observation that suggests secretions, not their cause. When only such an observation exists, the causal path runs through 排痰能力の低下 and the finding hangs off the secretion node (manifests_as).
+          const sputumObsOnly = !sputumActual && !!sputumWet;
+          const clearance = sputumObsOnly ? N('clearance', 'pathophysiology', '排痰能力・換気量の低下（咳が弱く、深く息を吸えない）の可能性', { source: 'knowledge' }) : null;
+          const sputumTarget = clearance || sputum;
+          E(suppress, sputumTarget, 'causes', { evidence: '咳が弱く痰を出しにくい', predicted: !sputumActual, noBridge: true });
+          E(reflex, sputumTarget, 'contributes_to', { evidence: '気道の分泌物を出す力が下がる', predicted: !sputumActual, noBridge: true });
+          let reserve = null;
+          const briHigh = bri && bri.index >= 400;
+          if (smokeNow || aging || fev || briHigh) {
+            reserve = N('reserve', 'pathophysiology', smokeNow ? '気道の線毛機能の低下・分泌物の増加（呼吸予備力の低下）' : fev ? '閉塞性の換気障害の傾向（呼吸予備力の低下）' : briHigh ? '累積喫煙量による呼吸予備力の低下の可能性' : '加齢による呼吸予備力の低下', { source: 'knowledge' });
+            if (smokeNow) E(smokeNow, reserve, 'contributes_to', { evidence: '喫煙による気道への影響' });
+            if (briHigh) E(N('brinkman', 'patient_fact', `ブリンクマン指数 ${bri.index}（${bri.perDay}本/日×${bri.years}年）`, { items: [smokeItem], distinctEvidence: true }), reserve, 'contributes_to', { evidence: 'ブリンクマン指数は累積喫煙量の目安で、数値が大きいほど呼吸器疾患・術後合併症のリスクが高いとされる。繊毛機能そのものの評価ではない' });
+            if (aging) E(aging, reserve, 'contributes_to', { evidence: '加齢による呼吸機能の低下' });
+            if (fev) E(N('lab_fev', 'lab', `1秒率 ${fev[1]}%`), reserve, 'supports', { evidence: '1秒率70%未満は閉塞性の換気障害の目安' });
+            E(reserve, sputumTarget, 'contributes_to', { evidence: '分泌物が多く出しにくい', predicted: !sputumActual });
+          }
+          const secretion = N('secretion', 'pathophysiology', '気道内の分泌物の貯留', { source: secretionObs ? 'record' : 'knowledge', observed: secretionObs });
+          if (clearance) {
+            E(clearance, secretion, 'causes', { predicted: !secretionObs, evidence: '出しきれない痰が気道にたまる', ...(secretionObs ? {} : { certainty: 'possible' }) });
+            E(secretion, sputum, 'manifests_as', { predicted: true, evidence: '湿性咳嗽は分泌物があることを示す観察所見（実際に貯留しているかは、痰の量・性状・呼吸音で確認する）', certainty: 'possible' });
+          } else E(sputum, secretion, 'causes', { predicted: !secretionObs, evidence: secretionObs ? '出せない痰が気道にたまる' : '湿性咳嗽だけでは痰の貯留は確認できない（痰の量・性状・呼吸音の確認が必要）', ...(secretionObs ? {} : { certainty: sputumActual ? 'probable' : 'possible' }) });
+          const atel = N('atel', atelObs ? 'symptom' : 'future_risk', atelObs ? '無気肺・肺炎' : '無気肺・肺炎の可能性', { observed: atelObs, source: atelObs ? 'record' : 'knowledge' });
+          E(secretion, atel, atelObs ? 'causes' : 'predicts', { predicted: !atelObs, evidence: '分泌物で気道が詰まり肺胞がつぶれる・感染する', noBridge: true });
+          const pResp = N('p_resp', 'nursing_problem', sputumActual ? '非効果的気道浄化' : '術後呼吸器合併症リスク状態', { cat: 'resp' });
+          E(sputum, pResp, sputumObsOnly ? 'supports' : 'results_in', { evidence: sputumObsOnly ? '湿性咳嗽は気道の状態を評価する観察所見' : '排痰困難', predicted: !sputumActual });
 
-        if (patternItem) { const pt = N('pattern_sign', 'symptom', short(patternItem, 30, /浅い|努力|補助筋|肩呼吸|頻呼吸|鼻翼|陥没/), { items: [patternItem] }); E(suppress, pt, 'manifests_as', { evidence: '深く息を吸えない状態が、浅い呼吸として現れる（観察所見）' }); E(pt, N('p_pattern', 'nursing_problem', '非効果的呼吸パターン', { cat: 'resp' }), 'results_in'); }
-        E(atel, pResp, 'results_in', { predicted: !atelObs, evidence: '術後呼吸器合併症の予防が必要' });
-        if (spo2 && (spo2.flag || o2Item)) {
-          const sp = labNode(spo2, 'lab_spo2');
-          if (o2Item) sp.label = /SpO2/i.test(o2Item.text) ? short(o2Item, 30) : rmShorten(`${spo2.text}（${short(o2Item, 14)}）`, 40);
-          E(sp, pResp, 'supports', { evidence: '酸素化の状態を示す' });
+          if (patternItem) { const pt = N('pattern_sign', 'symptom', short(patternItem, 30, /浅い|努力|補助筋|肩呼吸|頻呼吸|鼻翼|陥没/), { items: [patternItem] }); E(suppress, pt, 'manifests_as', { evidence: '深く息を吸えない状態が、浅い呼吸として現れる（観察所見）' }); E(pt, N('p_pattern', 'nursing_problem', '非効果的呼吸パターン', { cat: 'resp' }), 'results_in'); }
+          E(atel, pResp, 'results_in', { predicted: !atelObs, evidence: '術後呼吸器合併症の予防が必要' });
+          if (spo2 && (spo2.flag || o2Item)) {
+            const sp = labNode(spo2, 'lab_spo2');
+            if (o2Item) sp.label = /SpO2/i.test(o2Item.text) ? short(o2Item, 30) : rmShorten(`${spo2.text}（${short(o2Item, 14)}）`, 40);
+            E(sp, pResp, 'supports', { evidence: '酸素化の状態を示す' });
+          }
         }
       }
 

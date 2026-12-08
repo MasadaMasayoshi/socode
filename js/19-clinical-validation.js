@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -413,7 +413,9 @@
       { re: /子宮|卵巣|月経/, bad: p => p.male && !p.female, why: '男性の患者に女性の臓器の説明' },
       { re: /成長発達|患児|保護者|学童期|乳幼児/, bad: p => !p.child && p.age !== null && p.age >= 20, why: '成人の患者に小児の説明' },
       { re: /加齢による|高齢であ|高齢のため|高齢者では/, bad: p => p.age !== null && p.age < 50, why: '若い患者に加齢の説明' },
-      { re: /手術侵襲|術創|術後合併症|手術による組織/, bad: p => !p.surgical, why: '手術をしていない患者に手術の説明' }
+      { re: /手術侵襲|術創|術後合併症|手術による組織|術後の影響|術前後の/, bad: p => !p.surgical, why: '手術をしていない患者に手術の説明' },
+      // v.307: 記録にない器具（ドレーン・硬膜外・PCA）の名前をアセスメントに出さない
+      { re: /ドレーン|硬膜外|PCA/, bad: p => !kwHasDrain(p.src) && !/硬膜外|PCA/.test(p.src), why: '記録にない器具の名前', needOnly: true, skip: /記録がないため、確認して/ }
     ];
     function cvTextAudit(cp, opts = {}) {
       const out = [];
@@ -517,7 +519,7 @@
             [...f.negated].filter(k => !f.abnormal.has(k) && !allConcepts.has(k)).forEach(k => add('記録のない「なし」', T.need, sent, `「${typeof ctxLabel === 'function' ? ctxLabel(k) : k}」の記録がないのに、ないと書いている`));
           }
           // ⑥ その患者に当てはまらない知識の混入
-          CV_MIX_RULES.forEach(r => { if (r.re.test(s) && r.bad(prof)) add('他の患者層の知識', T.need, sent, r.why); });
+          CV_MIX_RULES.forEach(r => { if ((!r.needOnly || T.need) && !(r.skip && r.skip.test(s)) && r.re.test(s) && r.bad(prof)) add('他の患者層の知識', T.need, sent, r.why); });
           const dz = s.match(/([^\s、。「」（）()]{2,24}?(?:術|がん|癌|骨折|梗塞|腫瘍))(?:・([^\s、。（）()]{2,20}))?では/);
           // 「大腿骨頸部骨折・人工骨頭置換術では」は、どちらかが記録にあれば、その患者の知識
           const inSrc = x => { const t = String(x || '').replace(/頚/g, '頸'); const src = prof.src.replace(/頚/g, '頸'); return !!t && (src.includes(t) || (t.replace(/(?:置換|造設|切除|摘出|形成|固定)?術$/, '').length >= 4 && src.includes(t.replace(/(?:置換|造設|切除|摘出|形成|固定)?術$/, '')))); };
