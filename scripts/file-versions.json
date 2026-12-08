@@ -80,27 +80,27 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.299",
-    "hash": "77a3fede63f87d61"
+    "version": "v.300",
+    "hash": "a96cf000d01a5a73"
   },
   "js/19-clinical-validation.js": {
     "version": "v.290",
     "hash": "c6d91935a3f5ddbd"
   },
   "js/20-clinical-reasoning.js": {
-    "version": "v.298",
-    "hash": "1db98d0794670d12"
+    "version": "v.300",
+    "hash": "82c081c9c2e11fa3"
   },
   "js/21-context-attention.js": {
-    "version": "v.299",
-    "hash": "8cc57f6290ce9cf7"
+    "version": "v.300",
+    "hash": "c786dfd60be811a3"
   },
   "js/22-assessment-phrases.js": {
-    "version": "v.292",
-    "hash": "439ccd98e0209a4d"
+    "version": "v.300",
+    "hash": "7c504d480b18be24"
   },
   "js/23-natural-text.js": {
-    "version": "v.299",
-    "hash": "a98003cbd8141be6"
+    "version": "v.300",
+    "hash": "708b112765929550"
   }
 }

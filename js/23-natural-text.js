@@ -5,7 +5,7 @@
 // ・同じ記録を二度引くときは番号で指す。長すぎる文は分ける
 // ・修正提案の「言い換え：」と、画面の「不自然」ボタンで足した規則を、全患者の文に使う
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.299'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
 
     // 6. 略語・書き癖の言い換え（文章にするときだけ）
     const NAT_ABBREV = [
@@ -26,7 +26,8 @@
       // 酸素の条件を前に出す：「SpO2 94%(酸素2L/分)」→「酸素2L/分投与下でSpO2 94%」
       [/(SpO2|Spo2|SPO2)\s*(\d{2,3})\s*%\s*[（(]\s*(?:酸素|O2)\s*([\d.]+\s*L(?:\s*\/\s*分|\/min)?)[^）)]*[）)]/g, '酸素$3投与下で$1 $2%'],
       [/(SpO2|Spo2|SPO2)\s*(\d{2,3})\s*%\s*[（(]\s*(?:室内気|室内空気|RA|ルームエアー?)\s*[）)]/g, '室内気で$1 $2%'],
-      [/[●◎◆■□]\s*/g, '']
+      [/[●◎◆■□]\s*/g, ''],
+      [/(あり|なし)\1/g, '$1']
     ];
     function natAbbrev(t) {
       let x = String(t || '');
@@ -80,7 +81,7 @@
     }
 
     // 2. 接続語。注意機構で、前の文と今の文の関係（原因→結果・良い所と悪い所の対比）を読む
-    const NAT_POSITIVE = /保たれ|改善|できている|できた|良好|問題な|自立して|安定して|軽くなって|みられない|認めない/;
+    const NAT_POSITIVE = /保たれ|改善|できている|できた|良好|問題な|自立して|安定して|軽くなって|軽度と|軽減|みられない|認めない/;
     function natFactOf(t) { try { return typeof ctxFact === 'function' ? ctxFact(String(t)) : null; } catch (e) { return null; } }
     function natRelation(prev, cur) {
       const a = natFactOf(prev), b = natFactOf(cur);
@@ -88,13 +89,13 @@
       const aBad = a.abnormal && a.abnormal.size, bBad = b.abnormal && b.abnormal.size;
       const shared = [...(a.concepts || [])].some(k => b.concepts && b.concepts.has(k) && k !== 'surgery' && k !== 'age');
       if (aBad && !bBad && NAT_POSITIVE.test(cur) && !NAT_POSITIVE.test(prev)) return '一方、';
-      if (!aBad && NAT_POSITIVE.test(prev) && bBad && shared) return 'しかし、';
+      if (!aBad && NAT_POSITIVE.test(prev) && bBad && shared && !NAT_POSITIVE.test(cur)) return 'しかし、';
       const causes = typeof CTX_CAUSES !== 'undefined' ? CTX_CAUSES : [];
       // 原因→結果は、今の文が記録を引かずに、この先の心配（〜おそれがある）を述べるときだけ
       if (aBad && bBad && !/（[SO]-\d/.test(cur) && /おそれがある。$/.test(cur) && causes.some(([x, y]) => a.abnormal.has(x) && b.abnormal.has(y) && x !== y)) return 'そのため、';
       return '';
     }
-    const NAT_LEAD = /^(?:また、|さらに、|一方、|しかし、|そのため、|このことから、|よって、|加えて、|以上から、|その背景には|この要因として|これは|それは|今後は|この状態が続くと|入院前は|今回は|入院後は|術前は|術後|手術当日|入院時|入院\d|生活の背景として|「|優先して|一般に|この患者では|以上から|よって|経過とともに)/;
+    const NAT_LEAD = /^(?:ただし、|また、|さらに、|一方、|しかし、|そのため、|このことから、|よって、|加えて、|以上から、|その背景には|この要因として|これは|それは|今後は|この状態が続くと|入院前は|今回は|入院後は|術前は|術後|手術当日|入院時|入院\d|生活の背景として|「|優先して|一般に|この患者では|以上から|よって|経過とともに)/;
 
     // 4. 同じ記録を二度引くときは、番号で指す
     function natDedupeCitations(lines) {
@@ -183,7 +184,7 @@
 
     // 7. 自然さのチェック（全事例のテストと、画面の表示で使う）。見つかった言い回しの種類と件数を返す
     const NAT_CHECKS = [
-      ['推察の重ね書き', /必要があると(?:推察され|考えられ|判断でき|アセスメントでき)る/g],
+      ['推察の重ね書き', /必要があると(?:推察され|考えられ|判断でき|アセスメントでき|考え)る/g],
       ['主語の二重', /は「[^」]+」の項で述べた状態が/g],
       ['名詞止め', /一般に、[^。]*状態。/g],
       ['看護問題名に「起こす」', /リスク状態[^、。]*を起こすおそれ/g],

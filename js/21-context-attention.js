@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.299'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -299,7 +299,10 @@
         // 引用は、その概念を述べた一文だけ（複数の文をまとめて引かない）
         const cc = CTX_CONCEPTS.find(c => c.key === k);
         const sents = best.fact.text.replace(/\s*【([^】]{1,8})】\s*/g, '。$1：').split('。').map(x => x.trim()).filter(Boolean);
-        const one = (cc && (sents.find(x => (cc.bad || cc.re).test(x)) || sents.find(x => cc.re.test(x)))) || best.fact.text;
+        // v.300: 予防の処置・薬だけの文（「制吐薬の前投薬を実施」）より、症状そのものを述べた文を引く
+        const prevOnly = x => /前投薬|予防(?:的|のため|投与)/.test(x) && !/悪心|嘔気|吐き気|嘔吐|むかつ|気持ち悪|痛|発熱|息苦/.test(x);
+        const sents2 = [...sents.filter(x => !prevOnly(x)), ...sents.filter(prevOnly)];
+        const one = (cc && (sents2.find(x => (cc.bad || cc.re).test(x)) || sents2.find(x => cc.re.test(x)))) || best.fact.text;
         out.push({ key: k, label: ctxLabel(k), fact: one.replace(/^[（(]([^）)]*)[）)]$/, '$1'), id: best.fact.id, weight: best.raw });
       });
       // 因果の強さの順（記録が一つの事実で複数の要因を兼ねるときは一度だけ）

@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.298'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -143,7 +143,7 @@
     // 文章にする。labels は 記録のカードIDからS-1/O-2を引く辞書。
     // v.297: 「〜が関係している」の前に置く要因は名詞の形にする（「食欲が出ない」→「食欲が出ないこと」）
     function crNoun(t) { const x = String(t || '').trim(); return /(?:ない|る|た|い|だ)$/.test(x) && !/(?:状態|低下|不足|障害|可能性|こと|もの|せい)$/.test(x) ? x + 'こと' : x; }
-    function crNarrative(r, labels) {
+    function crNarrative(r, labels, opts = {}) {
       const L = ids => { const o = [...new Set((ids || []).map(id => labels && labels[id]).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ja', { numeric: true })); return o.length ? `（${o.join('・')}）` : ''; };
       const t = r.topic, out = [];
       const fact = [...r.triggers, ...r.findings].map(x => `${crNoun(x.label)}${L(x.ids)}`);
@@ -151,13 +151,19 @@
       const w = { confirmed: `${t.label}があると記録されている。`, supported: `${t.label}があると考える。`, suspected: `${t.label}の可能性を考える。ただし、これだけで${t.label}とは言えない。`, insufficient: `${t.label}の可能性はあるが、判断できる情報が足りない。` }[r.status];
       out.push(`${lead}から、${w}`);
       // The general explanation is kept to the definition and its first mechanism sentence; the patient's own record carries the rest.
-      out.push(`一般に、${t.label}とは${String(t.definition).replace(/(?:状態|こと|もの)$/, m => `${m}である`)}。${String(t.patho || '').split('。')[0]}。`);
+      // v.300: 定義が名詞で終わるときは「である」で言い切る。手術をしていない患者には、手術を前提にした仕組みの説明を書かない
+      const def = String(t.definition).replace(/。$/, '');
+      const patho = String(t.patho || '').split('。')[0];
+      const noSurg = opts.surgical === false;
+      out.push(`一般に、${t.label}とは${/(?:る|た|い|だ|す|ない)$/.test(def) ? def : `${def}である`}。${patho && !(noSurg && /手術|術後|創/.test(patho)) ? `${patho}。` : ''}`);
       const parts = [];
       if (r.supported.length) parts.push(`この患者では、${r.supported.map(x => `${crNoun(x.label)}${L(x.ids)}`).join('、')}が関係していると考えられる`);
-      if (r.contradicted.length) parts.push(`${r.contradicted.map(x => `${x.label}${L(x.ids)}`).join('、')}は記録上みられない`);
+      // 手術をした患者で「手術による〜は記録上みられない」とは書かない（術式の書き方で手術と読み取れなかっただけのことがある）
+      const contra = r.contradicted.filter(x => !(opts.surgical && /手術|術/.test(x.label)));
+      if (contra.length) parts.push(`${contra.map(x => `${x.label}${L(x.ids)}`).join('、')}は記録上みられない`);
       if (r.counter.length) parts.push(`一方で、${r.counter.map(x => `${crNoun(x.label)}${L(x.ids)}`).join('、')}から、${r.counter[0].bearing || '判断の材料になる'}`);
       if (parts.length) out.push(parts.join('。') + '。');
-      const nonDoc = r.possible.filter(l => !r.supported.some(x => x.label === l));
+      const nonDoc = r.possible.filter(l => !r.supported.some(x => x.label === l) && !(opts.surgical === false && /手術|術後|創/.test(l)));
       const ask = [];
       if (nonDoc.length && r.status !== 'none') ask.push(`${nonDoc.slice(0, 3).map(crNoun).join('・')}が関わっているかは記録からはわからない`);
       if (r.missing.length) ask.push(`${r.missing.slice(0, 4).join('・')}の記録がないため、確認して判断を確かにする`);
