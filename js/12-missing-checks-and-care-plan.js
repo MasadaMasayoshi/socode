@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.298'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.299'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3437,7 +3437,7 @@
       else if (o > c) x = x.replace(/[。、]?$/, '」');
       return x;
     }
-    function cpTidyText(t) { return String(t || '').replace(/[●◎]\s*/g, '').replace(/^\s*[SOAP]\s*[)）]\s*/, '').replace(/^([^:：「」]{1,8}[：:])\s*[^:：、。（）「」]{1,6}[:：]\s*/, '$1'); }
+    function cpTidyText(t) { return (typeof natFact === 'function' ? natFact : (x => x))(String(t || '')).replace(/[●◎]\s*/g, '').replace(/^\s*[SOAP]\s*[)）]\s*/, '').replace(/^([^:：「」]{1,8}[：:])\s*[^:：、。（）「」]{1,6}[:：]\s*/, '$1'); }
     function cpClip(t, n) { return cpBalanceQuote(clauseClip(cpTidyText(t), n)); }
     // 根拠の見出しに引く援助の文は、最初のまとまり（10字以上・32字まで）だけにする
     function cpHead(t) {
@@ -3648,6 +3648,11 @@
         const pool = [...evid, ...factors, ...signs, ...quotes, ...String(ctx.text || '').split(/[。\n]/).map(x => x.trim()).filter(x => x.length > 3 && x.length < 60 && !/^(?:[AP]|A\/P|アセスメント|計画)\s*[)）:：]/.test(x))];
         ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool, dom && dom.key); if (w.length) design.basis[k] = w.join('。'); });
       } catch (e) { /* 項目別の根拠は補助。生成できなければ従来の根拠を使う */ }
+      // v.299: 計画の説明文も、文章の自然さの規則（言い換え・略語）で整える
+      if (typeof natRewrite === 'function') {
+        design.clarification = natRewrite(natAbbrev(design.clarification));
+        ['op', 'tp', 'ep'].forEach(k => { if (design.basis[k]) design.basis[k] = natRewrite(natAbbrev(design.basis[k])); });
+      }
     }
     // v.296: 個別性。記録から取り出したその人らしさ（生活習慣・仕事・家族・楽しみ・本人の言葉・年齢）を、
     // 関係する看護問題のTP・EPに、その人に合わせた援助・説明として足す。同じ事柄は多くても2つの問題までにする（繰り返さない）。
@@ -3679,7 +3684,7 @@
         return true;
       };
       // 項目の値から「嗜好品：」「職業：」などの欄の名前を外す
-      const val = x => String((x && x.text) || '').replace(/^[^:：「]{1,8}[:：]\s*/, '');
+      const val = x => (typeof natFact === 'function' ? natFact : (y => y))(String((x && x.text) || '').replace(/^[^:：「]{1,8}[:：]\s*/, ''));
       const sameEx = P.hobby && P.exercise && P.hobby.text === P.exercise.text;
       const motiveTopic = P.motive && CP_PERSONAL_TOPICS.find(([q]) => q.test(P.motive.quote));
       // [項目, 足す問題の上限, 優先する問題の順（正規表現）, 文を作る]

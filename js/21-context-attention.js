@@ -4,7 +4,7 @@
 //   softmax で重みに直して、根拠に使う事実を選ぶ（注意）。否定された事実は「ある」の根拠にしない（極性の門）。
 // ・事実どうしの注意（自己注意）で、同じことの重複をまとめ、同じ概念の時間による変化（悪化・改善）を見つける。
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.297'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['21'] = 'v.299'; // Version stamp (scripts/stamp-version.js)
 
     // 概念の辞書（埋め込みの次元）。看護計画・関連図・充足判定で共通に使う。
     const CTX_CONCEPTS = [
@@ -386,6 +386,9 @@
     let CTX_BASE = null;
     // 修正提案の「定型文：」で足したアセスメントの言い回し（js/22 が使う）
     let CTX_PHRASE_EXTRA = [];
+    // v.299: 言い換え（文章の自然さ）。修正提案・「不自然」ボタンで足した規則
+    let CTX_REWRITE_EXTRA = [];
+    function ctxRewrites() { return CTX_REWRITE_EXTRA.slice(); }
     // 修正提案の「観点：」で足した、病気ごとの見るべき観点（js/22 が使う）
     let CTX_VIEW_EXTRA = [];
     // 生成した文への○×（このブラウザに保存）。×の付いた言い方・因果・観点・要因は使わない。
@@ -416,8 +419,8 @@
       String(text || '').normalize('NFKC').split(/\r?\n/).forEach(raw => {
         const line = raw.replace(/^\s*(?:[-・*●○]|\d+[.)．])\s*/, '').trim();
         if (!line || /^【.*】$/.test(line) || /^#/.test(line)) return;
-        const m = line.match(/^(概念|因果を外す|因果|測定|否定|定型文|観点)\s*[:：]\s*(.+)$/);
-        if (!m) { if (/[:：]/.test(line) && /^(概念|因果|測定|否定|定型文|観点)/.test(line)) errors.push(`読めない行：${line}`); return; }
+        const m = line.match(/^(概念|因果を外す|因果|測定|否定|定型文|観点|言い換え)\s*[:：]\s*(.+)$/);
+        if (!m) { if (/[:：]/.test(line) && /^(概念|因果|測定|否定|定型文|観点|言い換え)/.test(line)) errors.push(`読めない行：${line}`); return; }
         const body = m[2], parts = body.split(/\s*[｜|]\s*/);
         if (m[1] === '概念') {
           const p = { kind: 'concept', name: parts[0].trim(), words: [], bad: [] };
@@ -445,6 +448,11 @@
           if (e.length === 2 && parts[1]) proposals.push({ kind: 'phrase', type: 'edge', from: e[0].trim(), to: e[1].trim(), text: parts.slice(1).join('｜').trim().replace(/。$/, '') });
           else if (parts.length >= 3 && TYPES[parts[1].trim()]) proposals.push({ kind: 'phrase', type: TYPES[parts[1].trim()], concept: parts[0].trim(), text: parts.slice(2).join('｜').trim().replace(/。$/, '') });
           else errors.push(`定型文は「概念｜解釈（強み・予測）｜文」か「原因 → 結果｜文」で書く：${line}`);
+        } else if (m[1] === '言い換え') {
+          // v.299: 言い換え：<不自然な言い方> → <自然な言い方>（文章にするときだけ使う。記録そのものは変えない）
+          const e = body.split(/\s*(?:→|->|⇒|=>)\s*/);
+          if (e.length !== 2 || !e[0].trim()) errors.push(`言い換えは「元の言い方 → 直した言い方」で書く：${line}`);
+          else proposals.push({ kind: 'rewrite', from: e[0].trim(), to: e[1].trim() });
         } else if (m[1] === '否定') {
           const w = ctxWords(body);
           if (w.length) proposals.push({ kind: 'negation', words: w }); else errors.push(`否定の語がない：${line}`);
@@ -457,6 +465,7 @@
       if (CTX_BASE) {
         CTX_PHRASE_EXTRA = [];
         CTX_VIEW_EXTRA = [];
+        CTX_REWRITE_EXTRA = [];
         CTX_CONCEPTS.length = 0; CTX_BASE.concepts.forEach(c => CTX_CONCEPTS.push(Object.assign({}, c)));
         CTX_CAUSES.length = 0; CTX_BASE.causes.forEach(e => CTX_CAUSES.push(e.slice()));
         CTX_MEASURES.length = 0; CTX_BASE.measures.forEach(m => CTX_MEASURES.push(Object.assign({}, m)));
@@ -504,6 +513,10 @@
             CTX_PHRASE_EXTRA.push({ type: p.type, key: c.key, text: p.text });
           }
           applied.push(p);
+        } else if (p.kind === 'rewrite') {
+          if (!p.from || p.from === p.to) { skipped.push(`言い換え「${p.from}」：元と直した言い方が同じ`); return; }
+          CTX_REWRITE_EXTRA.push({ from: p.from, to: p.to || '' });
+          applied.push(p);
         } else if (p.kind === 'negation') {
           CTX_NEG = new RegExp(`${CTX_NEG.source.replace(/\)$/, '')}|${p.words.map(ctxEsc).join('|')})`);
           applied.push(p);
@@ -539,6 +552,7 @@
         '  定型文：<概念名>｜解釈（または 強み・予測）｜<アセスメントの文。「〜と考えられる」の前の形で書く>',
         '  定型文：<原因の概念> → <結果の概念>｜<因果を説明する文>',
         '  観点：<病名の語、語>｜<欲求の番号>｜<確認する内容>｜<記録にあればよい語、語>｜<その観点が必要な理由（「〜が」の前に置ける形）>',
+        '  言い換え：<アセスメント・看護計画の文で不自然な言い方> → <自然な言い方>（どの患者にも当てはまる言い方だけ。記録の原文は変わらない）',
         '語は記録に実際に出る書き方（略語・薬剤名も可）で、正規表現ではなく文字のまま書いてください。「異常」には、問題がある状態だけを書きます（「眠れない」は異常、「眠れた」は書かない）。',
         `今ある概念：${CTX_CONCEPTS.map(c => c.label).join('、')}`,
         `今ある因果：${causes}`,
@@ -712,7 +726,7 @@
     async function ctxImportProposalText(text) {
       const { proposals, errors } = ctxParseProposals(text);
       if (!proposals.length) { if (typeof showToast === 'function') showToast(errors.length ? `取り込める提案がありません（${errors[0]}）` : '「概念：」「因果：」「測定：」「否定：」で始まる行が見つかりません', 'warn'); return null; }
-      const kinds = { concept: '概念', cause: '因果', uncause: '因果を外す', measure: '測定', negation: '否定', phrase: '定型文', view: '観点' };
+      const kinds = { concept: '概念', cause: '因果', uncause: '因果を外す', measure: '測定', negation: '否定', phrase: '定型文', view: '観点', rewrite: '言い換え' };
       const count = {}; proposals.forEach(p => { count[kinds[p.kind]] = (count[kinds[p.kind]] || 0) + 1; });
       const msg = `${Object.entries(count).map(([k, n]) => `${k} ${n}件`).join('、')}の提案を取り込みます。全患者のアセスメント・看護計画・重点アセスメントに使われます。${errors.length ? `\n読めない行が${errors.length}行あります：${errors.slice(0, 3).join('／')}` : ''}`;
       if (typeof openDialog === 'function' && (await openDialog({ title: '注意機構の修正提案を取り込みますか？', message: msg, confirmLabel: '取り込む' })) !== true) return null;
@@ -752,4 +766,4 @@
       });
       ctxRenderProposalCount();
     }
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { ctxPersonProfile, CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage, CTX_BUILTIN_KNOWLEDGE, ctxLearnCandidates, ctxLearnText, ctxFeedbackOf, ctxSetFeedback });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { ctxRewrites, ctxPersonProfile, CTX_CONCEPTS, CTX_CAUSES, CTX_MEASURES, ctxParseProposals, ctxApplyProposals, ctxStoreProposals, ctxProposalGuideText, ctxImportProposalText, ctxFact, ctxConceptsOf, ctxAttend, ctxPickFact, ctxDedupe, ctxFactorsFor, ctxTrends, ctxDayOf, ctxProblemConcepts, ctxCurrentStage, CTX_BUILTIN_KNOWLEDGE, ctxLearnCandidates, ctxLearnText, ctxFeedbackOf, ctxSetFeedback });

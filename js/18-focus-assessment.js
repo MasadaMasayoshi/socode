@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.298'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.299'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -312,7 +312,9 @@
       if (kept.some(u => u.kind === 'change' && /軽くなっている|下がってきている|改善している|延びている|増えている|改善に向かっている/.test(u.text)) && !kept.some(u => u.kind === 'change' && /強くなっている|上がってきている|低下している|短くなっている|減っている|悪化/.test(u.text))) {
         for (let k = kept.length - 1; k >= 0; k--) if (/^経過とともに悪化している。$/.test(kept[k].text)) kept.splice(k, 1);
       }
-      return FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => focusTidy(u.text)));
+      // v.299: 並べた文を、文章の自然さの規則（js/23：接続語・語尾・二度目の引用・長い文・言い換え・学んだ文体）で整える
+      const ordered = FOCUS_ORDER.flatMap(k => kept.filter(u => u.kind === k).map(u => ({ text: focusTidy(u.text), kind: u.kind })));
+      return typeof natPolish === 'function' ? natPolish(ordered).map(focusTidy) : ordered.map(u => u.text);
     }
     // v.296: 欲求ごとに、その人の生活の背景（記録から取り出した項目）を一文にして、これからの看護との関係を述べる。
     // 前の文ですでに引いた記録は番号（O-5など）だけで指し、同じ内容を繰り返さない。
@@ -666,7 +668,7 @@
       focusFeedbackMeta = meta;
       if (!meta.length) return '';
       const val = m => m.keys.reduce((a, k) => a || (typeof ctxFeedbackOf === 'function' ? ctxFeedbackOf(k) : 0), 0);
-      const rows = meta.map((m, i) => `<li class="fa-fb-row"><span class="fa-fb-text">${escapeHtml(m.text)}</span><span class="fa-fb-btns"><button type="button" class="btn btn-ghost text-[11px] py-0${val(m) > 0 ? ' active' : ''}" title="合っている" onclick="focusFeedback(${i}, 1)">○</button><button type="button" class="btn btn-ghost text-[11px] py-0${val(m) < 0 ? ' active' : ''}" title="違う（以後この言い方・因果・観点を使わない）" onclick="focusFeedback(${i}, -1)">×</button></span></li>`).join('');
+      const rows = meta.map((m, i) => `<li class="fa-fb-row"><span class="fa-fb-text">${escapeHtml(m.text)}</span><span class="fa-fb-btns"><button type="button" class="btn btn-ghost text-[11px] py-0${val(m) > 0 ? ' active' : ''}" title="合っている" onclick="focusFeedback(${i}, 1)">○</button><button type="button" class="btn btn-ghost text-[11px] py-0${val(m) < 0 ? ' active' : ''}" title="違う（以後この言い方・因果・観点を使わない）" onclick="focusFeedback(${i}, -1)">×</button><button type="button" class="btn btn-ghost text-[11px] py-0" title="言い回しが不自然（直した文を入れると、同じ言い方を全患者で直す）" onclick="focusUnnatural(${i})">不自然</button></span></li>`).join('');
       return `<details class="fa-feedback mt-2"><summary class="text-[12px] text-[var(--ink-muted)] cursor-pointer">自動で作った文の評価（○×）　${meta.length}文</summary><p class="text-[11px] text-[var(--ink-muted)] my-1">×を押すと、その言い方・因果・観点・要因は、以後どの患者のアセスメントにも使いません（学習データ管理のバックアップに含まれます）。</p><ul class="flex flex-col gap-1">${rows}</ul></details>`;
     }
     window.focusFeedback = function(i, v) {
@@ -678,6 +680,26 @@
       applyFocusDraft(cp, focusSelectedNeed(cp));
       renderFocusAssessment();
       showToast(cur === v ? '評価を取り消しました' : v < 0 ? '×を記録しました。以後この文の作り方は使いません' : '○を記録しました', 'info');
+    };
+
+    // v.299: 「不自然」ボタン。直した文を入れると、変わった所を言い換えの規則にして全患者の文に使う（規則にできないときは修正依頼に添える）
+    window.focusUnnatural = async function(i) {
+      const m = focusFeedbackMeta[i];
+      if (!m || typeof openDialog !== 'function') return;
+      const v = await openDialog({ title: 'この文の言い回しを直す', message: '自然な言い方に直してください。変わった所が、どの患者にも当てはまる短い言い方なら、言い換えの規則として全患者の文に使います。直さずにOKを押すと、不自然な文として修正依頼に添えます。', inputValue: m.text, confirmLabel: '記録する' });
+      if (v === false || v === null || v === undefined) return;
+      const fixed = typeof v === 'string' ? v.trim() : m.text;
+      const rule = typeof natDiffRule === 'function' ? natDiffRule(m.text, fixed) : null;
+      if (typeof natAddFlag === 'function') { natAddFlag(m.text, fixed !== m.text ? fixed : ''); }
+      if (rule && typeof ctxStoreProposals === 'function') {
+        ctxStoreProposals([rule]);
+        try { const fl = natFlags(); const f = fl.find(x => x.sentence === String(m.text).slice(0, 200)); if (f) { f.rule = `${rule.from} → ${rule.to}`; localStorage.setItem('nursing_nat_flags', JSON.stringify(fl)); } } catch (e) { /* なし */ }
+        if (typeof ctxRenderProposalCount === 'function') ctxRenderProposalCount();
+      }
+      const cp = getCurrentPatient();
+      applyFocusDraft(cp, focusSelectedNeed(cp));
+      renderFocusAssessment();
+      showToast(rule ? `言い換えを記録しました（「${rule.from}」→「${rule.to}」）。全患者の文に使います` : '不自然な文として記録しました。修正依頼に添えます', 'info');
     };
 
     window.focusSelectNeed = function(id) { focusNeedId = Number(id); renderFocusAssessment(); };

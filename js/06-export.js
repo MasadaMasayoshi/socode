@@ -1,6 +1,6 @@
 // Japanese document exports. Preserve source/evidence distinctions and printable patient ownership.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['06'] = 'v.285'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['06'] = 'v.299'; // Version stamp (scripts/stamp-version.js)
     // ==========================================================================
 
     // ------------------------------------------------------------------------
@@ -1186,6 +1186,7 @@ ${ai ? `<div class="page-break"></div>${ai}` : ''}
         "D. Broken source text: also check records whose source text is itself broken (lines that start or end in the middle of a word, wrapped-cell fragments repeated from another line, dropped or substituted characters, OCR/PDF artifacts, mojibake, numbers split from their units or digits, unbalanced quotes/brackets), listed under 「壊れた文章の疑い」 below. For each, INFER the most likely original wording and show it as a labelled restoration candidate: 原文 (untouched) and 推定復元（推定・要確認）, with the basis and a confidence (高／中／低); write 確認不能 where nothing can be inferred. Never silently replace the source and never present a candidate as a fact or as a clinical finding; cards and exports keep the source wording. Fix the underlying extraction/joining rules (js/03, js/07) generically so that wrapped lines are rejoined or dropped as duplicates when a rule justifies it; do not hard-code the sample's words. Add generic tests with synthetic broken lines and counterexamples (lines that look broken but are complete entries).",
         "",
         (typeof ctxProposalGuideText === 'function' ? ctxProposalGuideText() : ""),
+        (typeof natFlagsText === 'function' ? natFlagsText() : ""),
         "4. Preserve: repair untouched automatic saved cards without replacing IDs, source text, S/O, assessments or care plans. Preserve manual edits, learned decisions and approved『タグ不要』/『理由を了承』decisions; a correction request may challenge them, but never overwrite silently.",
         "5. Verify: test fresh classification, existing saved data after reload and append classification with duplicate records, plus displayed judgments and exported text, on the actual corrected code. Use the attached failure and positive/counterexamples; never derive expected answers from app output or hide failures. Check stale saved results, learning and asset/cache versions.",
         "6. Finish: report changed files, cause, before/after behavior, tests and unresolved ambiguities. If publication is authorized, push the tested commit to GitHub and verify the deployed code; do not claim completion from local-only edits or unverified deployment.",
