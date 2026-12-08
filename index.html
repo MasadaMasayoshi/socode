@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>看護アセスメント支援システム</title>
 
-  <meta name="app-version" content="v.301">
-  <meta name="app-file-versions" content="01:v.262,02:v.262,03:v.283,04:v.262,05:v.289,06:v.299,07:v.283,08:v.292,09:v.225,10:v.227,11:v.282,12:v.301,13:v.255,14:v.210,15:v.301,16:v.241,17:v.248,18:v.300,19:v.290,20:v.300,21:v.300,22:v.300,23:v.300">
+  <meta name="app-version" content="v.302">
+  <meta name="app-file-versions" content="01:v.262,02:v.262,03:v.283,04:v.262,05:v.289,06:v.299,07:v.283,08:v.292,09:v.225,10:v.227,11:v.282,12:v.302,13:v.255,14:v.210,15:v.301,16:v.241,17:v.248,18:v.300,19:v.290,20:v.300,21:v.300,22:v.300,23:v.300">
 
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=2026-10-06.14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -641,6 +641,7 @@
           <button id="btn-import-ctx-proposals" class="btn btn-outline text-[11px] py-1" title="AIや評価者が「概念：」「因果：」「測定：」「否定：」の書式で書いた修正提案をコピーしてから押すと、注意機構に取り込みます（.txt は「読み込み」からも可）"><i class="fa-solid fa-paste"></i> 修正提案を貼り付け</button>
           <button id="btn-learn-ctx" class="btn btn-outline text-[11px] py-1" title="このブラウザの全患者の記録から、辞書にない語や、よく一緒に起きる問題の組を探し、注意機構の学習候補として示します（承認したものだけ取り込みます）"><i class="fa-solid fa-graduation-cap"></i> 記録から学習</button>
           <button id="btn-clear-ctx-proposals" class="btn btn-ghost text-[11px] py-1"><i class="fa-solid fa-rotate-left"></i> 提案を消す</button>
+          <button type="button" class="btn btn-outline text-[11px] py-1" onclick="openKnowledgeIndexSearch()" title="病名・症状・薬・検査などの名前で、サイトに収録している知識のタイトルを探します（本文に出てくる語は、その知識があることにはしません）"><i class="fa-solid fa-book"></i> 知識の索引で探す</button>
           <button id="btn-learn-style" class="btn btn-outline text-[11px] py-1" title="手本にしたいアセスメントの文章をコピーしてから押すと、語尾（〜と考える など）と接続語の使い方を学び、自動で作る文をその文体に合わせます。文の中身は保存しません"><i class="fa-solid fa-pen-nib"></i> お手本の文体を学ぶ</button>
           <button id="btn-reset-style" class="btn btn-ghost text-[11px] py-1">文体を消す</button>
           <span id="ctx-proposal-count" class="text-[11px] text-[var(--ink-muted)]"></span>
@@ -1375,7 +1376,7 @@
   <script src="js/09-board.js?v=v.225"></script>
   <script src="js/10-reference-page-and-startup.js?v=v.227"></script>
   <script src="js/11-own-assessment.js?v=v.282"></script>
-  <script src="js/12-missing-checks-and-care-plan.js?v=v.301"></script>
+  <script src="js/12-missing-checks-and-care-plan.js?v=v.302"></script>
   <script src="js/13-compare-and-report.js?v=v.255"></script>
   <script src="js/14-drug-reference.js?v=v.210"></script>
   <script src="js/15-relation-map.js?v=v.301"></script>

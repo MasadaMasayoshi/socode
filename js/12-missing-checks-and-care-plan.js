@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.301'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.302'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3978,6 +3978,63 @@
     }
     // How much the app already knows about a term: tag hints, relation-map mechanisms and symptom-need rows that touch it. Very little is treated like nothing.
     const KR_THIN = 2;
+    // v.302: 知識の索引。サイトに収録している知識の「タイトル」だけを集め、知識があるかどうかをタイトルで照合する。
+    // 本文（観察項目・説明・関連図のつながりの語）は照合に使わない：COPD の行の本文に「肺炎を合併しやすい」とあっても、
+    // 肺炎の知識があることにはしない。タイトルの括弧の中（補足の説明）も照合に使わない。
+    function knowledgeIndex() {
+      const out = [];
+      const add = (title, kind, source, key = '') => { const t = String(title || '').normalize('NFKC').trim(); if (t) out.push({ title: t, kind, source, key }); };
+      if (typeof CARE_PLAN_KNOWLEDGE !== 'undefined') CARE_PLAN_KNOWLEDGE.forEach(r => add(r.label, '看護計画の知識', 'js/12 CARE_PLAN_KNOWLEDGE', r.key));
+      if (typeof RM_PROBLEM_NOTES !== 'undefined') Object.keys(RM_PROBLEM_NOTES).forEach(k => add(k, '看護問題（関連図の説明）', 'js/15 RM_PROBLEM_NOTES'));
+      if (typeof CR_TOPICS !== 'undefined') CR_TOPICS.forEach(t => add(t.label, '看護問題の推論', 'js/20 CR_TOPICS', t.id));
+      if (typeof AP_DISEASE_VIEWS !== 'undefined') AP_DISEASE_VIEWS.forEach(d => add(d.name, '疾患ごとの観点', 'js/22 AP_DISEASE_VIEWS'));
+      if (typeof DRUG_REFERENCE !== 'undefined') DRUG_REFERENCE.forEach(d => add(`${d.name}${(d.brands || []).length ? `（${d.brands.join('・')}）` : ''}`, '薬剤', 'js/14 DRUG_REFERENCE', d.id));
+      if (typeof DRUG_CLASS_OBSERVATION !== 'undefined') DRUG_CLASS_OBSERVATION.forEach(c => add(c[0], '薬効分類の観察', 'js/12 DRUG_CLASS_OBSERVATION'));
+      if (typeof LAB_STANDARDS !== 'undefined') Object.keys(LAB_STANDARDS).forEach(k => add(k, '検査値', 'js/08 LAB_STANDARDS'));
+      if (typeof LAB_REFERENCE_TABLE !== 'undefined') LAB_REFERENCE_TABLE.forEach(l => add(l.key, '検査値（年齢・性別・病態の読み方）', 'js/12 LAB_REFERENCE_TABLE'));
+      if (typeof CTX_CONCEPTS !== 'undefined') CTX_CONCEPTS.forEach(c => add(c.label, '概念（注意機構）', 'js/21 CTX_CONCEPTS', c.key));
+      return out.map(knowledgeIndexEntry);
+    }
+    // タイトルの主題：括弧の中を除き、「・」「／」で並べた主題に分ける（薬剤は括弧の中の商品名も、その薬の名前として使う）
+    function knowledgeIndexEntry(e) {
+        const head = e.title.replace(/[（(][^）)]*[）)]/g, '').trim();
+        const brands = e.kind === '薬剤' ? ((e.title.match(/[（(]([^）)]*)[）)]/) || [])[1] || '').split('・') : [];
+        e.head = head;
+        e.terms = [...new Set([head, ...head.split(/[・／\/、,]/), ...brands].map(x => x.trim()).filter(x => x.length >= 2))];
+      return e;
+    }
+    // 索引でタイトルを探す。完全に一致（exact）、タイトルの主題に含まれる（in-title）、探した語がタイトルの主題を含む（broader）の順に返す。
+    function knowledgeIndexFind(term, index) {
+      const q = String(term || '').normalize('NFKC').replace(/\s+/g, '').replace(/[（(][^）)]*[）)]/g, '');
+      if (q.length < 2) return [];
+      const idx = index || knowledgeIndex();
+      const hits = [];
+      idx.forEach(e => {
+        let how = '';
+        if (e.terms.some(t => t === q)) how = 'exact';
+        else if (e.terms.some(t => t.includes(q))) how = 'in-title';
+        // 探した語が、タイトルの主題を含む（「誤嚥性肺炎」に対する「肺炎」）。2字の主題は語の終わりにあるときだけ（種類を表す言い方）
+        else if (e.terms.some(t => (t.length >= 3 && q.includes(t)) || (t.length === 2 && q.endsWith(t)))) how = 'broader';
+        if (how) hits.push({ ...e, how });
+      });
+      const rank = { exact: 0, 'in-title': 1, broader: 2 };
+      return hits.sort((a, b) => rank[a.how] - rank[b.how]);
+    }
+    // 索引を文章にする（docs/knowledge-index.md と同じ形。画面の「知識の索引」でも使う）
+    function knowledgeIndexText(index) {
+      const idx = index || knowledgeIndex();
+      const kinds = [...new Set(idx.map(e => e.kind))];
+      return [`# 知識の索引（タイトルだけ）`, '', `このサイトに収録している知識のタイトルの一覧（${idx.length}件）。知識があるかどうかは、このタイトルだけで照合する。本文（観察項目・説明・関連図のつながり）に出てくる語は、その知識があることにはしない（例：COPD の行に「肺炎を合併しやすい」とあっても、肺炎の知識があることにはしない）。タイトルの括弧の中は補足の説明で、照合には使わない（薬剤の括弧の中は商品名で、その薬の名前として照合に使う）。`, '',
+        ...kinds.flatMap(k => { const list = idx.filter(e => e.kind === k); return [`## ${k}（${list.length}件・${list[0].source}）`, '', ...list.map(e => `- ${e.title}`), '']; })].join('\n');
+    }
+    window.openKnowledgeIndexSearch = async function() {
+      if (typeof openDialog !== 'function') return;
+      const q = await openDialog({ title: '知識の索引で探す', message: '病名・症状・薬・検査・看護問題などの名前を入れてください。サイトに収録している知識のタイトルだけを照合します（本文に出てくる語は、その知識があることにはしません）。', inputValue: '', placeholder: '例：肺炎', confirmLabel: '探す' });
+      if (!q || q === true) return;
+      const hits = knowledgeIndexFind(q);
+      const how = { exact: '一致', 'in-title': 'タイトルの一部', broader: '探した語の一部がタイトル' };
+      await openDialog({ title: hits.length ? `「${q}」の知識（${hits.length}件）` : `「${q}」の知識は収録されていません`, message: hits.length ? hits.slice(0, 30).map(h => `・${h.title}（${h.kind}／${how[h.how]}）`).join('\n') + (hits.length > 30 ? `\nほか${hits.length - 30}件` : '') : 'タイトルに見つかりませんでした。知識リクエストで追加を依頼できます。', confirmLabel: '閉じる' });
+    };
     function krCoverage(term) {
       const t = String(term || '').normalize('NFKC');
       const hints = typeof DIAGNOSIS_TAG_HINTS !== 'undefined' ? DIAGNOSIS_TAG_HINTS.filter(h => h.pattern.test(t)).length : 0;
@@ -4025,9 +4082,13 @@
       // Diagnoses: what the rules, care plan and relation map need to know about each one.
       const dxList = [];
       items.filter(i => /^(?:診断|診断名|病名|既往歴)$/.test(i.fieldLabel || '')).forEach(i => krDiagnosisCandidates(i.fieldLabel, i.text).map(x => x.replace(/[()（）].*$/, '').replace(/^\d{1,3}歳\s*/, '').trim()).filter(x => x.length >= 2 && x.length <= 20 && !/(?:なし|無し|ない|あり|中|ため|いる|ます|です)$/.test(x) && !/指摘|されて|していた|ている|^[のにをがはで]|を.|たが$|が$/.test(x)).forEach(d => dxList.push({ d, i })));
+      const kIndex = knowledgeIndex();
       dxList.forEach(({ d, i }) => {
+        // v.302: 知識があるかは、索引のタイトルだけで照合する（本文に出てくるだけの病名は「知識なし」として依頼する）
+        const kHits = knowledgeIndexFind(d, kIndex), kOwn = kHits.filter(h => h.how !== 'broader'), kWide = kHits.filter(h => h.how === 'broader');
+        if (!kOwn.length) add('tag', 'diagnosis-missing', d, `「${d}」の知識がサイトに収録されていません（知識の索引のタイトルに見つかりません。ほかの知識の本文に出てくるだけでは、収録とみなしません${kWide.length ? `。より広いタイトルの知識（${[...new Set(kWide.map(h => h.head))].slice(0, 3).join('、')}）はあります` : ''}）。この疾患の看護で観察すること・援助・説明（OP・TP・EP）、関係するヘンダーソンの14項目（番号と理由）、病態の流れ（原因→体の変化→症状・合併症）を教えてください。`, ctxOf(i));
         const cov = krCoverage(d);
-        if (cov.hints > 0 && cov.total <= KR_THIN) add('tag', 'thin-diagnosis', d, `「${d}」について登録済みの知識が少なめです（項目の目安 ${cov.hints}件・関連図の仕組み ${cov.bridges}件・症状の対応 ${cov.symptoms}件）。看護で注目する項目、典型的な症状・合併症・治療とその副作用、関連図でつなげる仕組みを補ってください。`, ctxOf(i));
+        if (cov.hints > 0 && cov.total <= KR_THIN && kOwn.length) add('tag', 'thin-diagnosis', d, `「${d}」について登録済みの知識が少なめです（項目の目安 ${cov.hints}件・関連図の仕組み ${cov.bridges}件・症状の対応 ${cov.symptoms}件）。看護で注目する項目、典型的な症状・合併症・治療とその副作用、関連図でつなげる仕組みを補ってください。`, ctxOf(i));
         if (!DIAGNOSIS_TAG_HINTS.some(h => h.pattern.test(d))) add('tag', 'diagnosis', d, `「${d}」で看護が注目する14項目（番号）と、よく見られる症状・検査所見を教えてください。`, ctxOf(i));
         if (mapText && !mapText.includes(d.slice(0, 4))) add('map', 'map-diagnosis', d, `関連図に「${d}」がありません。この疾患の病態（原因→体の変化→症状）と、起こりうる合併症・看護問題へのつながりを教えてください。`, ctxOf(i));
       });
@@ -4064,7 +4125,7 @@
       return reqs.sort((a, b) => order[a.purpose] - order[b.purpose] || b.count - a.count).slice(0, 50);
     }
     // One entry per term: several kinds of need for the same term are merged into a single compact line so the file stays short.
-    const KR_ASPECT = { term: '14項目のどれに関係するか（番号・理由）と観察点', symptom: '14項目のどれに関係するか（番号・理由）と観察点', diagnosis: '注目する14項目・典型症状・検査所見', 'thin-diagnosis': '登録済みの知識を補う：注目項目・合併症・治療と副作用', 'map-diagnosis': '病態（原因→体の変化→症状）・合併症・看護問題への流れ', 'map-drug': '作用・主な副作用・観察点', drug: '薬の種類・作用・主な副作用・観察点', mechanism: '原因→途中の変化→結果、患者で確認すべき情報', 'thin-problem': '原因→途中の変化→結果、関連図に足す要因', 'plan-missing': '目標の目安とOP・TP・EPの要点', unknown_term: '標準用語として特定できない語（置き換えず、原文と前後の文脈を人が確認）' };
+    const KR_ASPECT = { term: '14項目のどれに関係するか（番号・理由）と観察点', symptom: '14項目のどれに関係するか（番号・理由）と観察点', diagnosis: '注目する14項目・典型症状・検査所見', 'thin-diagnosis': '登録済みの知識を補う：注目項目・合併症・治療と副作用', 'diagnosis-missing': '収録されていない知識：OP・TP・EP、14項目、病態の流れ', 'map-diagnosis': '病態（原因→体の変化→症状）・合併症・看護問題への流れ', 'map-drug': '作用・主な副作用・観察点', drug: '薬の種類・作用・主な副作用・観察点', mechanism: '原因→途中の変化→結果、患者で確認すべき情報', 'thin-problem': '原因→途中の変化→結果、関連図に足す要因', 'plan-missing': '目標の目安とOP・TP・EPの要点', unknown_term: '標準用語として特定できない語（置き換えず、原文と前後の文脈を人が確認）' };
     function krAspect(r) {
       if (r.kind === 'plan-section') { const m = /の ([OPTE・]+) が空/.exec(r.question); return `${m ? m[1] : ''}が空：一般的な内容と根拠`; }
       return KR_ASPECT[r.kind] || '看護での意味と観察点';
@@ -5348,7 +5409,7 @@ if (typeof module !== 'undefined' && module.exports) {
     carePlanInlineNotes, captureCarePlanEvidence, carePlanEvidenceChanges, refreshCarePlanEvidence, CARE_PLAN_SECTIONS, carePlanList, createCarePlan, getCarePlan, updateCarePlan, deleteCarePlan, moveCarePlan, carePlanLinesToList,
     addCareRecord, updateCareRecord, deleteCareRecord, parseCarePlanText, buildMissingInfoText, importCarePlans, guessPlanNeeds, buildCarePlansText, carePlanCardHtml,
     cpModelFor, CP_REVIEW_ITEMS, CP_DOMAINS, cpDomainOf, collapseVitalCards, collapseLabCards,
-    globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
+    globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
     cpEducationLines, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
   });
 }

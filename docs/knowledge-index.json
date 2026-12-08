@@ -1,0 +1,7915 @@
+[
+ {
+  "title": "関節痛",
+  "head": "関節痛",
+  "terms": [
+   "関節痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "arthralgia"
+ },
+ {
+  "title": "脱毛",
+  "head": "脱毛",
+  "terms": [
+   "脱毛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "alopecia"
+ },
+ {
+  "title": "光線過敏症",
+  "head": "光線過敏症",
+  "terms": [
+   "光線過敏症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "photosensitivity"
+ },
+ {
+  "title": "凍瘡様紅斑",
+  "head": "凍瘡様紅斑",
+  "terms": [
+   "凍瘡様紅斑"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "chilblain"
+ },
+ {
+  "title": "レイノー現象",
+  "head": "レイノー現象",
+  "terms": [
+   "レイノー現象"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "raynaud"
+ },
+ {
+  "title": "ループス腎炎",
+  "head": "ループス腎炎",
+  "terms": [
+   "ループス腎炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nephritis"
+ },
+ {
+  "title": "出血傾向・出血",
+  "head": "出血傾向・出血",
+  "terms": [
+   "出血傾向・出血",
+   "出血傾向",
+   "出血"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "bleeding"
+ },
+ {
+  "title": "貧血",
+  "head": "貧血",
+  "terms": [
+   "貧血"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "anemia"
+ },
+ {
+  "title": "息切れ",
+  "head": "息切れ",
+  "terms": [
+   "息切れ"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dyspnea"
+ },
+ {
+  "title": "胸膜炎",
+  "head": "胸膜炎",
+  "terms": [
+   "胸膜炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pleuritis"
+ },
+ {
+  "title": "心外膜炎",
+  "head": "心外膜炎",
+  "terms": [
+   "心外膜炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pericarditis"
+ },
+ {
+  "title": "神経症状",
+  "head": "神経症状",
+  "terms": [
+   "神経症状"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "neuro"
+ },
+ {
+  "title": "頭痛",
+  "head": "頭痛",
+  "terms": [
+   "頭痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "headache"
+ },
+ {
+  "title": "蝶形紅斑・円板状皮疹",
+  "head": "蝶形紅斑・円板状皮疹",
+  "terms": [
+   "蝶形紅斑・円板状皮疹",
+   "蝶形紅斑",
+   "円板状皮疹"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "rash"
+ },
+ {
+  "title": "筋肉痛",
+  "head": "筋肉痛",
+  "terms": [
+   "筋肉痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "myalgia"
+ },
+ {
+  "title": "感染リスク",
+  "head": "感染リスク",
+  "terms": [
+   "感染リスク"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "infection"
+ },
+ {
+  "title": "抗リン脂質抗体・血栓",
+  "head": "抗リン脂質抗体・血栓",
+  "terms": [
+   "抗リン脂質抗体・血栓",
+   "抗リン脂質抗体",
+   "血栓"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "aps"
+ },
+ {
+  "title": "硬膜外カテーテル抜去",
+  "head": "硬膜外カテーテル抜去",
+  "terms": [
+   "硬膜外カテーテル抜去"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "epidural-removal"
+ },
+ {
+  "title": "フルマリン(フロモキセフ)",
+  "head": "フルマリン",
+  "terms": [
+   "フルマリン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "flomoxef"
+ },
+ {
+  "title": "オキシコドン",
+  "head": "オキシコドン",
+  "terms": [
+   "オキシコドン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "oxycodone"
+ },
+ {
+  "title": "インスリン",
+  "head": "インスリン",
+  "terms": [
+   "インスリン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "insulin"
+ },
+ {
+  "title": "糖尿病",
+  "head": "糖尿病",
+  "terms": [
+   "糖尿病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "diabetes"
+ },
+ {
+  "title": "手術創の発赤(感染評価)",
+  "head": "手術創の発赤",
+  "terms": [
+   "手術創の発赤"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "wound-redness"
+ },
+ {
+  "title": "鈍痛・突出痛",
+  "head": "鈍痛・突出痛",
+  "terms": [
+   "鈍痛・突出痛",
+   "鈍痛",
+   "突出痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dull-pain"
+ },
+ {
+  "title": "胃切除後",
+  "head": "胃切除後",
+  "terms": [
+   "胃切除後"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gastrectomy"
+ },
+ {
+  "title": "結腸がん(術後)",
+  "head": "結腸がん",
+  "terms": [
+   "結腸がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sigmoid"
+ },
+ {
+  "title": "大腿骨近位部骨折",
+  "head": "大腿骨近位部骨折",
+  "terms": [
+   "大腿骨近位部骨折"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "femoral-neck"
+ },
+ {
+  "title": "膵頭部がん",
+  "head": "膵頭部がん",
+  "terms": [
+   "膵頭部がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pancreatic-head"
+ },
+ {
+  "title": "子宮筋腫(過多月経)",
+  "head": "子宮筋腫",
+  "terms": [
+   "子宮筋腫"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "fibroid"
+ },
+ {
+  "title": "高血圧症",
+  "head": "高血圧症",
+  "terms": [
+   "高血圧症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypertension"
+ },
+ {
+  "title": "脂質異常症",
+  "head": "脂質異常症",
+  "terms": [
+   "脂質異常症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dyslipidemia"
+ },
+ {
+  "title": "白内障手術",
+  "head": "白内障手術",
+  "terms": [
+   "白内障手術"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cataract"
+ },
+ {
+  "title": "肝転移",
+  "head": "肝転移",
+  "terms": [
+   "肝転移"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "liver-meta"
+ },
+ {
+  "title": "腹膜播種",
+  "head": "腹膜播種",
+  "terms": [
+   "腹膜播種"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "peritoneal"
+ },
+ {
+  "title": "陳旧性心筋梗塞",
+  "head": "陳旧性心筋梗塞",
+  "terms": [
+   "陳旧性心筋梗塞"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "old-mi"
+ },
+ {
+  "title": "急性期術後合併症(無気肺・肺炎・SSI・イレウス・せん妄・DVT/PE)",
+  "head": "急性期術後合併症",
+  "terms": [
+   "急性期術後合併症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "postop-complication"
+ },
+ {
+  "title": "心不全",
+  "head": "心不全",
+  "terms": [
+   "心不全"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "heart-failure"
+ },
+ {
+  "title": "COPD",
+  "head": "COPD",
+  "terms": [
+   "COPD"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "copd"
+ },
+ {
+  "title": "慢性腎臓病",
+  "head": "慢性腎臓病",
+  "terms": [
+   "慢性腎臓病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ckd"
+ },
+ {
+  "title": "脳卒中",
+  "head": "脳卒中",
+  "terms": [
+   "脳卒中"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "stroke"
+ },
+ {
+  "title": "パーキンソン病",
+  "head": "パーキンソン病",
+  "terms": [
+   "パーキンソン病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "parkinson"
+ },
+ {
+  "title": "がんに伴う倦怠感・悪液質",
+  "head": "がんに伴う倦怠感・悪液質",
+  "terms": [
+   "がんに伴う倦怠感・悪液質",
+   "がんに伴う倦怠感",
+   "悪液質"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cancer-fatigue"
+ },
+ {
+  "title": "オピオイド使用時の副作用セット",
+  "head": "オピオイド使用時の副作用セット",
+  "terms": [
+   "オピオイド使用時の副作用セット"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "opioid-set"
+ },
+ {
+  "title": "高齢者の薬剤・転倒・せん妄",
+  "head": "高齢者の薬剤・転倒・せん妄",
+  "terms": [
+   "高齢者の薬剤・転倒・せん妄",
+   "高齢者の薬剤",
+   "転倒",
+   "せん妄"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "geriatric-drug"
+ },
+ {
+  "title": "小児喘息",
+  "head": "小児喘息",
+  "terms": [
+   "小児喘息"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pediatric-asthma"
+ },
+ {
+  "title": "精神状態の看護(症状から診断名を逆推定しない)",
+  "head": "精神状態の看護",
+  "terms": [
+   "精神状態の看護"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "psychiatric"
+ },
+ {
+  "title": "薬の分類(薬剤→作用→有害事象→観察)",
+  "head": "薬の分類",
+  "terms": [
+   "薬の分類"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "drug-class"
+ },
+ {
+  "title": "活動耐性低下",
+  "head": "活動耐性低下",
+  "terms": [
+   "活動耐性低下"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "activity-intolerance"
+ },
+ {
+  "title": "感染リスク(一般)",
+  "head": "感染リスク",
+  "terms": [
+   "感染リスク"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "infection-general"
+ },
+ {
+  "title": "転倒リスク",
+  "head": "転倒リスク",
+  "terms": [
+   "転倒リスク"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "fall-risk"
+ },
+ {
+  "title": "褥瘡リスク",
+  "head": "褥瘡リスク",
+  "terms": [
+   "褥瘡リスク"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pressure-injury"
+ },
+ {
+  "title": "栄養摂取不足",
+  "head": "栄養摂取不足",
+  "terms": [
+   "栄養摂取不足"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nutrition-deficit"
+ },
+ {
+  "title": "排尿障害",
+  "head": "排尿障害",
+  "terms": [
+   "排尿障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "urinary-disorder"
+ },
+ {
+  "title": "疼痛(一般)",
+  "head": "疼痛",
+  "terms": [
+   "疼痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pain-general"
+ },
+ {
+  "title": "不安",
+  "head": "不安",
+  "terms": [
+   "不安"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "anxiety"
+ },
+ {
+  "title": "周術期の時期(出来事ごとの観察)",
+  "head": "周術期の時期",
+  "terms": [
+   "周術期の時期"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "periop-timeline"
+ },
+ {
+  "title": "急性中耳炎",
+  "head": "急性中耳炎",
+  "terms": [
+   "急性中耳炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "otitis-media-acute"
+ },
+ {
+  "title": "インスリン皮下注射(手技)",
+  "head": "インスリン皮下注射",
+  "terms": [
+   "インスリン皮下注射"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "insulin-injection-technique"
+ },
+ {
+  "title": "セルフケア(自己管理が必要な慢性疾患)",
+  "head": "セルフケア",
+  "terms": [
+   "セルフケア"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "self-care-chronic"
+ },
+ {
+  "title": "診断名の説明と理解",
+  "head": "診断名の説明と理解",
+  "terms": [
+   "診断名の説明と理解"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "diagnosis-explained"
+ },
+ {
+  "title": "在宅療法(退院後の自宅での治療・管理)",
+  "head": "在宅療法",
+  "terms": [
+   "在宅療法"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "home-therapy"
+ },
+ {
+  "title": "嘔吐下痢症(ウイルス性胃腸炎)",
+  "head": "嘔吐下痢症",
+  "terms": [
+   "嘔吐下痢症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "viral-gastroenteritis"
+ },
+ {
+  "title": "インスリン療法",
+  "head": "インスリン療法",
+  "terms": [
+   "インスリン療法"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "insulin-therapy"
+ },
+ {
+  "title": "糖尿病性ケトアシドーシス(DKA)",
+  "head": "糖尿病性ケトアシドーシス",
+  "terms": [
+   "糖尿病性ケトアシドーシス"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dka"
+ },
+ {
+  "title": "血糖自己測定",
+  "head": "血糖自己測定",
+  "terms": [
+   "血糖自己測定"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "smbg"
+ },
+ {
+  "title": "入院予定(小児の生活・家族への影響)",
+  "head": "入院予定",
+  "terms": [
+   "入院予定"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "admission-plan-child"
+ },
+ {
+  "title": "検査(目的・侵襲・前処置で分類)",
+  "head": "検査",
+  "terms": [
+   "検査"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "exam-child"
+ },
+ {
+  "title": "睡眠パターン混乱(かゆみによる睡眠の妨げ)",
+  "head": "睡眠パターン混乱",
+  "terms": [
+   "睡眠パターン混乱"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pruritus-sleep"
+ },
+ {
+  "title": "川崎病の心合併症(冠動脈病変)のリスク",
+  "head": "川崎病の心合併症のリスク",
+  "terms": [
+   "川崎病の心合併症のリスク"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "kawasaki-cardiac"
+ },
+ {
+  "title": "IVIG・アスピリン治療後の服薬安全と予防接種",
+  "head": "IVIG・アスピリン治療後の服薬安全と予防接種",
+  "terms": [
+   "IVIG・アスピリン治療後の服薬安全と予防接種",
+   "IVIG",
+   "アスピリン治療後の服薬安全と予防接種"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "kawasaki-med-safety"
+ },
+ {
+  "title": "消化器手術後の経過(時期別の観察)",
+  "head": "消化器手術後の経過",
+  "terms": [
+   "消化器手術後の経過"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "postop-gi-course"
+ },
+ {
+  "title": "胃切除後の食事とダンピング症候群",
+  "head": "胃切除後の食事とダンピング症候群",
+  "terms": [
+   "胃切除後の食事とダンピング症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "postop-dumping"
+ },
+ {
+  "title": "産褥期の正常な経過と逸脱の観察",
+  "head": "産褥期の正常な経過と逸脱の観察",
+  "terms": [
+   "産褥期の正常な経過と逸脱の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "puerperal-course"
+ },
+ {
+  "title": "新生児の早期経過(体重・黄疸・哺乳)",
+  "head": "新生児の早期経過",
+  "terms": [
+   "新生児の早期経過"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "newborn-early-course"
+ },
+ {
+  "title": "産後の気分・不安のスクリーニングと支援",
+  "head": "産後の気分・不安のスクリーニングと支援",
+  "terms": [
+   "産後の気分・不安のスクリーニングと支援",
+   "産後の気分",
+   "不安のスクリーニングと支援"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "postpartum-mental"
+ },
+ {
+  "title": "年齢帯ごとの発達段階と看護の視点",
+  "head": "年齢帯ごとの発達段階と看護の視点",
+  "terms": [
+   "年齢帯ごとの発達段階と看護の視点"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "development-stage"
+ },
+ {
+  "title": "慢性疾患と生活の両立(セルフマネジメント)",
+  "head": "慢性疾患と生活の両立",
+  "terms": [
+   "慢性疾患と生活の両立"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "chronic-life-balance"
+ },
+ {
+  "title": "検査値の基準範囲の使い方(年齢・性別・病態・薬剤)",
+  "head": "検査値の基準範囲の使い方",
+  "terms": [
+   "検査値の基準範囲の使い方"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lab-reference-scope"
+ },
+ {
+  "title": "急性冠症候群(心筋梗塞)",
+  "head": "急性冠症候群",
+  "terms": [
+   "急性冠症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "mi"
+ },
+ {
+  "title": "狭心症",
+  "head": "狭心症",
+  "terms": [
+   "狭心症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "angina"
+ },
+ {
+  "title": "心房細動",
+  "head": "心房細動",
+  "terms": [
+   "心房細動"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "af"
+ },
+ {
+  "title": "大動脈解離",
+  "head": "大動脈解離",
+  "terms": [
+   "大動脈解離"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "aortic-dissection"
+ },
+ {
+  "title": "下肢閉塞性動脈硬化症(末梢動脈疾患)",
+  "head": "下肢閉塞性動脈硬化症",
+  "terms": [
+   "下肢閉塞性動脈硬化症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pad"
+ },
+ {
+  "title": "深部静脈血栓症",
+  "head": "深部静脈血栓症",
+  "terms": [
+   "深部静脈血栓症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dvt"
+ },
+ {
+  "title": "気管支喘息(成人)",
+  "head": "気管支喘息",
+  "terms": [
+   "気管支喘息"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "asthma-adult"
+ },
+ {
+  "title": "肺がん",
+  "head": "肺がん",
+  "terms": [
+   "肺がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lung-cancer"
+ },
+ {
+  "title": "気胸",
+  "head": "気胸",
+  "terms": [
+   "気胸"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pneumothorax"
+ },
+ {
+  "title": "肺結核",
+  "head": "肺結核",
+  "terms": [
+   "肺結核"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "tb"
+ },
+ {
+  "title": "睡眠時無呼吸症候群",
+  "head": "睡眠時無呼吸症候群",
+  "terms": [
+   "睡眠時無呼吸症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sas"
+ },
+ {
+  "title": "胃がん",
+  "head": "胃がん",
+  "terms": [
+   "胃がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gastric-cancer"
+ },
+ {
+  "title": "肝硬変",
+  "head": "肝硬変",
+  "terms": [
+   "肝硬変"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cirrhosis"
+ },
+ {
+  "title": "肝細胞がん",
+  "head": "肝細胞がん",
+  "terms": [
+   "肝細胞がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hcc"
+ },
+ {
+  "title": "胆石症",
+  "head": "胆石症",
+  "terms": [
+   "胆石症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cholelithiasis"
+ },
+ {
+  "title": "急性膵炎",
+  "head": "急性膵炎",
+  "terms": [
+   "急性膵炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pancreatitis"
+ },
+ {
+  "title": "炎症性腸疾患(潰瘍性大腸炎・クローン病)",
+  "head": "炎症性腸疾患",
+  "terms": [
+   "炎症性腸疾患"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ibd"
+ },
+ {
+  "title": "イレウス(腸閉塞)",
+  "head": "イレウス",
+  "terms": [
+   "イレウス"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ileus"
+ },
+ {
+  "title": "虫垂炎",
+  "head": "虫垂炎",
+  "terms": [
+   "虫垂炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "appendicitis"
+ },
+ {
+  "title": "甲状腺機能亢進症",
+  "head": "甲状腺機能亢進症",
+  "terms": [
+   "甲状腺機能亢進症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hyperthyroid"
+ },
+ {
+  "title": "甲状腺機能低下症",
+  "head": "甲状腺機能低下症",
+  "terms": [
+   "甲状腺機能低下症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypothyroid"
+ },
+ {
+  "title": "クッシング症候群",
+  "head": "クッシング症候群",
+  "terms": [
+   "クッシング症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cushing"
+ },
+ {
+  "title": "痛風",
+  "head": "痛風",
+  "terms": [
+   "痛風"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gout"
+ },
+ {
+  "title": "血液透析",
+  "head": "血液透析",
+  "terms": [
+   "血液透析"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hemodialysis"
+ },
+ {
+  "title": "ネフローゼ症候群",
+  "head": "ネフローゼ症候群",
+  "terms": [
+   "ネフローゼ症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nephrotic"
+ },
+ {
+  "title": "前立腺肥大症",
+  "head": "前立腺肥大症",
+  "terms": [
+   "前立腺肥大症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "bph"
+ },
+ {
+  "title": "前立腺がん",
+  "head": "前立腺がん",
+  "terms": [
+   "前立腺がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "prostate-cancer"
+ },
+ {
+  "title": "膀胱がん",
+  "head": "膀胱がん",
+  "terms": [
+   "膀胱がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "bladder-cancer"
+ },
+ {
+  "title": "くも膜下出血",
+  "head": "くも膜下出血",
+  "terms": [
+   "くも膜下出血"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sah"
+ },
+ {
+  "title": "てんかん",
+  "head": "てんかん",
+  "terms": [
+   "てんかん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "epilepsy"
+ },
+ {
+  "title": "筋萎縮性側索硬化症(ALS)",
+  "head": "筋萎縮性側索硬化症",
+  "terms": [
+   "筋萎縮性側索硬化症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "als"
+ },
+ {
+  "title": "多発性硬化症",
+  "head": "多発性硬化症",
+  "terms": [
+   "多発性硬化症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ms"
+ },
+ {
+  "title": "双極性障害(双極症)",
+  "head": "双極性障害",
+  "terms": [
+   "双極性障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "bipolar"
+ },
+ {
+  "title": "摂食障害(摂食症)",
+  "head": "摂食障害",
+  "terms": [
+   "摂食障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "eating-disorder"
+ },
+ {
+  "title": "変形性膝関節症",
+  "head": "変形性膝関節症",
+  "terms": [
+   "変形性膝関節症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "oa-knee"
+ },
+ {
+  "title": "関節リウマチ",
+  "head": "関節リウマチ",
+  "terms": [
+   "関節リウマチ"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ra"
+ },
+ {
+  "title": "脊柱管狭窄症",
+  "head": "脊柱管狭窄症",
+  "terms": [
+   "脊柱管狭窄症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lss"
+ },
+ {
+  "title": "骨粗鬆症",
+  "head": "骨粗鬆症",
+  "terms": [
+   "骨粗鬆症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "osteoporosis"
+ },
+ {
+  "title": "人工関節置換術",
+  "head": "人工関節置換術",
+  "terms": [
+   "人工関節置換術"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "joint-replacement"
+ },
+ {
+  "title": "白血病",
+  "head": "白血病",
+  "terms": [
+   "白血病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "leukemia"
+ },
+ {
+  "title": "悪性リンパ腫",
+  "head": "悪性リンパ腫",
+  "terms": [
+   "悪性リンパ腫"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lymphoma"
+ },
+ {
+  "title": "乳がん",
+  "head": "乳がん",
+  "terms": [
+   "乳がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "breast-cancer"
+ },
+ {
+  "title": "緩和ケア",
+  "head": "緩和ケア",
+  "terms": [
+   "緩和ケア"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "palliative"
+ },
+ {
+  "title": "化学療法(抗がん薬治療)",
+  "head": "化学療法",
+  "terms": [
+   "化学療法"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "chemo"
+ },
+ {
+  "title": "放射線療法",
+  "head": "放射線療法",
+  "terms": [
+   "放射線療法"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "radiation"
+ },
+ {
+  "title": "敗血症",
+  "head": "敗血症",
+  "terms": [
+   "敗血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sepsis"
+ },
+ {
+  "title": "膠原病(全身性エリテマトーデスなど)",
+  "head": "膠原病",
+  "terms": [
+   "膠原病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ctd"
+ },
+ {
+  "title": "帯状疱疹",
+  "head": "帯状疱疹",
+  "terms": [
+   "帯状疱疹"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "zoster"
+ },
+ {
+  "title": "先天性心疾患",
+  "head": "先天性心疾患",
+  "terms": [
+   "先天性心疾患"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "congenital-heart"
+ },
+ {
+  "title": "熱性けいれん(熱性発作)",
+  "head": "熱性けいれん",
+  "terms": [
+   "熱性けいれん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "febrile-seizure"
+ },
+ {
+  "title": "川崎病",
+  "head": "川崎病",
+  "terms": [
+   "川崎病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "kawasaki"
+ },
+ {
+  "title": "産褥",
+  "head": "産褥",
+  "terms": [
+   "産褥"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "puerperium"
+ },
+ {
+  "title": "帝王切開",
+  "head": "帝王切開",
+  "terms": [
+   "帝王切開"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cesarean"
+ },
+ {
+  "title": "切迫早産",
+  "head": "切迫早産",
+  "terms": [
+   "切迫早産"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "threatened-preterm"
+ },
+ {
+  "title": "子宮がん",
+  "head": "子宮がん",
+  "terms": [
+   "子宮がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "uterine-cancer"
+ },
+ {
+  "title": "卵巣がん",
+  "head": "卵巣がん",
+  "terms": [
+   "卵巣がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ovarian-cancer"
+ },
+ {
+  "title": "熱傷",
+  "head": "熱傷",
+  "terms": [
+   "熱傷"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "burn"
+ },
+ {
+  "title": "蜂窩織炎",
+  "head": "蜂窩織炎",
+  "terms": [
+   "蜂窩織炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cellulitis"
+ },
+ {
+  "title": "発熱(症状)",
+  "head": "発熱",
+  "terms": [
+   "発熱"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "fever"
+ },
+ {
+  "title": "嘔気・嘔吐(症状)",
+  "head": "嘔気・嘔吐",
+  "terms": [
+   "嘔気・嘔吐",
+   "嘔気",
+   "嘔吐"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nausea-vomiting"
+ },
+ {
+  "title": "便秘",
+  "head": "便秘",
+  "terms": [
+   "便秘"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "constipation"
+ },
+ {
+  "title": "下痢(症状)",
+  "head": "下痢",
+  "terms": [
+   "下痢"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "diarrhea"
+ },
+ {
+  "title": "浮腫(症状)",
+  "head": "浮腫",
+  "terms": [
+   "浮腫"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "edema"
+ },
+ {
+  "title": "不眠",
+  "head": "不眠",
+  "terms": [
+   "不眠"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "insomnia"
+ },
+ {
+  "title": "誤嚥(嚥下障害)",
+  "head": "誤嚥",
+  "terms": [
+   "誤嚥"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "aspiration"
+ },
+ {
+  "title": "脱水",
+  "head": "脱水",
+  "terms": [
+   "脱水"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dehydration"
+ },
+ {
+  "title": "意識障害",
+  "head": "意識障害",
+  "terms": [
+   "意識障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "consciousness-disorder"
+ },
+ {
+  "title": "ワルファリン服用中の観察と指導",
+  "head": "ワルファリン服用中の観察と指導",
+  "terms": [
+   "ワルファリン服用中の観察と指導"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "warfarin"
+ },
+ {
+  "title": "直接経口抗凝固薬(DOAC)服用中の観察と指導",
+  "head": "直接経口抗凝固薬服用中の観察と指導",
+  "terms": [
+   "直接経口抗凝固薬服用中の観察と指導"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "doac"
+ },
+ {
+  "title": "ジゴキシン服用中の観察(中毒の早期発見)",
+  "head": "ジゴキシン服用中の観察",
+  "terms": [
+   "ジゴキシン服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "digoxin"
+ },
+ {
+  "title": "炭酸リチウム服用中の観察(中毒の予防)",
+  "head": "炭酸リチウム服用中の観察",
+  "terms": [
+   "炭酸リチウム服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lithium"
+ },
+ {
+  "title": "認知症(行動・心理症状を含む)",
+  "head": "認知症",
+  "terms": [
+   "認知症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dementia"
+ },
+ {
+  "title": "せん妄",
+  "head": "せん妄",
+  "terms": [
+   "せん妄"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "delirium"
+ },
+ {
+  "title": "高カリウム血症",
+  "head": "高カリウム血症",
+  "terms": [
+   "高カリウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hyperkalemia"
+ },
+ {
+  "title": "低ナトリウム血症",
+  "head": "低ナトリウム血症",
+  "terms": [
+   "低ナトリウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hyponatremia"
+ },
+ {
+  "title": "家族介護者の負担",
+  "head": "家族介護者の負担",
+  "terms": [
+   "家族介護者の負担"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "caregiver-burden"
+ },
+ {
+  "title": "退院に向けた生活背景(独居・支援者・制度)",
+  "head": "退院に向けた生活背景",
+  "terms": [
+   "退院に向けた生活背景"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "discharge-difficulty"
+ },
+ {
+  "title": "低カリウム血症",
+  "head": "低カリウム血症",
+  "terms": [
+   "低カリウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypokalemia"
+ },
+ {
+  "title": "低血糖",
+  "head": "低血糖",
+  "terms": [
+   "低血糖"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypoglycemia"
+ },
+ {
+  "title": "アナフィラキシー",
+  "head": "アナフィラキシー",
+  "terms": [
+   "アナフィラキシー"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "anaphylaxis"
+ },
+ {
+  "title": "好中球減少・発熱性好中球減少症",
+  "head": "好中球減少・発熱性好中球減少症",
+  "terms": [
+   "好中球減少・発熱性好中球減少症",
+   "好中球減少",
+   "発熱性好中球減少症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "febrile-neutropenia"
+ },
+ {
+  "title": "高カルシウム血症",
+  "head": "高カルシウム血症",
+  "terms": [
+   "高カルシウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypercalcemia"
+ },
+ {
+  "title": "消化管出血",
+  "head": "消化管出血",
+  "terms": [
+   "消化管出血"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gi-bleeding"
+ },
+ {
+  "title": "肝性脳症",
+  "head": "肝性脳症",
+  "terms": [
+   "肝性脳症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hepatic-encephalopathy"
+ },
+ {
+  "title": "経済的な困りごと(医療費・生活費)",
+  "head": "経済的な困りごと",
+  "terms": [
+   "経済的な困りごと"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "financial-hardship"
+ },
+ {
+  "title": "尿道留置カテーテル(尿路感染の予防)",
+  "head": "尿道留置カテーテル",
+  "terms": [
+   "尿道留置カテーテル"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "urinary-catheter"
+ },
+ {
+  "title": "肺炎(呼吸状態の観察と悪化の早期発見)",
+  "head": "肺炎",
+  "terms": [
+   "肺炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pneumonia"
+ },
+ {
+  "title": "尿路感染症・腎盂腎炎",
+  "head": "尿路感染症・腎盂腎炎",
+  "terms": [
+   "尿路感染症・腎盂腎炎",
+   "尿路感染症",
+   "腎盂腎炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pyelonephritis-uti"
+ },
+ {
+  "title": "急性腎障害(尿量・体液・電解質の観察)",
+  "head": "急性腎障害",
+  "terms": [
+   "急性腎障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "acute-kidney-injury"
+ },
+ {
+  "title": "NSAIDs(非ステロイド性抗炎症薬)使用中の腎臓の副作用の観察",
+  "head": "NSAIDs使用中の腎臓の副作用の観察",
+  "terms": [
+   "NSAIDs使用中の腎臓の副作用の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nsaids"
+ },
+ {
+  "title": "輸血(副作用の観察と取り違えの防止)",
+  "head": "輸血",
+  "terms": [
+   "輸血"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "blood-transfusion"
+ },
+ {
+  "title": "経管栄養のチューブ(経鼻・胃瘻)の安全",
+  "head": "経管栄養のチューブの安全",
+  "terms": [
+   "経管栄養のチューブの安全"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "enteral-tube"
+ },
+ {
+  "title": "中心静脈カテーテル(血流感染の予防)",
+  "head": "中心静脈カテーテル",
+  "terms": [
+   "中心静脈カテーテル"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "central-line"
+ },
+ {
+  "title": "副腎皮質ステロイドの全身投与",
+  "head": "副腎皮質ステロイドの全身投与",
+  "terms": [
+   "副腎皮質ステロイドの全身投与"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "corticosteroid"
+ },
+ {
+  "title": "利尿薬の使用(体液・電解質)",
+  "head": "利尿薬の使用",
+  "terms": [
+   "利尿薬の使用"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "loop-diuretic"
+ },
+ {
+  "title": "抗精神病薬の使用(過鎮静・転倒・嚥下)",
+  "head": "抗精神病薬の使用",
+  "terms": [
+   "抗精神病薬の使用"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "antipsychotic"
+ },
+ {
+  "title": "酸化マグネシウムの使用(高マグネシウム血症)",
+  "head": "酸化マグネシウムの使用",
+  "terms": [
+   "酸化マグネシウムの使用"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "magnesium-oxide"
+ },
+ {
+  "title": "メトトレキサートの使用(服用日の取り違えと副作用)",
+  "head": "メトトレキサートの使用",
+  "terms": [
+   "メトトレキサートの使用"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "methotrexate"
+ },
+ {
+  "title": "ビスホスホネートの使用(飲み方と口の中の管理)",
+  "head": "ビスホスホネートの使用",
+  "terms": [
+   "ビスホスホネートの使用"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "oral-bisphosphonate"
+ },
+ {
+  "title": "クロストリディオイデス・ディフィシル感染症",
+  "head": "クロストリディオイデス・ディフィシル感染症",
+  "terms": [
+   "クロストリディオイデス・ディフィシル感染症",
+   "クロストリディオイデス",
+   "ディフィシル感染症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cdiff-infection"
+ },
+ {
+  "title": "SGLT2阻害薬",
+  "head": "SGLT2阻害薬",
+  "terms": [
+   "SGLT2阻害薬"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sglt2-inhibitor"
+ },
+ {
+  "title": "メトホルミン(乳酸アシドーシスの予防)",
+  "head": "メトホルミン",
+  "terms": [
+   "メトホルミン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "metformin"
+ },
+ {
+  "title": "熱中症",
+  "head": "熱中症",
+  "terms": [
+   "熱中症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "heat-illness"
+ },
+ {
+  "title": "心臓カテーテル検査・治療(合併症の観察)",
+  "head": "心臓カテーテル検査・治療",
+  "terms": [
+   "心臓カテーテル検査・治療",
+   "心臓カテーテル検査",
+   "治療"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cardiac-catheterization"
+ },
+ {
+  "title": "在宅酸素療法(火気の安全)",
+  "head": "在宅酸素療法",
+  "terms": [
+   "在宅酸素療法"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "home-oxygen-fire"
+ },
+ {
+  "title": "消化管ストーマ(人工肛門)のケア",
+  "head": "消化管ストーマのケア",
+  "terms": [
+   "消化管ストーマのケア"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "intestinal-stoma"
+ },
+ {
+  "title": "胸腔ドレーン(出血・空気漏れ・チューブの管理)",
+  "head": "胸腔ドレーン",
+  "terms": [
+   "胸腔ドレーン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "chest-drain"
+ },
+ {
+  "title": "気管切開チューブ(逸脱・閉塞の予防)",
+  "head": "気管切開チューブ",
+  "terms": [
+   "気管切開チューブ"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "tracheostomy"
+ },
+ {
+  "title": "リフィーディング症候群(栄養を再開するときの電解質の観察)",
+  "head": "リフィーディング症候群",
+  "terms": [
+   "リフィーディング症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "refeeding-risk"
+ },
+ {
+  "title": "スルホニル尿素薬の使用(低血糖の再発と遷延)",
+  "head": "スルホニル尿素薬の使用",
+  "terms": [
+   "スルホニル尿素薬の使用"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sulfonylurea"
+ },
+ {
+  "title": "ショック(早期発見と急変対応)",
+  "head": "ショック",
+  "terms": [
+   "ショック"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "shock"
+ },
+ {
+  "title": "窒息(気道異物の予防と対応)",
+  "head": "窒息",
+  "terms": [
+   "窒息"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "choking"
+ },
+ {
+  "title": "偶発性低体温症(復温中の急変の観察)",
+  "head": "偶発性低体温症",
+  "terms": [
+   "偶発性低体温症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "accidental-hypothermia"
+ },
+ {
+  "title": "免疫チェックポイント阻害薬(免疫に関連する副作用の早期発見)",
+  "head": "免疫チェックポイント阻害薬",
+  "terms": [
+   "免疫チェックポイント阻害薬"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "immune-checkpoint"
+ },
+ {
+  "title": "インフルエンザ",
+  "head": "インフルエンザ",
+  "terms": [
+   "インフルエンザ"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "influenza"
+ },
+ {
+  "title": "薬剤耐性菌・接触予防策",
+  "head": "薬剤耐性菌・接触予防策",
+  "terms": [
+   "薬剤耐性菌・接触予防策",
+   "薬剤耐性菌",
+   "接触予防策"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "resistant-bacteria"
+ },
+ {
+  "title": "慢性硬膜下血腫",
+  "head": "慢性硬膜下血腫",
+  "terms": [
+   "慢性硬膜下血腫"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "chronic-subdural-hematoma"
+ },
+ {
+  "title": "抗血小板薬(クロピドグレル)",
+  "head": "抗血小板薬",
+  "terms": [
+   "抗血小板薬"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "clopidogrel"
+ },
+ {
+  "title": "酸素療法(院内)",
+  "head": "酸素療法",
+  "terms": [
+   "酸素療法"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "oxygen-therapy"
+ },
+ {
+  "title": "NPPV(非侵襲的陽圧換気)",
+  "head": "NPPV",
+  "terms": [
+   "NPPV"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nppv"
+ },
+ {
+  "title": "バンコマイシン(点滴静注)",
+  "head": "バンコマイシン",
+  "terms": [
+   "バンコマイシン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "vancomycin-iv"
+ },
+ {
+  "title": "ゲンタマイシン(注射)",
+  "head": "ゲンタマイシン",
+  "terms": [
+   "ゲンタマイシン"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gentamicin-injection"
+ },
+ {
+  "title": "抗てんかん薬(レベチラセタム)",
+  "head": "抗てんかん薬",
+  "terms": [
+   "抗てんかん薬"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "levetiracetam"
+ },
+ {
+  "title": "β遮断薬(ビソプロロール)",
+  "head": "β遮断薬",
+  "terms": [
+   "β遮断薬"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "bisoprolol"
+ },
+ {
+  "title": "アルコール離脱(飲酒を中断した後の観察)",
+  "head": "アルコール離脱",
+  "terms": [
+   "アルコール離脱"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "alcohol-withdrawal"
+ },
+ {
+  "title": "身体拘束(最小化と解除の検討)",
+  "head": "身体拘束",
+  "terms": [
+   "身体拘束"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "physical-restraint"
+ },
+ {
+  "title": "身寄り・身元保証人がいない人の入院と意思決定の支援",
+  "head": "身寄り・身元保証人がいない人の入院と意思決定の支援",
+  "terms": [
+   "身寄り・身元保証人がいない人の入院と意思決定の支援",
+   "身寄り",
+   "身元保証人がいない人の入院と意思決定の支援"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "no-relatives-decision"
+ },
+ {
+  "title": "間質性肺炎(薬剤性を含む)",
+  "head": "間質性肺炎",
+  "terms": [
+   "間質性肺炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "interstitial-pneumonia"
+ },
+ {
+  "title": "胃・十二指腸潰瘍",
+  "head": "胃・十二指腸潰瘍",
+  "terms": [
+   "胃・十二指腸潰瘍",
+   "十二指腸潰瘍"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "peptic-ulcer"
+ },
+ {
+  "title": "食道・胃静脈瘤",
+  "head": "食道・胃静脈瘤",
+  "terms": [
+   "食道・胃静脈瘤",
+   "食道",
+   "胃静脈瘤"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "esophageal-varices"
+ },
+ {
+  "title": "腰椎穿刺(髄液検査)の前後",
+  "head": "腰椎穿刺の前後",
+  "terms": [
+   "腰椎穿刺の前後"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lumbar-puncture"
+ },
+ {
+  "title": "高ナトリウム血症",
+  "head": "高ナトリウム血症",
+  "terms": [
+   "高ナトリウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypernatremia"
+ },
+ {
+  "title": "ペースメーカー植込みの前後と生活",
+  "head": "ペースメーカー植込みの前後と生活",
+  "terms": [
+   "ペースメーカー植込みの前後と生活"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pacemaker-implant"
+ },
+ {
+  "title": "新型コロナウイルス感染症",
+  "head": "新型コロナウイルス感染症",
+  "terms": [
+   "新型コロナウイルス感染症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "covid19"
+ },
+ {
+  "title": "緑内障(点眼治療・急な発作・見えにくさ)",
+  "head": "緑内障",
+  "terms": [
+   "緑内障"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "glaucoma"
+ },
+ {
+  "title": "フレイル・サルコペニア",
+  "head": "フレイル・サルコペニア",
+  "terms": [
+   "フレイル・サルコペニア",
+   "フレイル",
+   "サルコペニア"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "frailty-sarcopenia"
+ },
+ {
+  "title": "治療と仕事の両立",
+  "head": "治療と仕事の両立",
+  "terms": [
+   "治療と仕事の両立"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "work-treatment-balance"
+ },
+ {
+  "title": "ことばの支援が必要な患者への対応",
+  "head": "ことばの支援が必要な患者への対応",
+  "terms": [
+   "ことばの支援が必要な患者への対応"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "language-support"
+ },
+ {
+  "title": "ベンゾジアゼピン受容体作動薬(睡眠薬・抗不安薬)の依存と中止",
+  "head": "ベンゾジアゼピン受容体作動薬の依存と中止",
+  "terms": [
+   "ベンゾジアゼピン受容体作動薬の依存と中止"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "benzodiazepine-receptor-agonist"
+ },
+ {
+  "title": "急性の頭部外傷(受傷後の悪化の観察)",
+  "head": "急性の頭部外傷",
+  "terms": [
+   "急性の頭部外傷"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "head-injury-acute"
+ },
+ {
+  "title": "ヨード造影剤を使う検査・治療(成人)",
+  "head": "ヨード造影剤を使う検査・治療",
+  "terms": [
+   "ヨード造影剤を使う検査・治療",
+   "ヨード造影剤を使う検査",
+   "治療"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "iodinated-contrast"
+ },
+ {
+  "title": "悪性症候群(精神神経用薬の開始・増量・中止の後)",
+  "head": "悪性症候群",
+  "terms": [
+   "悪性症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "neuroleptic-malignant"
+ },
+ {
+  "title": "人工呼吸器を使う管理(挿管下)",
+  "head": "人工呼吸器を使う管理",
+  "terms": [
+   "人工呼吸器を使う管理"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "mechanical-ventilation"
+ },
+ {
+  "title": "消化器内視鏡の検査・治療(鎮静を含む)",
+  "head": "消化器内視鏡の検査・治療",
+  "terms": [
+   "消化器内視鏡の検査・治療",
+   "消化器内視鏡の検査",
+   "治療"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gi-endoscopy"
+ },
+ {
+  "title": "肝生検の前後(出血の観察)",
+  "head": "肝生検の前後",
+  "terms": [
+   "肝生検の前後"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "liver-biopsy"
+ },
+ {
+  "title": "腫瘍崩壊症候群(治療開始後の早期発見と予防)",
+  "head": "腫瘍崩壊症候群",
+  "terms": [
+   "腫瘍崩壊症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "tumor-lysis"
+ },
+ {
+  "title": "セロトニン症候群(抗うつ薬などの開始・増量・併用の後)",
+  "head": "セロトニン症候群",
+  "terms": [
+   "セロトニン症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "serotonin-syndrome"
+ },
+ {
+  "title": "ノロウイルス感染症(嘔吐物・便の処理と拡大防止)",
+  "head": "ノロウイルス感染症",
+  "terms": [
+   "ノロウイルス感染症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "norovirus"
+ },
+ {
+  "title": "疥癬(通常疥癬と角化型の区別と感染対策)",
+  "head": "疥癬",
+  "terms": [
+   "疥癬"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "scabies"
+ },
+ {
+  "title": "子どもの虐待が疑われるときの観察と連携",
+  "head": "子どもの虐待が疑われるときの観察と連携",
+  "terms": [
+   "子どもの虐待が疑われるときの観察と連携"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "child-abuse-concern"
+ },
+ {
+  "title": "妊娠高血圧症候群(重症化と子癇の早期発見)",
+  "head": "妊娠高血圧症候群",
+  "terms": [
+   "妊娠高血圧症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypertensive-pregnancy"
+ },
+ {
+  "title": "尿路結石(痛みの緩和と閉塞・感染の早期発見)",
+  "head": "尿路結石",
+  "terms": [
+   "尿路結石"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "urolithiasis"
+ },
+ {
+  "title": "脊椎の圧迫骨折(神経症状の観察と早期の活動)",
+  "head": "脊椎の圧迫骨折",
+  "terms": [
+   "脊椎の圧迫骨折"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "vertebral-compression-fracture"
+ },
+ {
+  "title": "失神(危険な原因の見分けと再発時の安全)",
+  "head": "失神",
+  "terms": [
+   "失神"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "syncope"
+ },
+ {
+  "title": "脊髄損傷の自律神経過反射(急な血圧上昇)",
+  "head": "脊髄損傷の自律神経過反射",
+  "terms": [
+   "脊髄損傷の自律神経過反射"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "autonomic-dysreflexia"
+ },
+ {
+  "title": "重症筋無力症(日内変動とクリーゼの早期発見)",
+  "head": "重症筋無力症",
+  "terms": [
+   "重症筋無力症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "myasthenia-gravis"
+ },
+ {
+  "title": "ギラン・バレー症候群(呼吸と自律神経の観察)",
+  "head": "ギラン・バレー症候群",
+  "terms": [
+   "ギラン・バレー症候群",
+   "ギラン",
+   "バレー症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "guillain-barre"
+ },
+ {
+  "title": "腹膜透析(腹膜炎と出口部感染の早期発見)",
+  "head": "腹膜透析",
+  "terms": [
+   "腹膜透析"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "peritoneal-dialysis"
+ },
+ {
+  "title": "細菌性髄膜炎(急性期の悪化の観察と感染対策)",
+  "head": "細菌性髄膜炎",
+  "terms": [
+   "細菌性髄膜炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "bacterial-meningitis"
+ },
+ {
+  "title": "テオフィリン使用中の観察(中毒の早期発見)",
+  "head": "テオフィリン使用中の観察",
+  "terms": [
+   "テオフィリン使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "theophylline"
+ },
+ {
+  "title": "フェニトイン使用中の観察(過量と副作用)",
+  "head": "フェニトイン使用中の観察",
+  "terms": [
+   "フェニトイン使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "phenytoin"
+ },
+ {
+  "title": "高齢者の虐待が疑われるときの観察と連携",
+  "head": "高齢者の虐待が疑われるときの観察と連携",
+  "terms": [
+   "高齢者の虐待が疑われるときの観察と連携"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "elder-abuse-concern"
+ },
+ {
+  "title": "ヤングケアラー(家族の世話を担う子ども・若者)",
+  "head": "ヤングケアラー",
+  "terms": [
+   "ヤングケアラー"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "young-carer"
+ },
+ {
+  "title": "アミオダロン使用中の観察(肺・甲状腺・肝・眼・脈)",
+  "head": "アミオダロン使用中の観察",
+  "terms": [
+   "アミオダロン使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "amiodarone"
+ },
+ {
+  "title": "ギプス・シーネ固定と牽引中の観察(区画の圧迫・神経・皮膚)",
+  "head": "ギプス・シーネ固定と牽引中の観察",
+  "terms": [
+   "ギプス・シーネ固定と牽引中の観察",
+   "ギプス",
+   "シーネ固定と牽引中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "cast-traction"
+ },
+ {
+  "title": "下肢切断後の観察と援助(断端・拘縮・幻肢痛)",
+  "head": "下肢切断後の観察と援助",
+  "terms": [
+   "下肢切断後の観察と援助"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "lower-limb-amputation"
+ },
+ {
+  "title": "腸重積症(小児)の観察と再発への注意",
+  "head": "腸重積症の観察と再発への注意",
+  "terms": [
+   "腸重積症の観察と再発への注意"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "intussusception"
+ },
+ {
+  "title": "RSウイルス感染・細気管支炎(乳幼児の呼吸と哺乳)",
+  "head": "RSウイルス感染・細気管支炎",
+  "terms": [
+   "RSウイルス感染・細気管支炎",
+   "RSウイルス感染",
+   "細気管支炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "rsv-bronchiolitis"
+ },
+ {
+  "title": "副腎皮質機能低下症(ホルモン補充と副腎クリーゼ)",
+  "head": "副腎皮質機能低下症",
+  "terms": [
+   "副腎皮質機能低下症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "adrenal-insufficiency"
+ },
+ {
+  "title": "多発性骨髄腫(骨・腎・感染・高カルシウム血症)",
+  "head": "多発性骨髄腫",
+  "terms": [
+   "多発性骨髄腫"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "multiple-myeloma"
+ },
+ {
+  "title": "播種性血管内凝固症候群(出血と血栓)",
+  "head": "播種性血管内凝固症候群",
+  "terms": [
+   "播種性血管内凝固症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dic"
+ },
+ {
+  "title": "感染性心内膜炎(塞栓・心不全と治療の継続)",
+  "head": "感染性心内膜炎",
+  "terms": [
+   "感染性心内膜炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "infective-endocarditis"
+ },
+ {
+  "title": "タクロリムス内服(腎・カリウム・血糖・感染)",
+  "head": "タクロリムス内服",
+  "terms": [
+   "タクロリムス内服"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "tacrolimus"
+ },
+ {
+  "title": "チアマゾール内服(無顆粒球症の早期発見)",
+  "head": "チアマゾール内服",
+  "terms": [
+   "チアマゾール内服"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "thiamazole"
+ },
+ {
+  "title": "腸瘻(空腸への経腸栄養)",
+  "head": "腸瘻",
+  "terms": [
+   "腸瘻"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "jejunostomy"
+ },
+ {
+  "title": "抗菌薬の投与(アレルギー・下痢・効果の確認)",
+  "head": "抗菌薬の投与",
+  "terms": [
+   "抗菌薬の投与"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "antibiotic-therapy"
+ },
+ {
+  "title": "ヘパリンの投与(出血とヘパリン起因性血小板減少症)",
+  "head": "ヘパリンの投与",
+  "terms": [
+   "ヘパリンの投与"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "heparin"
+ },
+ {
+  "title": "口腔機能の低下(噛む・飲み込む・口の清潔)",
+  "head": "口腔機能の低下",
+  "terms": [
+   "口腔機能の低下"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "oral-hypofunction"
+ },
+ {
+  "title": "失禁関連皮膚炎(尿・便による皮膚の傷み)",
+  "head": "失禁関連皮膚炎",
+  "terms": [
+   "失禁関連皮膚炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "incontinence-associated-dermatitis"
+ },
+ {
+  "title": "視覚障害(安全と生活の工夫)",
+  "head": "視覚障害",
+  "terms": [
+   "視覚障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "visual-impairment"
+ },
+ {
+  "title": "聴覚障害(伝わる話し方)",
+  "head": "聴覚障害",
+  "terms": [
+   "聴覚障害"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hearing-impairment"
+ },
+ {
+  "title": "心臓弁膜症(心不全・失神・弁置換後)",
+  "head": "心臓弁膜症",
+  "terms": [
+   "心臓弁膜症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "valvular-heart-disease"
+ },
+ {
+  "title": "大動脈瘤(破裂の早期発見と術後)",
+  "head": "大動脈瘤",
+  "terms": [
+   "大動脈瘤"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "aortic-aneurysm"
+ },
+ {
+  "title": "食道がん(術後の呼吸・嚥下・栄養)",
+  "head": "食道がん",
+  "terms": [
+   "食道がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "esophageal-cancer"
+ },
+ {
+  "title": "直腸がん(術後の排便・排尿・性機能の変化)",
+  "head": "直腸がん",
+  "terms": [
+   "直腸がん"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "rectal-cancer"
+ },
+ {
+  "title": "早産児(体温・呼吸・血糖・哺乳)",
+  "head": "早産児",
+  "terms": [
+   "早産児"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "preterm-infant"
+ },
+ {
+  "title": "大腸憩室炎・憩室出血",
+  "head": "大腸憩室炎・憩室出血",
+  "terms": [
+   "大腸憩室炎・憩室出血",
+   "大腸憩室炎",
+   "憩室出血"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "diverticulitis"
+ },
+ {
+  "title": "鼠径ヘルニア(嵌頓と術後)",
+  "head": "鼠径ヘルニア",
+  "terms": [
+   "鼠径ヘルニア"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "inguinal-hernia"
+ },
+ {
+  "title": "急性呼吸窮迫症候群(酸素化と人工呼吸)",
+  "head": "急性呼吸窮迫症候群",
+  "terms": [
+   "急性呼吸窮迫症候群"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ards"
+ },
+ {
+  "title": "めまい(原因の見分けと転倒の予防)",
+  "head": "めまい",
+  "terms": [
+   "めまい"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dizziness"
+ },
+ {
+  "title": "胸痛(緊急性の見分け)",
+  "head": "胸痛",
+  "terms": [
+   "胸痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "chest-pain"
+ },
+ {
+  "title": "腹痛(緊急性の見分けと観察)",
+  "head": "腹痛",
+  "terms": [
+   "腹痛"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "abdominal-pain"
+ },
+ {
+  "title": "黄疸(原因の経過とかゆみ・出血)",
+  "head": "黄疸",
+  "terms": [
+   "黄疸"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "jaundice"
+ },
+ {
+  "title": "腹水(呼吸・食事・体液のバランス)",
+  "head": "腹水",
+  "terms": [
+   "腹水"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ascites"
+ },
+ {
+  "title": "喀血・血痰(窒息の予防)",
+  "head": "喀血・血痰",
+  "terms": [
+   "喀血・血痰",
+   "喀血",
+   "血痰"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hemoptysis"
+ },
+ {
+  "title": "血尿(尿の通りと貧血)",
+  "head": "血尿",
+  "terms": [
+   "血尿"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hematuria"
+ },
+ {
+  "title": "低カルシウム血症(しびれ・けいれん)",
+  "head": "低カルシウム血症",
+  "terms": [
+   "低カルシウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypocalcemia"
+ },
+ {
+  "title": "低マグネシウム血症(不整脈・低カリウムとの関係)",
+  "head": "低マグネシウム血症",
+  "terms": [
+   "低マグネシウム血症"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "hypomagnesemia"
+ },
+ {
+  "title": "血小板減少(出血の予防)",
+  "head": "血小板減少",
+  "terms": [
+   "血小板減少"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "thrombocytopenia"
+ },
+ {
+  "title": "食物アレルギー(誤食の防止とアナフィラキシー)",
+  "head": "食物アレルギー",
+  "terms": [
+   "食物アレルギー"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "food-allergy"
+ },
+ {
+  "title": "アトピー性皮膚炎(かゆみ・睡眠・スキンケア)",
+  "head": "アトピー性皮膚炎",
+  "terms": [
+   "アトピー性皮膚炎"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "atopic-dermatitis"
+ },
+ {
+  "title": "発達障害・知的障害のある人の入院(伝え方と安心)",
+  "head": "発達障害・知的障害のある人の入院",
+  "terms": [
+   "発達障害・知的障害のある人の入院",
+   "発達障害",
+   "知的障害のある人の入院"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "developmental-disorder"
+ },
+ {
+  "title": "更年期の症状(生活と心身の変化)",
+  "head": "更年期の症状",
+  "terms": [
+   "更年期の症状"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "menopause"
+ },
+ {
+  "title": "加齢黄斑変性(見え方の変化と注射の治療)",
+  "head": "加齢黄斑変性",
+  "terms": [
+   "加齢黄斑変性"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "macular-degeneration"
+ },
+ {
+  "title": "網膜剥離(術後の体位と見え方)",
+  "head": "網膜剥離",
+  "terms": [
+   "網膜剥離"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "retinal-detachment"
+ },
+ {
+  "title": "突発性難聴(早い治療と生活)",
+  "head": "突発性難聴",
+  "terms": [
+   "突発性難聴"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "sudden-hearing-loss"
+ },
+ {
+  "title": "メニエール病(めまい発作と生活)",
+  "head": "メニエール病",
+  "terms": [
+   "メニエール病"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "meniere"
+ },
+ {
+  "title": "配偶者などからの暴力(DV)の疑い",
+  "head": "配偶者などからの暴力の疑い",
+  "terms": [
+   "配偶者などからの暴力の疑い"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "dv-suspected"
+ },
+ {
+  "title": "人生会議(ACP)と意思決定の支援",
+  "head": "人生会議と意思決定の支援",
+  "terms": [
+   "人生会議と意思決定の支援"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "advance-care-planning"
+ },
+ {
+  "title": "家族の悲嘆と看取りの支援",
+  "head": "家族の悲嘆と看取りの支援",
+  "terms": [
+   "家族の悲嘆と看取りの支援"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "family-grief"
+ },
+ {
+  "title": "ボディイメージ混乱",
+  "head": "ボディイメージ混乱",
+  "terms": [
+   "ボディイメージ混乱"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "非効果的気道浄化",
+  "head": "非効果的気道浄化",
+  "terms": [
+   "非効果的気道浄化"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "術後呼吸器合併症リスク状態",
+  "head": "術後呼吸器合併症リスク状態",
+  "terms": [
+   "術後呼吸器合併症リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "非効果的呼吸パターン",
+  "head": "非効果的呼吸パターン",
+  "terms": [
+   "非効果的呼吸パターン"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "ガス交換障害",
+  "head": "ガス交換障害",
+  "terms": [
+   "ガス交換障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "体液量過剰",
+  "head": "体液量過剰",
+  "terms": [
+   "体液量過剰"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "非効果的健康自主管理(塩分制限・内服の継続)",
+  "head": "非効果的健康自主管理",
+  "terms": [
+   "非効果的健康自主管理"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "血糖不安定リスク状態",
+  "head": "血糖不安定リスク状態",
+  "terms": [
+   "血糖不安定リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "不安定な血糖値のリスク状態",
+  "head": "不安定な血糖値のリスク状態",
+  "terms": [
+   "不安定な血糖値のリスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "嚥下障害",
+  "head": "嚥下障害",
+  "terms": [
+   "嚥下障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "誤嚥リスク状態",
+  "head": "誤嚥リスク状態",
+  "terms": [
+   "誤嚥リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "体液量不足(脱水)",
+  "head": "体液量不足",
+  "terms": [
+   "体液量不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "言語的コミュニケーション障害",
+  "head": "言語的コミュニケーション障害",
+  "terms": [
+   "言語的コミュニケーション障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "出血リスク状態",
+  "head": "出血リスク状態",
+  "terms": [
+   "出血リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "体液量不足リスク状態(利尿薬による過剰な利尿)",
+  "head": "体液量不足リスク状態",
+  "terms": [
+   "体液量不足リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "感染リスク状態",
+  "head": "感染リスク状態",
+  "terms": [
+   "感染リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "急性疼痛(手術創部の侵襲)",
+  "head": "急性疼痛",
+  "terms": [
+   "急性疼痛"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "消化管運動機能障害(術後の腸蠕動の低下)",
+  "head": "消化管運動機能障害",
+  "terms": [
+   "消化管運動機能障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "消化管運動機能障害リスク状態(術後イレウス)",
+  "head": "消化管運動機能障害リスク状態",
+  "terms": [
+   "消化管運動機能障害リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "栄養摂取量不足(消化吸収の変化に関連した低栄養状態)",
+  "head": "栄養摂取量不足",
+  "terms": [
+   "栄養摂取量不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "栄養摂取量不足",
+  "head": "栄養摂取量不足",
+  "terms": [
+   "栄養摂取量不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "皮膚組織統合性障害(糖尿病性足潰瘍)",
+  "head": "皮膚組織統合性障害",
+  "terms": [
+   "皮膚組織統合性障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "非効果的健康自主管理(食事療法・インスリン・受診の継続)",
+  "head": "非効果的健康自主管理",
+  "terms": [
+   "非効果的健康自主管理"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "家族の知識不足(食事の準備・飲酒への対応)",
+  "head": "家族の知識不足",
+  "terms": [
+   "家族の知識不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "栄養摂取量不足(消化吸収の変化に関連)",
+  "head": "栄養摂取量不足",
+  "terms": [
+   "栄養摂取量不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "静脈血栓塞栓症リスク状態(深部静脈血栓症・肺塞栓症)",
+  "head": "静脈血栓塞栓症リスク状態",
+  "terms": [
+   "静脈血栓塞栓症リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "急性混乱(術後せん妄)",
+  "head": "急性混乱",
+  "terms": [
+   "急性混乱"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "急性混乱リスク状態(術後せん妄)",
+  "head": "急性混乱リスク状態",
+  "terms": [
+   "急性混乱リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "セルフケア不足(活動制限・体力の低下)",
+  "head": "セルフケア不足",
+  "terms": [
+   "セルフケア不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "活動耐性低下(動くと息切れ・体力の低下)",
+  "head": "活動耐性低下",
+  "terms": [
+   "活動耐性低下"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "身体可動性障害",
+  "head": "身体可動性障害",
+  "terms": [
+   "身体可動性障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "皮膚統合性障害(褥瘡)",
+  "head": "皮膚統合性障害",
+  "terms": [
+   "皮膚統合性障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "褥瘡のリスク状態",
+  "head": "褥瘡のリスク状態",
+  "terms": [
+   "褥瘡のリスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "転倒転落リスク状態",
+  "head": "転倒転落リスク状態",
+  "terms": [
+   "転倒転落リスク状態"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "人工骨頭脱臼のリスク(術後の股関節の動き)",
+  "head": "人工骨頭脱臼のリスク",
+  "terms": [
+   "人工骨頭脱臼のリスク"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "便秘",
+  "head": "便秘",
+  "terms": [
+   "便秘"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "排尿障害(尿閉)",
+  "head": "排尿障害",
+  "terms": [
+   "排尿障害"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "悪心",
+  "head": "悪心",
+  "terms": [
+   "悪心"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "睡眠パターン混乱",
+  "head": "睡眠パターン混乱",
+  "terms": [
+   "睡眠パターン混乱"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "家族の不安(退院後の生活の変化に関連)",
+  "head": "家族の不安",
+  "terms": [
+   "家族の不安"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "知識不足(治療・退院後の生活)",
+  "head": "知識不足",
+  "terms": [
+   "知識不足"
+  ],
+  "kind": "看護問題（関連図の説明）",
+  "source": "js/15 RM_PROBLEM_NOTES",
+  "key": ""
+ },
+ {
+  "title": "便秘",
+  "head": "便秘",
+  "terms": [
+   "便秘"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "bowel"
+ },
+ {
+  "title": "疼痛",
+  "head": "疼痛",
+  "terms": [
+   "疼痛"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "pain"
+ },
+ {
+  "title": "栄養摂取量の不足",
+  "head": "栄養摂取量の不足",
+  "terms": [
+   "栄養摂取量の不足"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "nutrition"
+ },
+ {
+  "title": "睡眠の障害",
+  "head": "睡眠の障害",
+  "terms": [
+   "睡眠の障害"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "sleep"
+ },
+ {
+  "title": "移動・活動の制限",
+  "head": "移動・活動の制限",
+  "terms": [
+   "移動・活動の制限",
+   "移動",
+   "活動の制限"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "mobility"
+ },
+ {
+  "title": "療養生活に関する知識の不足",
+  "head": "療養生活に関する知識の不足",
+  "terms": [
+   "療養生活に関する知識の不足"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "knowledge"
+ },
+ {
+  "title": "セルフケア不足(清潔・更衣)",
+  "head": "セルフケア不足",
+  "terms": [
+   "セルフケア不足"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "selfcare"
+ },
+ {
+  "title": "大腿骨頸部骨折・人工骨頭置換術",
+  "head": "大腿骨頸部骨折・人工骨頭置換術",
+  "terms": [
+   "大腿骨頸部骨折・人工骨頭置換術",
+   "大腿骨頸部骨折",
+   "人工骨頭置換術"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "胃がんの術後(胃切除)",
+  "head": "胃がんの術後",
+  "terms": [
+   "胃がんの術後"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "大腸がんの術後",
+  "head": "大腸がんの術後",
+  "terms": [
+   "大腸がんの術後"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "心不全",
+  "head": "心不全",
+  "terms": [
+   "心不全"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "肺炎",
+  "head": "肺炎",
+  "terms": [
+   "肺炎"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "脳梗塞・脳出血",
+  "head": "脳梗塞・脳出血",
+  "terms": [
+   "脳梗塞・脳出血",
+   "脳梗塞",
+   "脳出血"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "COPD・慢性呼吸器疾患",
+  "head": "COPD・慢性呼吸器疾患",
+  "terms": [
+   "COPD・慢性呼吸器疾患",
+   "COPD",
+   "慢性呼吸器疾患"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "糖尿病",
+  "head": "糖尿病",
+  "terms": [
+   "糖尿病"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "化学療法",
+  "head": "化学療法",
+  "terms": [
+   "化学療法"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "パーキンソン病",
+  "head": "パーキンソン病",
+  "terms": [
+   "パーキンソン病"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "認知症",
+  "head": "認知症",
+  "terms": [
+   "認知症"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "産褥",
+  "head": "産褥",
+  "terms": [
+   "産褥"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "小児の喘息",
+  "head": "小児の喘息",
+  "terms": [
+   "小児の喘息"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "腎不全・透析",
+  "head": "腎不全・透析",
+  "terms": [
+   "腎不全・透析",
+   "腎不全",
+   "透析"
+  ],
+  "kind": "疾患ごとの観点",
+  "source": "js/22 AP_DISEASE_VIEWS",
+  "key": ""
+ },
+ {
+  "title": "アムロジピン(ノルバスク・アムロジン)",
+  "head": "アムロジピン",
+  "terms": [
+   "アムロジピン",
+   "ノルバスク",
+   "アムロジン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_0"
+ },
+ {
+  "title": "ニフェジピン(アダラート)",
+  "head": "ニフェジピン",
+  "terms": [
+   "ニフェジピン",
+   "アダラート"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_1"
+ },
+ {
+  "title": "ニカルジピン(ペルジピン)",
+  "head": "ニカルジピン",
+  "terms": [
+   "ニカルジピン",
+   "ペルジピン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_2"
+ },
+ {
+  "title": "カンデサルタン(ブロプレス)",
+  "head": "カンデサルタン",
+  "terms": [
+   "カンデサルタン",
+   "ブロプレス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_3"
+ },
+ {
+  "title": "オルメサルタン(オルメテック)",
+  "head": "オルメサルタン",
+  "terms": [
+   "オルメサルタン",
+   "オルメテック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_4"
+ },
+ {
+  "title": "テルミサルタン(ミカルディス)",
+  "head": "テルミサルタン",
+  "terms": [
+   "テルミサルタン",
+   "ミカルディス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_5"
+ },
+ {
+  "title": "バルサルタン(ディオバン)",
+  "head": "バルサルタン",
+  "terms": [
+   "バルサルタン",
+   "ディオバン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_6"
+ },
+ {
+  "title": "ロサルタン(ニューロタン)",
+  "head": "ロサルタン",
+  "terms": [
+   "ロサルタン",
+   "ニューロタン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_7"
+ },
+ {
+  "title": "アジルサルタン(アジルバ)",
+  "head": "アジルサルタン",
+  "terms": [
+   "アジルサルタン",
+   "アジルバ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_8"
+ },
+ {
+  "title": "エナラプリル(レニベース)",
+  "head": "エナラプリル",
+  "terms": [
+   "エナラプリル",
+   "レニベース"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_9"
+ },
+ {
+  "title": "イミダプリル(タナトリル)",
+  "head": "イミダプリル",
+  "terms": [
+   "イミダプリル",
+   "タナトリル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_10"
+ },
+ {
+  "title": "サクビトリルバルサルタン(エンレスト)",
+  "head": "サクビトリルバルサルタン",
+  "terms": [
+   "サクビトリルバルサルタン",
+   "エンレスト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_11"
+ },
+ {
+  "title": "ビソプロロール(メインテート・ビソノテープ)",
+  "head": "ビソプロロール",
+  "terms": [
+   "ビソプロロール",
+   "メインテート",
+   "ビソノテープ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_12"
+ },
+ {
+  "title": "カルベジロール(アーチスト)",
+  "head": "カルベジロール",
+  "terms": [
+   "カルベジロール",
+   "アーチスト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_13"
+ },
+ {
+  "title": "メトプロロール(セロケン・ロプレソール)",
+  "head": "メトプロロール",
+  "terms": [
+   "メトプロロール",
+   "セロケン",
+   "ロプレソール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_14"
+ },
+ {
+  "title": "アテノロール(テノーミン)",
+  "head": "アテノロール",
+  "terms": [
+   "アテノロール",
+   "テノーミン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_15"
+ },
+ {
+  "title": "ドキサゾシン(カルデナリン)",
+  "head": "ドキサゾシン",
+  "terms": [
+   "ドキサゾシン",
+   "カルデナリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_16"
+ },
+ {
+  "title": "フロセミド(ラシックス)",
+  "head": "フロセミド",
+  "terms": [
+   "フロセミド",
+   "ラシックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_17"
+ },
+ {
+  "title": "トルセミド(ルプラック)",
+  "head": "トルセミド",
+  "terms": [
+   "トルセミド",
+   "ルプラック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_18"
+ },
+ {
+  "title": "アゾセミド(ダイアート)",
+  "head": "アゾセミド",
+  "terms": [
+   "アゾセミド",
+   "ダイアート"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_19"
+ },
+ {
+  "title": "スピロノラクトン(アルダクトンA)",
+  "head": "スピロノラクトン",
+  "terms": [
+   "スピロノラクトン",
+   "アルダクトンA"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_20"
+ },
+ {
+  "title": "エプレレノン(セララ)",
+  "head": "エプレレノン",
+  "terms": [
+   "エプレレノン",
+   "セララ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_21"
+ },
+ {
+  "title": "トリクロルメチアジド(フルイトラン)",
+  "head": "トリクロルメチアジド",
+  "terms": [
+   "トリクロルメチアジド",
+   "フルイトラン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_22"
+ },
+ {
+  "title": "トルバプタン(サムスカ)",
+  "head": "トルバプタン",
+  "terms": [
+   "トルバプタン",
+   "サムスカ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_23"
+ },
+ {
+  "title": "ジゴキシン(ジゴシン)",
+  "head": "ジゴキシン",
+  "terms": [
+   "ジゴキシン",
+   "ジゴシン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_24"
+ },
+ {
+  "title": "アミオダロン(アンカロン)",
+  "head": "アミオダロン",
+  "terms": [
+   "アミオダロン",
+   "アンカロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_25"
+ },
+ {
+  "title": "ベラパミル(ワソラン)",
+  "head": "ベラパミル",
+  "terms": [
+   "ベラパミル",
+   "ワソラン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_26"
+ },
+ {
+  "title": "ニトログリセリン(ニトロペン・ミリスロール・ミオコール)",
+  "head": "ニトログリセリン",
+  "terms": [
+   "ニトログリセリン",
+   "ニトロペン",
+   "ミリスロール",
+   "ミオコール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_27"
+ },
+ {
+  "title": "硝酸イソソルビド(ニトロール・フランドル)",
+  "head": "硝酸イソソルビド",
+  "terms": [
+   "硝酸イソソルビド",
+   "ニトロール",
+   "フランドル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_28"
+ },
+ {
+  "title": "ニコランジル(シグマート)",
+  "head": "ニコランジル",
+  "terms": [
+   "ニコランジル",
+   "シグマート"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_29"
+ },
+ {
+  "title": "ドパミン(イノバン)",
+  "head": "ドパミン",
+  "terms": [
+   "ドパミン",
+   "イノバン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_30"
+ },
+ {
+  "title": "ドブタミン(ドブトレックス)",
+  "head": "ドブタミン",
+  "terms": [
+   "ドブタミン",
+   "ドブトレックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_31"
+ },
+ {
+  "title": "ノルアドレナリン(ノルアドリナリン)",
+  "head": "ノルアドレナリン",
+  "terms": [
+   "ノルアドレナリン",
+   "ノルアドリナリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_32"
+ },
+ {
+  "title": "アドレナリン(ボスミン・エピペン)",
+  "head": "アドレナリン",
+  "terms": [
+   "アドレナリン",
+   "ボスミン",
+   "エピペン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_33"
+ },
+ {
+  "title": "アトロピン(硫酸アトロピン)",
+  "head": "アトロピン",
+  "terms": [
+   "アトロピン",
+   "硫酸アトロピン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_34"
+ },
+ {
+  "title": "ヘパリン(ヘパリンNa・ヘパリンカルシウム)",
+  "head": "ヘパリン",
+  "terms": [
+   "ヘパリン",
+   "ヘパリンNa",
+   "ヘパリンカルシウム"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_35"
+ },
+ {
+  "title": "ワルファリン(ワーファリン)",
+  "head": "ワルファリン",
+  "terms": [
+   "ワルファリン",
+   "ワーファリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_36"
+ },
+ {
+  "title": "アピキサバン(エリキュース)",
+  "head": "アピキサバン",
+  "terms": [
+   "アピキサバン",
+   "エリキュース"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_37"
+ },
+ {
+  "title": "エドキサバン(リクシアナ)",
+  "head": "エドキサバン",
+  "terms": [
+   "エドキサバン",
+   "リクシアナ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_38"
+ },
+ {
+  "title": "リバーロキサバン(イグザレルト)",
+  "head": "リバーロキサバン",
+  "terms": [
+   "リバーロキサバン",
+   "イグザレルト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_39"
+ },
+ {
+  "title": "ダビガトラン(プラザキサ)",
+  "head": "ダビガトラン",
+  "terms": [
+   "ダビガトラン",
+   "プラザキサ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_40"
+ },
+ {
+  "title": "エノキサパリン(クレキサン)",
+  "head": "エノキサパリン",
+  "terms": [
+   "エノキサパリン",
+   "クレキサン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_41"
+ },
+ {
+  "title": "アスピリン(バイアスピリン・バファリン)",
+  "head": "アスピリン",
+  "terms": [
+   "アスピリン",
+   "バイアスピリン",
+   "バファリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_42"
+ },
+ {
+  "title": "クロピドグレル(プラビックス)",
+  "head": "クロピドグレル",
+  "terms": [
+   "クロピドグレル",
+   "プラビックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_43"
+ },
+ {
+  "title": "プラスグレル(エフィエント)",
+  "head": "プラスグレル",
+  "terms": [
+   "プラスグレル",
+   "エフィエント"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_44"
+ },
+ {
+  "title": "シロスタゾール(プレタール)",
+  "head": "シロスタゾール",
+  "terms": [
+   "シロスタゾール",
+   "プレタール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_45"
+ },
+ {
+  "title": "アルテプラーゼ(アクチバシン・グルトパ)",
+  "head": "アルテプラーゼ",
+  "terms": [
+   "アルテプラーゼ",
+   "アクチバシン",
+   "グルトパ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_46"
+ },
+ {
+  "title": "トラネキサム酸(トランサミン)",
+  "head": "トラネキサム酸",
+  "terms": [
+   "トラネキサム酸",
+   "トランサミン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_47"
+ },
+ {
+  "title": "アトルバスタチン(リピトール)",
+  "head": "アトルバスタチン",
+  "terms": [
+   "アトルバスタチン",
+   "リピトール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_48"
+ },
+ {
+  "title": "ロスバスタチン(クレストール)",
+  "head": "ロスバスタチン",
+  "terms": [
+   "ロスバスタチン",
+   "クレストール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_49"
+ },
+ {
+  "title": "ピタバスタチン(リバロ)",
+  "head": "ピタバスタチン",
+  "terms": [
+   "ピタバスタチン",
+   "リバロ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_50"
+ },
+ {
+  "title": "エゼチミブ(ゼチーア)",
+  "head": "エゼチミブ",
+  "terms": [
+   "エゼチミブ",
+   "ゼチーア"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_51"
+ },
+ {
+  "title": "アロプリノール(ザイロリック)",
+  "head": "アロプリノール",
+  "terms": [
+   "アロプリノール",
+   "ザイロリック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_52"
+ },
+ {
+  "title": "フェブキソスタット(フェブリク)",
+  "head": "フェブキソスタット",
+  "terms": [
+   "フェブキソスタット",
+   "フェブリク"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_53"
+ },
+ {
+  "title": "サルブタモール(サルタノール・ベネトリン)",
+  "head": "サルブタモール",
+  "terms": [
+   "サルブタモール",
+   "サルタノール",
+   "ベネトリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_54"
+ },
+ {
+  "title": "プロカテロール(メプチン)",
+  "head": "プロカテロール",
+  "terms": [
+   "プロカテロール",
+   "メプチン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_55"
+ },
+ {
+  "title": "ツロブテロール(ホクナリン)",
+  "head": "ツロブテロール",
+  "terms": [
+   "ツロブテロール",
+   "ホクナリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_56"
+ },
+ {
+  "title": "フルチカゾン・サルメテロール(アドエア)",
+  "head": "フルチカゾン・サルメテロール",
+  "terms": [
+   "フルチカゾン・サルメテロール",
+   "フルチカゾン",
+   "サルメテロール",
+   "アドエア"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_57"
+ },
+ {
+  "title": "ブデソニド・ホルモテロール(シムビコート)",
+  "head": "ブデソニド・ホルモテロール",
+  "terms": [
+   "ブデソニド・ホルモテロール",
+   "ブデソニド",
+   "ホルモテロール",
+   "シムビコート"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_58"
+ },
+ {
+  "title": "フルチカゾン・ビランテロール(レルベア)",
+  "head": "フルチカゾン・ビランテロール",
+  "terms": [
+   "フルチカゾン・ビランテロール",
+   "フルチカゾン",
+   "ビランテロール",
+   "レルベア"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_59"
+ },
+ {
+  "title": "チオトロピウム(スピリーバ)",
+  "head": "チオトロピウム",
+  "terms": [
+   "チオトロピウム",
+   "スピリーバ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_60"
+ },
+ {
+  "title": "モンテルカスト(シングレア・キプレス)",
+  "head": "モンテルカスト",
+  "terms": [
+   "モンテルカスト",
+   "シングレア",
+   "キプレス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_61"
+ },
+ {
+  "title": "テオフィリン(テオドール・ユニフィル)",
+  "head": "テオフィリン",
+  "terms": [
+   "テオフィリン",
+   "テオドール",
+   "ユニフィル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_62"
+ },
+ {
+  "title": "カルボシステイン(ムコダイン)",
+  "head": "カルボシステイン",
+  "terms": [
+   "カルボシステイン",
+   "ムコダイン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_63"
+ },
+ {
+  "title": "アンブロキソール(ムコソルバン)",
+  "head": "アンブロキソール",
+  "terms": [
+   "アンブロキソール",
+   "ムコソルバン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_64"
+ },
+ {
+  "title": "デキストロメトルファン(メジコン)",
+  "head": "デキストロメトルファン",
+  "terms": [
+   "デキストロメトルファン",
+   "メジコン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_65"
+ },
+ {
+  "title": "セファゾリン(セファメジンα)",
+  "head": "セファゾリン",
+  "terms": [
+   "セファゾリン",
+   "セファメジンα"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_66"
+ },
+ {
+  "title": "セフトリアキソン(ロセフィン)",
+  "head": "セフトリアキソン",
+  "terms": [
+   "セフトリアキソン",
+   "ロセフィン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_67"
+ },
+ {
+  "title": "セフメタゾール(セフメタゾン)",
+  "head": "セフメタゾール",
+  "terms": [
+   "セフメタゾール",
+   "セフメタゾン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_68"
+ },
+ {
+  "title": "アンピシリン・スルバクタム(ユナシン-S)",
+  "head": "アンピシリン・スルバクタム",
+  "terms": [
+   "アンピシリン・スルバクタム",
+   "アンピシリン",
+   "スルバクタム",
+   "ユナシン-S"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_69"
+ },
+ {
+  "title": "ピペラシリン・タゾバクタム(ゾシン)",
+  "head": "ピペラシリン・タゾバクタム",
+  "terms": [
+   "ピペラシリン・タゾバクタム",
+   "ピペラシリン",
+   "タゾバクタム",
+   "ゾシン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_70"
+ },
+ {
+  "title": "メロペネム(メロペン)",
+  "head": "メロペネム",
+  "terms": [
+   "メロペネム",
+   "メロペン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_71"
+ },
+ {
+  "title": "バンコマイシン(塩酸バンコマイシン)",
+  "head": "バンコマイシン",
+  "terms": [
+   "バンコマイシン",
+   "塩酸バンコマイシン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_72"
+ },
+ {
+  "title": "レボフロキサシン(クラビット)",
+  "head": "レボフロキサシン",
+  "terms": [
+   "レボフロキサシン",
+   "クラビット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_73"
+ },
+ {
+  "title": "クラリスロマイシン(クラリシッド・クラリス)",
+  "head": "クラリスロマイシン",
+  "terms": [
+   "クラリスロマイシン",
+   "クラリシッド",
+   "クラリス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_74"
+ },
+ {
+  "title": "アジスロマイシン(ジスロマック)",
+  "head": "アジスロマイシン",
+  "terms": [
+   "アジスロマイシン",
+   "ジスロマック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_75"
+ },
+ {
+  "title": "アモキシシリン(サワシリン・パセトシン)",
+  "head": "アモキシシリン",
+  "terms": [
+   "アモキシシリン",
+   "サワシリン",
+   "パセトシン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_76"
+ },
+ {
+  "title": "スルファメトキサゾール・トリメトプリム(バクタ)",
+  "head": "スルファメトキサゾール・トリメトプリム",
+  "terms": [
+   "スルファメトキサゾール・トリメトプリム",
+   "スルファメトキサゾール",
+   "トリメトプリム",
+   "バクタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_77"
+ },
+ {
+  "title": "メトロニダゾール(フラジール・アネメトロ)",
+  "head": "メトロニダゾール",
+  "terms": [
+   "メトロニダゾール",
+   "フラジール",
+   "アネメトロ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_78"
+ },
+ {
+  "title": "オセルタミビル(タミフル)",
+  "head": "オセルタミビル",
+  "terms": [
+   "オセルタミビル",
+   "タミフル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_79"
+ },
+ {
+  "title": "バロキサビル(ゾフルーザ)",
+  "head": "バロキサビル",
+  "terms": [
+   "バロキサビル",
+   "ゾフルーザ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_80"
+ },
+ {
+  "title": "アシクロビル(ゾビラックス)",
+  "head": "アシクロビル",
+  "terms": [
+   "アシクロビル",
+   "ゾビラックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_81"
+ },
+ {
+  "title": "バラシクロビル(バルトレックス)",
+  "head": "バラシクロビル",
+  "terms": [
+   "バラシクロビル",
+   "バルトレックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_82"
+ },
+ {
+  "title": "フルコナゾール(ジフルカン)",
+  "head": "フルコナゾール",
+  "terms": [
+   "フルコナゾール",
+   "ジフルカン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_83"
+ },
+ {
+  "title": "アセトアミノフェン(カロナール・アセリオ)",
+  "head": "アセトアミノフェン",
+  "terms": [
+   "アセトアミノフェン",
+   "カロナール",
+   "アセリオ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_84"
+ },
+ {
+  "title": "ロキソプロフェン(ロキソニン)",
+  "head": "ロキソプロフェン",
+  "terms": [
+   "ロキソプロフェン",
+   "ロキソニン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_85"
+ },
+ {
+  "title": "セレコキシブ(セレコックス)",
+  "head": "セレコキシブ",
+  "terms": [
+   "セレコキシブ",
+   "セレコックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_86"
+ },
+ {
+  "title": "ジクロフェナク(ボルタレン)",
+  "head": "ジクロフェナク",
+  "terms": [
+   "ジクロフェナク",
+   "ボルタレン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_87"
+ },
+ {
+  "title": "イブプロフェン(ブルフェン)",
+  "head": "イブプロフェン",
+  "terms": [
+   "イブプロフェン",
+   "ブルフェン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_88"
+ },
+ {
+  "title": "フルルビプロフェン アキセチル(ロピオン)",
+  "head": "フルルビプロフェン アキセチル",
+  "terms": [
+   "フルルビプロフェン アキセチル",
+   "ロピオン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_89"
+ },
+ {
+  "title": "トラマドール(トラマール・トラムセット・ワントラム)",
+  "head": "トラマドール",
+  "terms": [
+   "トラマドール",
+   "トラマール",
+   "トラムセット",
+   "ワントラム"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_90"
+ },
+ {
+  "title": "モルヒネ(オプソ・MSコンチン・塩酸モルヒネ)",
+  "head": "モルヒネ",
+  "terms": [
+   "モルヒネ",
+   "オプソ",
+   "MSコンチン",
+   "塩酸モルヒネ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_91"
+ },
+ {
+  "title": "オキシコドン(オキシコンチン・オキノーム・オキファスト)",
+  "head": "オキシコドン",
+  "terms": [
+   "オキシコドン",
+   "オキシコンチン",
+   "オキノーム",
+   "オキファスト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_92"
+ },
+ {
+  "title": "フェンタニル(デュロテップ・フェントス・アブストラル)",
+  "head": "フェンタニル",
+  "terms": [
+   "フェンタニル",
+   "デュロテップ",
+   "フェントス",
+   "アブストラル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_93"
+ },
+ {
+  "title": "ヒドロモルフォン(ナルサス・ナルラピド・ナルベイン)",
+  "head": "ヒドロモルフォン",
+  "terms": [
+   "ヒドロモルフォン",
+   "ナルサス",
+   "ナルラピド",
+   "ナルベイン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_94"
+ },
+ {
+  "title": "タペンタドール(タペンタ)",
+  "head": "タペンタドール",
+  "terms": [
+   "タペンタドール",
+   "タペンタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_95"
+ },
+ {
+  "title": "ブプレノルフィン(レペタン・ノルスパン)",
+  "head": "ブプレノルフィン",
+  "terms": [
+   "ブプレノルフィン",
+   "レペタン",
+   "ノルスパン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_96"
+ },
+ {
+  "title": "ペンタゾシン(ソセゴン・ペンタジン)",
+  "head": "ペンタゾシン",
+  "terms": [
+   "ペンタゾシン",
+   "ソセゴン",
+   "ペンタジン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_97"
+ },
+ {
+  "title": "ナロキソン(ナロキソン塩酸塩)",
+  "head": "ナロキソン",
+  "terms": [
+   "ナロキソン",
+   "ナロキソン塩酸塩"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_98"
+ },
+ {
+  "title": "プレガバリン(リリカ)",
+  "head": "プレガバリン",
+  "terms": [
+   "プレガバリン",
+   "リリカ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_99"
+ },
+ {
+  "title": "ミロガバリン(タリージェ)",
+  "head": "ミロガバリン",
+  "terms": [
+   "ミロガバリン",
+   "タリージェ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_100"
+ },
+ {
+  "title": "リドカイン(キシロカイン)",
+  "head": "リドカイン",
+  "terms": [
+   "リドカイン",
+   "キシロカイン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_101"
+ },
+ {
+  "title": "レボブピバカイン(ポプスカイン)",
+  "head": "レボブピバカイン",
+  "terms": [
+   "レボブピバカイン",
+   "ポプスカイン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_102"
+ },
+ {
+  "title": "ロピバカイン(アナペイン)",
+  "head": "ロピバカイン",
+  "terms": [
+   "ロピバカイン",
+   "アナペイン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_103"
+ },
+ {
+  "title": "プロポフォール(ディプリバン)",
+  "head": "プロポフォール",
+  "terms": [
+   "プロポフォール",
+   "ディプリバン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_104"
+ },
+ {
+  "title": "デクスメデトミジン(プレセデックス)",
+  "head": "デクスメデトミジン",
+  "terms": [
+   "デクスメデトミジン",
+   "プレセデックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_105"
+ },
+ {
+  "title": "ミダゾラム(ドルミカム)",
+  "head": "ミダゾラム",
+  "terms": [
+   "ミダゾラム",
+   "ドルミカム"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_106"
+ },
+ {
+  "title": "ロクロニウム(エスラックス)",
+  "head": "ロクロニウム",
+  "terms": [
+   "ロクロニウム",
+   "エスラックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_107"
+ },
+ {
+  "title": "スガマデクス(ブリディオン)",
+  "head": "スガマデクス",
+  "terms": [
+   "スガマデクス",
+   "ブリディオン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_108"
+ },
+ {
+  "title": "インスリン アスパルト(ノボラピッド・フィアスプ・アスパルト)",
+  "head": "インスリン アスパルト",
+  "terms": [
+   "インスリン アスパルト",
+   "ノボラピッド",
+   "フィアスプ",
+   "アスパルト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_109"
+ },
+ {
+  "title": "インスリン リスプロ(ヒューマログ・ルムジェブ・リスプロ)",
+  "head": "インスリン リスプロ",
+  "terms": [
+   "インスリン リスプロ",
+   "ヒューマログ",
+   "ルムジェブ",
+   "リスプロ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_110"
+ },
+ {
+  "title": "インスリン グルリジン(アピドラ・グルリジン)",
+  "head": "インスリン グルリジン",
+  "terms": [
+   "インスリン グルリジン",
+   "アピドラ",
+   "グルリジン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_111"
+ },
+ {
+  "title": "インスリン グラルギン(ランタス・ランタスXR・グラルギン)",
+  "head": "インスリン グラルギン",
+  "terms": [
+   "インスリン グラルギン",
+   "ランタス",
+   "ランタスXR",
+   "グラルギン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_112"
+ },
+ {
+  "title": "インスリン デグルデク(トレシーバ・デグルデク)",
+  "head": "インスリン デグルデク",
+  "terms": [
+   "インスリン デグルデク",
+   "トレシーバ",
+   "デグルデク"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_113"
+ },
+ {
+  "title": "インスリン デテミル(レベミル・デテミル)",
+  "head": "インスリン デテミル",
+  "terms": [
+   "インスリン デテミル",
+   "レベミル",
+   "デテミル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_114"
+ },
+ {
+  "title": "超速効型インスリン(種類のみの記載)(超速効型インスリン)",
+  "head": "超速効型インスリン",
+  "terms": [
+   "超速効型インスリン",
+   "種類のみの記載"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_115"
+ },
+ {
+  "title": "持効型インスリン(種類のみの記載)(持効型溶解インスリン・持効型インスリン・持続型インスリン)",
+  "head": "持効型インスリン",
+  "terms": [
+   "持効型インスリン",
+   "種類のみの記載"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_116"
+ },
+ {
+  "title": "中間型・混合型インスリン(種類のみの記載)(中間型インスリン・混合型インスリン)",
+  "head": "中間型・混合型インスリン",
+  "terms": [
+   "中間型・混合型インスリン",
+   "中間型",
+   "混合型インスリン",
+   "種類のみの記載"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_117"
+ },
+ {
+  "title": "ヒトインスリン(速効型)(ヒューマリンR・ノボリンR・速効型インスリン)",
+  "head": "ヒトインスリン",
+  "terms": [
+   "ヒトインスリン",
+   "速効型"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_118"
+ },
+ {
+  "title": "メトホルミン(メトグルコ・グリコラン)",
+  "head": "メトホルミン",
+  "terms": [
+   "メトホルミン",
+   "メトグルコ",
+   "グリコラン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_119"
+ },
+ {
+  "title": "グリメピリド(アマリール)",
+  "head": "グリメピリド",
+  "terms": [
+   "グリメピリド",
+   "アマリール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_120"
+ },
+ {
+  "title": "グリクラジド(グリミクロン)",
+  "head": "グリクラジド",
+  "terms": [
+   "グリクラジド",
+   "グリミクロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_121"
+ },
+ {
+  "title": "シタグリプチン(ジャヌビア・グラクティブ)",
+  "head": "シタグリプチン",
+  "terms": [
+   "シタグリプチン",
+   "ジャヌビア",
+   "グラクティブ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_122"
+ },
+ {
+  "title": "リナグリプチン(トラゼンタ)",
+  "head": "リナグリプチン",
+  "terms": [
+   "リナグリプチン",
+   "トラゼンタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_123"
+ },
+ {
+  "title": "ビルダグリプチン(エクア)",
+  "head": "ビルダグリプチン",
+  "terms": [
+   "ビルダグリプチン",
+   "エクア"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_124"
+ },
+ {
+  "title": "エンパグリフロジン(ジャディアンス)",
+  "head": "エンパグリフロジン",
+  "terms": [
+   "エンパグリフロジン",
+   "ジャディアンス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_125"
+ },
+ {
+  "title": "ダパグリフロジン(フォシーガ)",
+  "head": "ダパグリフロジン",
+  "terms": [
+   "ダパグリフロジン",
+   "フォシーガ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_126"
+ },
+ {
+  "title": "カナグリフロジン(カナグル)",
+  "head": "カナグリフロジン",
+  "terms": [
+   "カナグリフロジン",
+   "カナグル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_127"
+ },
+ {
+  "title": "セマグルチド(オゼンピック・リベルサス)",
+  "head": "セマグルチド",
+  "terms": [
+   "セマグルチド",
+   "オゼンピック",
+   "リベルサス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_128"
+ },
+ {
+  "title": "デュラグルチド(トルリシティ)",
+  "head": "デュラグルチド",
+  "terms": [
+   "デュラグルチド",
+   "トルリシティ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_129"
+ },
+ {
+  "title": "チルゼパチド(マンジャロ)",
+  "head": "チルゼパチド",
+  "terms": [
+   "チルゼパチド",
+   "マンジャロ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_130"
+ },
+ {
+  "title": "ボグリボース(ベイスン)",
+  "head": "ボグリボース",
+  "terms": [
+   "ボグリボース",
+   "ベイスン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_131"
+ },
+ {
+  "title": "ピオグリタゾン(アクトス)",
+  "head": "ピオグリタゾン",
+  "terms": [
+   "ピオグリタゾン",
+   "アクトス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_132"
+ },
+ {
+  "title": "グルカゴン(グルカゴンGノボ・バクスミー)",
+  "head": "グルカゴン",
+  "terms": [
+   "グルカゴン",
+   "グルカゴンGノボ",
+   "バクスミー"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_133"
+ },
+ {
+  "title": "ランソプラゾール(タケプロン)",
+  "head": "ランソプラゾール",
+  "terms": [
+   "ランソプラゾール",
+   "タケプロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_134"
+ },
+ {
+  "title": "エソメプラゾール(ネキシウム)",
+  "head": "エソメプラゾール",
+  "terms": [
+   "エソメプラゾール",
+   "ネキシウム"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_135"
+ },
+ {
+  "title": "ラベプラゾール(パリエット)",
+  "head": "ラベプラゾール",
+  "terms": [
+   "ラベプラゾール",
+   "パリエット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_136"
+ },
+ {
+  "title": "ボノプラザン(タケキャブ)",
+  "head": "ボノプラザン",
+  "terms": [
+   "ボノプラザン",
+   "タケキャブ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_137"
+ },
+ {
+  "title": "ファモチジン(ガスター)",
+  "head": "ファモチジン",
+  "terms": [
+   "ファモチジン",
+   "ガスター"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_138"
+ },
+ {
+  "title": "レバミピド(ムコスタ)",
+  "head": "レバミピド",
+  "terms": [
+   "レバミピド",
+   "ムコスタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_139"
+ },
+ {
+  "title": "酸化マグネシウム(マグミット・酸化マグネシウム)",
+  "head": "酸化マグネシウム",
+  "terms": [
+   "酸化マグネシウム",
+   "マグミット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_140"
+ },
+ {
+  "title": "センノシド(プルゼニド・アローゼン)",
+  "head": "センノシド",
+  "terms": [
+   "センノシド",
+   "プルゼニド",
+   "アローゼン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_141"
+ },
+ {
+  "title": "ピコスルファート(ラキソベロン)",
+  "head": "ピコスルファート",
+  "terms": [
+   "ピコスルファート",
+   "ラキソベロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_142"
+ },
+ {
+  "title": "ルビプロストン(アミティーザ)",
+  "head": "ルビプロストン",
+  "terms": [
+   "ルビプロストン",
+   "アミティーザ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_143"
+ },
+ {
+  "title": "リナクロチド(リンゼス)",
+  "head": "リナクロチド",
+  "terms": [
+   "リナクロチド",
+   "リンゼス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_144"
+ },
+ {
+  "title": "エロビキシバット(グーフィス)",
+  "head": "エロビキシバット",
+  "terms": [
+   "エロビキシバット",
+   "グーフィス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_145"
+ },
+ {
+  "title": "ナルデメジン(スインプロイク)",
+  "head": "ナルデメジン",
+  "terms": [
+   "ナルデメジン",
+   "スインプロイク"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_146"
+ },
+ {
+  "title": "ラクツロース(モニラック・ラグノス)",
+  "head": "ラクツロース",
+  "terms": [
+   "ラクツロース",
+   "モニラック",
+   "ラグノス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_147"
+ },
+ {
+  "title": "リファキシミン(リフキシマ)",
+  "head": "リファキシミン",
+  "terms": [
+   "リファキシミン",
+   "リフキシマ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_148"
+ },
+ {
+  "title": "メトクロプラミド(プリンペラン)",
+  "head": "メトクロプラミド",
+  "terms": [
+   "メトクロプラミド",
+   "プリンペラン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_149"
+ },
+ {
+  "title": "ドンペリドン(ナウゼリン)",
+  "head": "ドンペリドン",
+  "terms": [
+   "ドンペリドン",
+   "ナウゼリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_150"
+ },
+ {
+  "title": "グラニセトロン(カイトリル)",
+  "head": "グラニセトロン",
+  "terms": [
+   "グラニセトロン",
+   "カイトリル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_151"
+ },
+ {
+  "title": "パロノセトロン(アロキシ)",
+  "head": "パロノセトロン",
+  "terms": [
+   "パロノセトロン",
+   "アロキシ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_152"
+ },
+ {
+  "title": "アプレピタント(イメンド)",
+  "head": "アプレピタント",
+  "terms": [
+   "アプレピタント",
+   "イメンド"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_153"
+ },
+ {
+  "title": "ブチルスコポラミン(ブスコパン)",
+  "head": "ブチルスコポラミン",
+  "terms": [
+   "ブチルスコポラミン",
+   "ブスコパン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_154"
+ },
+ {
+  "title": "ロペラミド(ロペミン)",
+  "head": "ロペラミド",
+  "terms": [
+   "ロペラミド",
+   "ロペミン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_155"
+ },
+ {
+  "title": "ビフィズス菌製剤(ビオフェルミン・ラックビー・ミヤBM)",
+  "head": "ビフィズス菌製剤",
+  "terms": [
+   "ビフィズス菌製剤",
+   "ビオフェルミン",
+   "ラックビー",
+   "ミヤBM"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_156"
+ },
+ {
+  "title": "ウルソデオキシコール酸(ウルソ)",
+  "head": "ウルソデオキシコール酸",
+  "terms": [
+   "ウルソデオキシコール酸",
+   "ウルソ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_157"
+ },
+ {
+  "title": "大建中湯(ツムラ大建中湯)",
+  "head": "大建中湯",
+  "terms": [
+   "大建中湯",
+   "ツムラ大建中湯"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_158"
+ },
+ {
+  "title": "芍薬甘草湯(ツムラ芍薬甘草湯)",
+  "head": "芍薬甘草湯",
+  "terms": [
+   "芍薬甘草湯",
+   "ツムラ芍薬甘草湯"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_159"
+ },
+ {
+  "title": "抑肝散(ツムラ抑肝散)",
+  "head": "抑肝散",
+  "terms": [
+   "抑肝散",
+   "ツムラ抑肝散"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_160"
+ },
+ {
+  "title": "六君子湯(ツムラ六君子湯)",
+  "head": "六君子湯",
+  "terms": [
+   "六君子湯",
+   "ツムラ六君子湯"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_161"
+ },
+ {
+  "title": "ゾルピデム(マイスリー)",
+  "head": "ゾルピデム",
+  "terms": [
+   "ゾルピデム",
+   "マイスリー"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_162"
+ },
+ {
+  "title": "エスゾピクロン(ルネスタ)",
+  "head": "エスゾピクロン",
+  "terms": [
+   "エスゾピクロン",
+   "ルネスタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_163"
+ },
+ {
+  "title": "ブロチゾラム(レンドルミン)",
+  "head": "ブロチゾラム",
+  "terms": [
+   "ブロチゾラム",
+   "レンドルミン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_164"
+ },
+ {
+  "title": "トリアゾラム(ハルシオン)",
+  "head": "トリアゾラム",
+  "terms": [
+   "トリアゾラム",
+   "ハルシオン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_165"
+ },
+ {
+  "title": "フルニトラゼパム(サイレース)",
+  "head": "フルニトラゼパム",
+  "terms": [
+   "フルニトラゼパム",
+   "サイレース"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_166"
+ },
+ {
+  "title": "スボレキサント(ベルソムラ)",
+  "head": "スボレキサント",
+  "terms": [
+   "スボレキサント",
+   "ベルソムラ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_167"
+ },
+ {
+  "title": "レンボレキサント(デエビゴ)",
+  "head": "レンボレキサント",
+  "terms": [
+   "レンボレキサント",
+   "デエビゴ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_168"
+ },
+ {
+  "title": "ラメルテオン(ロゼレム)",
+  "head": "ラメルテオン",
+  "terms": [
+   "ラメルテオン",
+   "ロゼレム"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_169"
+ },
+ {
+  "title": "ロラゼパム(ワイパックス)",
+  "head": "ロラゼパム",
+  "terms": [
+   "ロラゼパム",
+   "ワイパックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_170"
+ },
+ {
+  "title": "アルプラゾラム(ソラナックス・コンスタン)",
+  "head": "アルプラゾラム",
+  "terms": [
+   "アルプラゾラム",
+   "ソラナックス",
+   "コンスタン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_171"
+ },
+ {
+  "title": "エチゾラム(デパス)",
+  "head": "エチゾラム",
+  "terms": [
+   "エチゾラム",
+   "デパス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_172"
+ },
+ {
+  "title": "ジアゼパム(セルシン・ホリゾン・ダイアップ)",
+  "head": "ジアゼパム",
+  "terms": [
+   "ジアゼパム",
+   "セルシン",
+   "ホリゾン",
+   "ダイアップ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_173"
+ },
+ {
+  "title": "ハロペリドール(セレネース)",
+  "head": "ハロペリドール",
+  "terms": [
+   "ハロペリドール",
+   "セレネース"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_174"
+ },
+ {
+  "title": "リスペリドン(リスパダール)",
+  "head": "リスペリドン",
+  "terms": [
+   "リスペリドン",
+   "リスパダール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_175"
+ },
+ {
+  "title": "クエチアピン(セロクエル)",
+  "head": "クエチアピン",
+  "terms": [
+   "クエチアピン",
+   "セロクエル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_176"
+ },
+ {
+  "title": "オランザピン(ジプレキサ)",
+  "head": "オランザピン",
+  "terms": [
+   "オランザピン",
+   "ジプレキサ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_177"
+ },
+ {
+  "title": "アリピプラゾール(エビリファイ)",
+  "head": "アリピプラゾール",
+  "terms": [
+   "アリピプラゾール",
+   "エビリファイ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_178"
+ },
+ {
+  "title": "ブレクスピプラゾール(レキサルティ)",
+  "head": "ブレクスピプラゾール",
+  "terms": [
+   "ブレクスピプラゾール",
+   "レキサルティ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_179"
+ },
+ {
+  "title": "クロザピン(クロザリル)",
+  "head": "クロザピン",
+  "terms": [
+   "クロザピン",
+   "クロザリル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_180"
+ },
+ {
+  "title": "炭酸リチウム(リーマス)",
+  "head": "炭酸リチウム",
+  "terms": [
+   "炭酸リチウム",
+   "リーマス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_181"
+ },
+ {
+  "title": "バルプロ酸(デパケン・セレニカ)",
+  "head": "バルプロ酸",
+  "terms": [
+   "バルプロ酸",
+   "デパケン",
+   "セレニカ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_182"
+ },
+ {
+  "title": "カルバマゼピン(テグレトール)",
+  "head": "カルバマゼピン",
+  "terms": [
+   "カルバマゼピン",
+   "テグレトール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_183"
+ },
+ {
+  "title": "レベチラセタム(イーケプラ)",
+  "head": "レベチラセタム",
+  "terms": [
+   "レベチラセタム",
+   "イーケプラ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_184"
+ },
+ {
+  "title": "ラモトリギン(ラミクタール)",
+  "head": "ラモトリギン",
+  "terms": [
+   "ラモトリギン",
+   "ラミクタール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_185"
+ },
+ {
+  "title": "ラコサミド(ビムパット)",
+  "head": "ラコサミド",
+  "terms": [
+   "ラコサミド",
+   "ビムパット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_186"
+ },
+ {
+  "title": "フェニトイン(アレビアチン・ホストイン)",
+  "head": "フェニトイン",
+  "terms": [
+   "フェニトイン",
+   "アレビアチン",
+   "ホストイン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_187"
+ },
+ {
+  "title": "セルトラリン(ジェイゾロフト)",
+  "head": "セルトラリン",
+  "terms": [
+   "セルトラリン",
+   "ジェイゾロフト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_188"
+ },
+ {
+  "title": "エスシタロプラム(レクサプロ)",
+  "head": "エスシタロプラム",
+  "terms": [
+   "エスシタロプラム",
+   "レクサプロ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_189"
+ },
+ {
+  "title": "パロキセチン(パキシル)",
+  "head": "パロキセチン",
+  "terms": [
+   "パロキセチン",
+   "パキシル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_190"
+ },
+ {
+  "title": "デュロキセチン(サインバルタ)",
+  "head": "デュロキセチン",
+  "terms": [
+   "デュロキセチン",
+   "サインバルタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_191"
+ },
+ {
+  "title": "ミルタザピン(リフレックス・レメロン)",
+  "head": "ミルタザピン",
+  "terms": [
+   "ミルタザピン",
+   "リフレックス",
+   "レメロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_192"
+ },
+ {
+  "title": "トラゾドン(デジレル・レスリン)",
+  "head": "トラゾドン",
+  "terms": [
+   "トラゾドン",
+   "デジレル",
+   "レスリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_193"
+ },
+ {
+  "title": "ドネペジル(アリセプト)",
+  "head": "ドネペジル",
+  "terms": [
+   "ドネペジル",
+   "アリセプト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_194"
+ },
+ {
+  "title": "ガランタミン(レミニール)",
+  "head": "ガランタミン",
+  "terms": [
+   "ガランタミン",
+   "レミニール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_195"
+ },
+ {
+  "title": "リバスチグミン(イクセロン・リバスタッチ)",
+  "head": "リバスチグミン",
+  "terms": [
+   "リバスチグミン",
+   "イクセロン",
+   "リバスタッチ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_196"
+ },
+ {
+  "title": "メマンチン(メマリー)",
+  "head": "メマンチン",
+  "terms": [
+   "メマンチン",
+   "メマリー"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_197"
+ },
+ {
+  "title": "レボドパ・カルビドパ(ネオドパストン・メネシット)",
+  "head": "レボドパ・カルビドパ",
+  "terms": [
+   "レボドパ・カルビドパ",
+   "レボドパ",
+   "カルビドパ",
+   "ネオドパストン",
+   "メネシット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_198"
+ },
+ {
+  "title": "レボドパ・ベンセラジド(マドパー・イーシー・ドパール)",
+  "head": "レボドパ・ベンセラジド",
+  "terms": [
+   "レボドパ・ベンセラジド",
+   "レボドパ",
+   "ベンセラジド",
+   "マドパー",
+   "イーシー",
+   "ドパール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_199"
+ },
+ {
+  "title": "プラミペキソール(ビ・シフロール・ビシフロール・ミラペックス)",
+  "head": "プラミペキソール",
+  "terms": [
+   "プラミペキソール",
+   "シフロール",
+   "ビシフロール",
+   "ミラペックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_200"
+ },
+ {
+  "title": "ロピニロール(レキップ)",
+  "head": "ロピニロール",
+  "terms": [
+   "ロピニロール",
+   "レキップ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_201"
+ },
+ {
+  "title": "エダラボン(ラジカット)",
+  "head": "エダラボン",
+  "terms": [
+   "エダラボン",
+   "ラジカット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_202"
+ },
+ {
+  "title": "濃グリセリン・果糖(グリセオール)",
+  "head": "濃グリセリン・果糖",
+  "terms": [
+   "濃グリセリン・果糖",
+   "濃グリセリン",
+   "果糖",
+   "グリセオール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_203"
+ },
+ {
+  "title": "D-マンニトール(マンニットール)",
+  "head": "D-マンニトール",
+  "terms": [
+   "D-マンニトール",
+   "マンニットール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_204"
+ },
+ {
+  "title": "ファスジル(エリル)",
+  "head": "ファスジル",
+  "terms": [
+   "ファスジル",
+   "エリル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_205"
+ },
+ {
+  "title": "プレドニゾロン(プレドニン・プレドニゾロン)",
+  "head": "プレドニゾロン",
+  "terms": [
+   "プレドニゾロン",
+   "プレドニン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_206"
+ },
+ {
+  "title": "メチルプレドニゾロン(ソル・メドロール・ソルメドロール・メドロール)",
+  "head": "メチルプレドニゾロン",
+  "terms": [
+   "メチルプレドニゾロン",
+   "ソル",
+   "メドロール",
+   "ソルメドロール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_207"
+ },
+ {
+  "title": "デキサメタゾン(デカドロン)",
+  "head": "デキサメタゾン",
+  "terms": [
+   "デキサメタゾン",
+   "デカドロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_208"
+ },
+ {
+  "title": "ヒドロコルチゾン(ソル・コーテフ・ソルコーテフ・コートリル)",
+  "head": "ヒドロコルチゾン",
+  "terms": [
+   "ヒドロコルチゾン",
+   "ソル",
+   "コーテフ",
+   "ソルコーテフ",
+   "コートリル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_209"
+ },
+ {
+  "title": "レボチロキシン(チラーヂンS)",
+  "head": "レボチロキシン",
+  "terms": [
+   "レボチロキシン",
+   "チラーヂンS"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_210"
+ },
+ {
+  "title": "チアマゾール(メルカゾール)",
+  "head": "チアマゾール",
+  "terms": [
+   "チアマゾール",
+   "メルカゾール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_211"
+ },
+ {
+  "title": "アレンドロン酸(フォサマック・ボナロン)",
+  "head": "アレンドロン酸",
+  "terms": [
+   "アレンドロン酸",
+   "フォサマック",
+   "ボナロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_212"
+ },
+ {
+  "title": "リセドロン酸(ベネット・アクトネル)",
+  "head": "リセドロン酸",
+  "terms": [
+   "リセドロン酸",
+   "ベネット",
+   "アクトネル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_213"
+ },
+ {
+  "title": "エルデカルシトール(エディロール)",
+  "head": "エルデカルシトール",
+  "terms": [
+   "エルデカルシトール",
+   "エディロール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_214"
+ },
+ {
+  "title": "デノスマブ(プラリア・ランマーク)",
+  "head": "デノスマブ",
+  "terms": [
+   "デノスマブ",
+   "プラリア",
+   "ランマーク"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_215"
+ },
+ {
+  "title": "テリパラチド(フォルテオ・テリボン)",
+  "head": "テリパラチド",
+  "terms": [
+   "テリパラチド",
+   "フォルテオ",
+   "テリボン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_216"
+ },
+ {
+  "title": "塩化カリウム(KCL・KCl・スローケー)",
+  "head": "塩化カリウム",
+  "terms": [
+   "塩化カリウム",
+   "KCL",
+   "KCl",
+   "スローケー"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_217"
+ },
+ {
+  "title": "アスパラギン酸カリウム(アスパラカリウム)",
+  "head": "アスパラギン酸カリウム",
+  "terms": [
+   "アスパラギン酸カリウム",
+   "アスパラカリウム"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_218"
+ },
+ {
+  "title": "ポリスチレンスルホン酸カルシウム(カリメート)",
+  "head": "ポリスチレンスルホン酸カルシウム",
+  "terms": [
+   "ポリスチレンスルホン酸カルシウム",
+   "カリメート"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_219"
+ },
+ {
+  "title": "ジルコニウムシクロケイ酸ナトリウム(ロケルマ)",
+  "head": "ジルコニウムシクロケイ酸ナトリウム",
+  "terms": [
+   "ジルコニウムシクロケイ酸ナトリウム",
+   "ロケルマ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_220"
+ },
+ {
+  "title": "炭酸ランタン(ホスレノール)",
+  "head": "炭酸ランタン",
+  "terms": [
+   "炭酸ランタン",
+   "ホスレノール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_221"
+ },
+ {
+  "title": "セベラマー(レナジェル・フォスブロック)",
+  "head": "セベラマー",
+  "terms": [
+   "セベラマー",
+   "レナジェル",
+   "フォスブロック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_222"
+ },
+ {
+  "title": "クエン酸第二鉄(リオナ)",
+  "head": "クエン酸第二鉄",
+  "terms": [
+   "クエン酸第二鉄",
+   "リオナ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_223"
+ },
+ {
+  "title": "沈降炭酸カルシウム(カルタン)",
+  "head": "沈降炭酸カルシウム",
+  "terms": [
+   "沈降炭酸カルシウム",
+   "カルタン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_224"
+ },
+ {
+  "title": "シナカルセト(レグパラ)",
+  "head": "シナカルセト",
+  "terms": [
+   "シナカルセト",
+   "レグパラ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_225"
+ },
+ {
+  "title": "エポエチン ベータ ペゴル(ミルセラ)",
+  "head": "エポエチン ベータ ペゴル",
+  "terms": [
+   "エポエチン ベータ ペゴル",
+   "ミルセラ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_226"
+ },
+ {
+  "title": "ダルベポエチン(ネスプ)",
+  "head": "ダルベポエチン",
+  "terms": [
+   "ダルベポエチン",
+   "ネスプ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_227"
+ },
+ {
+  "title": "ダプロデュスタット(ダーブロック)",
+  "head": "ダプロデュスタット",
+  "terms": [
+   "ダプロデュスタット",
+   "ダーブロック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_228"
+ },
+ {
+  "title": "クエン酸第一鉄(フェロミア)",
+  "head": "クエン酸第一鉄",
+  "terms": [
+   "クエン酸第一鉄",
+   "フェロミア"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_229"
+ },
+ {
+  "title": "含糖酸化鉄(フェジン)",
+  "head": "含糖酸化鉄",
+  "terms": [
+   "含糖酸化鉄",
+   "フェジン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_230"
+ },
+ {
+  "title": "カルボキシマルトース第二鉄(フェインジェクト)",
+  "head": "カルボキシマルトース第二鉄",
+  "terms": [
+   "カルボキシマルトース第二鉄",
+   "フェインジェクト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_231"
+ },
+ {
+  "title": "生理食塩液(生理食塩水・大塚生食注)",
+  "head": "生理食塩液",
+  "terms": [
+   "生理食塩液",
+   "生理食塩水",
+   "大塚生食注"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_232"
+ },
+ {
+  "title": "乳酸リンゲル液(ラクテック・ソルラクト)",
+  "head": "乳酸リンゲル液",
+  "terms": [
+   "乳酸リンゲル液",
+   "ラクテック",
+   "ソルラクト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_233"
+ },
+ {
+  "title": "酢酸リンゲル液(ヴィーンF・ソリューゲンF)",
+  "head": "酢酸リンゲル液",
+  "terms": [
+   "酢酸リンゲル液",
+   "ヴィーンF",
+   "ソリューゲンF"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_234"
+ },
+ {
+  "title": "維持液(3号液)(ソリタT3・ソリタ-T3・KN3号・ヴィーン3G・フィジオゾール3号)",
+  "head": "維持液",
+  "terms": [
+   "維持液",
+   "3号液"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_235"
+ },
+ {
+  "title": "開始液(1号液)(ソリタT1・ソリタ-T1・KN1号)",
+  "head": "開始液",
+  "terms": [
+   "開始液",
+   "1号液"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_236"
+ },
+ {
+  "title": "ブドウ糖液(5%ブドウ糖・50%ブドウ糖)",
+  "head": "ブドウ糖液",
+  "terms": [
+   "ブドウ糖液",
+   "5%ブドウ糖",
+   "50%ブドウ糖"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_237"
+ },
+ {
+  "title": "中心静脈栄養用輸液(エルネオパNF・ワンパル・フルカリック)",
+  "head": "中心静脈栄養用輸液",
+  "terms": [
+   "中心静脈栄養用輸液",
+   "エルネオパNF",
+   "ワンパル",
+   "フルカリック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_238"
+ },
+ {
+  "title": "末梢静脈栄養用輸液(ビーフリード・エネフリード)",
+  "head": "末梢静脈栄養用輸液",
+  "terms": [
+   "末梢静脈栄養用輸液",
+   "ビーフリード",
+   "エネフリード"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_239"
+ },
+ {
+  "title": "経腸栄養剤(エンシュア・ラコール・エネーボ・イノラス・エレンタール)",
+  "head": "経腸栄養剤",
+  "terms": [
+   "経腸栄養剤",
+   "エンシュア",
+   "ラコール",
+   "エネーボ",
+   "イノラス",
+   "エレンタール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_240"
+ },
+ {
+  "title": "アルブミン製剤(アルブミナー・献血アルブミン)",
+  "head": "アルブミン製剤",
+  "terms": [
+   "アルブミン製剤",
+   "アルブミナー",
+   "献血アルブミン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_241"
+ },
+ {
+  "title": "ホスホマイシン(ホスミシン・ホスミシンS)",
+  "head": "ホスホマイシン",
+  "terms": [
+   "ホスホマイシン",
+   "ホスミシン",
+   "ホスミシンS"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_242"
+ },
+ {
+  "title": "抱水クロラール(トリクロリール・エスクレ)",
+  "head": "抱水クロラール",
+  "terms": [
+   "抱水クロラール",
+   "トリクロリール",
+   "エスクレ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_243"
+ },
+ {
+  "title": "免疫グロブリン製剤(献血ヴェノグロブリンIH・献血グロベニン-I・ピリヴィジェン・献血ベニロン-I・ベニロン)",
+  "head": "免疫グロブリン製剤",
+  "terms": [
+   "免疫グロブリン製剤",
+   "献血ヴェノグロブリンIH",
+   "献血グロベニン-I",
+   "ピリヴィジェン",
+   "献血ベニロン-I",
+   "ベニロン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_244"
+ },
+ {
+  "title": "赤血球液(照射赤血球液-LR・赤血球液-LR)",
+  "head": "赤血球液",
+  "terms": [
+   "赤血球液",
+   "照射赤血球液-LR",
+   "赤血球液-LR"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_245"
+ },
+ {
+  "title": "新鮮凍結血漿(新鮮凍結血漿-LR)",
+  "head": "新鮮凍結血漿",
+  "terms": [
+   "新鮮凍結血漿",
+   "新鮮凍結血漿-LR"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_246"
+ },
+ {
+  "title": "濃厚血小板(照射濃厚血小板-LR)",
+  "head": "濃厚血小板",
+  "terms": [
+   "濃厚血小板",
+   "照射濃厚血小板-LR"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_247"
+ },
+ {
+  "title": "ビタミンB1(ビタメジン・メタボリン)",
+  "head": "ビタミンB1",
+  "terms": [
+   "ビタミンB1",
+   "ビタメジン",
+   "メタボリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_248"
+ },
+ {
+  "title": "ビタミンK2(新生児)(ケイツーシロップ)",
+  "head": "ビタミンK2",
+  "terms": [
+   "ビタミンK2",
+   "新生児"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_249"
+ },
+ {
+  "title": "グルコン酸カルシウム(カルチコール)",
+  "head": "グルコン酸カルシウム",
+  "terms": [
+   "グルコン酸カルシウム",
+   "カルチコール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_250"
+ },
+ {
+  "title": "リトドリン(ウテメリン)",
+  "head": "リトドリン",
+  "terms": [
+   "リトドリン",
+   "ウテメリン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_251"
+ },
+ {
+  "title": "硫酸マグネシウム(マグセント・マグネゾール)",
+  "head": "硫酸マグネシウム",
+  "terms": [
+   "硫酸マグネシウム",
+   "マグセント",
+   "マグネゾール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_252"
+ },
+ {
+  "title": "オキシトシン(アトニン-O)",
+  "head": "オキシトシン",
+  "terms": [
+   "オキシトシン",
+   "アトニン-O"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_253"
+ },
+ {
+  "title": "ジノプロスト(プロスタルモン)",
+  "head": "ジノプロスト",
+  "terms": [
+   "ジノプロスト",
+   "プロスタルモン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_254"
+ },
+ {
+  "title": "メチルエルゴメトリン(パルタンM・メテルギン)",
+  "head": "メチルエルゴメトリン",
+  "terms": [
+   "メチルエルゴメトリン",
+   "パルタンM",
+   "メテルギン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_255"
+ },
+ {
+  "title": "抗D人免疫グロブリン(抗D人免疫グロブリン筋注)",
+  "head": "抗D人免疫グロブリン",
+  "terms": [
+   "抗D人免疫グロブリン",
+   "抗D人免疫グロブリン筋注"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_256"
+ },
+ {
+  "title": "シスプラチン(ランダ注・シスプラチン)",
+  "head": "シスプラチン",
+  "terms": [
+   "シスプラチン",
+   "ランダ注"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_257"
+ },
+ {
+  "title": "カルボプラチン(パラプラチン)",
+  "head": "カルボプラチン",
+  "terms": [
+   "カルボプラチン",
+   "パラプラチン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_258"
+ },
+ {
+  "title": "オキサリプラチン(エルプラット)",
+  "head": "オキサリプラチン",
+  "terms": [
+   "オキサリプラチン",
+   "エルプラット"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_259"
+ },
+ {
+  "title": "パクリタキセル(タキソール・アブラキサン)",
+  "head": "パクリタキセル",
+  "terms": [
+   "パクリタキセル",
+   "タキソール",
+   "アブラキサン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_260"
+ },
+ {
+  "title": "ドセタキセル(タキソテール・ワンタキソテール)",
+  "head": "ドセタキセル",
+  "terms": [
+   "ドセタキセル",
+   "タキソテール",
+   "ワンタキソテール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_261"
+ },
+ {
+  "title": "フルオロウラシル(5-FU)",
+  "head": "フルオロウラシル",
+  "terms": [
+   "フルオロウラシル",
+   "5-FU"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_262"
+ },
+ {
+  "title": "カペシタビン(ゼローダ)",
+  "head": "カペシタビン",
+  "terms": [
+   "カペシタビン",
+   "ゼローダ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_263"
+ },
+ {
+  "title": "テガフール・ギメラシル・オテラシル(ティーエスワン)",
+  "head": "テガフール・ギメラシル・オテラシル",
+  "terms": [
+   "テガフール・ギメラシル・オテラシル",
+   "テガフール",
+   "ギメラシル",
+   "オテラシル",
+   "ティーエスワン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_264"
+ },
+ {
+  "title": "ゲムシタビン(ジェムザール)",
+  "head": "ゲムシタビン",
+  "terms": [
+   "ゲムシタビン",
+   "ジェムザール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_265"
+ },
+ {
+  "title": "イリノテカン(カンプト・トポテシン)",
+  "head": "イリノテカン",
+  "terms": [
+   "イリノテカン",
+   "カンプト",
+   "トポテシン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_266"
+ },
+ {
+  "title": "シクロホスファミド(エンドキサン)",
+  "head": "シクロホスファミド",
+  "terms": [
+   "シクロホスファミド",
+   "エンドキサン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_267"
+ },
+ {
+  "title": "ドキソルビシン(アドリアシン)",
+  "head": "ドキソルビシン",
+  "terms": [
+   "ドキソルビシン",
+   "アドリアシン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_268"
+ },
+ {
+  "title": "ペムブロリズマブ(キイトルーダ)",
+  "head": "ペムブロリズマブ",
+  "terms": [
+   "ペムブロリズマブ",
+   "キイトルーダ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_269"
+ },
+ {
+  "title": "ニボルマブ(オプジーボ)",
+  "head": "ニボルマブ",
+  "terms": [
+   "ニボルマブ",
+   "オプジーボ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_270"
+ },
+ {
+  "title": "ベバシズマブ(アバスチン)",
+  "head": "ベバシズマブ",
+  "terms": [
+   "ベバシズマブ",
+   "アバスチン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_271"
+ },
+ {
+  "title": "トラスツズマブ(ハーセプチン)",
+  "head": "トラスツズマブ",
+  "terms": [
+   "トラスツズマブ",
+   "ハーセプチン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_272"
+ },
+ {
+  "title": "リツキシマブ(リツキサン)",
+  "head": "リツキシマブ",
+  "terms": [
+   "リツキシマブ",
+   "リツキサン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_273"
+ },
+ {
+  "title": "ペグフィルグラスチム(ジーラスタ)",
+  "head": "ペグフィルグラスチム",
+  "terms": [
+   "ペグフィルグラスチム",
+   "ジーラスタ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_274"
+ },
+ {
+  "title": "フィルグラスチム(グラン注射液・グランシリンジ)",
+  "head": "フィルグラスチム",
+  "terms": [
+   "フィルグラスチム",
+   "グラン注射液",
+   "グランシリンジ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_275"
+ },
+ {
+  "title": "タモキシフェン(ノルバデックス)",
+  "head": "タモキシフェン",
+  "terms": [
+   "タモキシフェン",
+   "ノルバデックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_276"
+ },
+ {
+  "title": "レトロゾール(フェマーラ)",
+  "head": "レトロゾール",
+  "terms": [
+   "レトロゾール",
+   "フェマーラ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_277"
+ },
+ {
+  "title": "タクロリムス(プログラフ・グラセプター)",
+  "head": "タクロリムス",
+  "terms": [
+   "タクロリムス",
+   "プログラフ",
+   "グラセプター"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_278"
+ },
+ {
+  "title": "シクロスポリン(ネオーラル)",
+  "head": "シクロスポリン",
+  "terms": [
+   "シクロスポリン",
+   "ネオーラル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_279"
+ },
+ {
+  "title": "メトトレキサート(リウマトレックス・メトジェクト)",
+  "head": "メトトレキサート",
+  "terms": [
+   "メトトレキサート",
+   "リウマトレックス",
+   "メトジェクト"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_280"
+ },
+ {
+  "title": "タムスロシン(ハルナール)",
+  "head": "タムスロシン",
+  "terms": [
+   "タムスロシン",
+   "ハルナール"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_281"
+ },
+ {
+  "title": "シロドシン(ユリーフ)",
+  "head": "シロドシン",
+  "terms": [
+   "シロドシン",
+   "ユリーフ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_282"
+ },
+ {
+  "title": "ミラベグロン(ベタニス)",
+  "head": "ミラベグロン",
+  "terms": [
+   "ミラベグロン",
+   "ベタニス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_283"
+ },
+ {
+  "title": "ビベグロン(ベオーバ)",
+  "head": "ビベグロン",
+  "terms": [
+   "ビベグロン",
+   "ベオーバ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_284"
+ },
+ {
+  "title": "ソリフェナシン(ベシケア)",
+  "head": "ソリフェナシン",
+  "terms": [
+   "ソリフェナシン",
+   "ベシケア"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_285"
+ },
+ {
+  "title": "フェキソフェナジン(アレグラ)",
+  "head": "フェキソフェナジン",
+  "terms": [
+   "フェキソフェナジン",
+   "アレグラ"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_286"
+ },
+ {
+  "title": "オロパタジン(アレロック)",
+  "head": "オロパタジン",
+  "terms": [
+   "オロパタジン",
+   "アレロック"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_287"
+ },
+ {
+  "title": "クロルフェニラミン(ポララミン)",
+  "head": "クロルフェニラミン",
+  "terms": [
+   "クロルフェニラミン",
+   "ポララミン"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_288"
+ },
+ {
+  "title": "ヒドロキシジン(アタラックス・アタラックス-P)",
+  "head": "ヒドロキシジン",
+  "terms": [
+   "ヒドロキシジン",
+   "アタラックス",
+   "アタラックス-P"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_289"
+ },
+ {
+  "title": "バレニクリン(チャンピックス)",
+  "head": "バレニクリン",
+  "terms": [
+   "バレニクリン",
+   "チャンピックス"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_290"
+ },
+ {
+  "title": "ニコチン(ニコチネル)",
+  "head": "ニコチン",
+  "terms": [
+   "ニコチン",
+   "ニコチネル"
+  ],
+  "kind": "薬剤",
+  "source": "js/14 DRUG_REFERENCE",
+  "key": "drug_291"
+ },
+ {
+  "title": "利尿薬",
+  "head": "利尿薬",
+  "terms": [
+   "利尿薬"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "抗凝固薬",
+  "head": "抗凝固薬",
+  "terms": [
+   "抗凝固薬"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "ステロイド",
+  "head": "ステロイド",
+  "terms": [
+   "ステロイド"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "インスリン",
+  "head": "インスリン",
+  "terms": [
+   "インスリン"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "降圧薬",
+  "head": "降圧薬",
+  "terms": [
+   "降圧薬"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "抗菌薬",
+  "head": "抗菌薬",
+  "terms": [
+   "抗菌薬"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "化学療法薬",
+  "head": "化学療法薬",
+  "terms": [
+   "化学療法薬"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "オピオイド",
+  "head": "オピオイド",
+  "terms": [
+   "オピオイド"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "向精神薬",
+  "head": "向精神薬",
+  "terms": [
+   "向精神薬"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "NSAIDs",
+  "head": "NSAIDs",
+  "terms": [
+   "NSAIDs"
+  ],
+  "kind": "薬効分類の観察",
+  "source": "js/12 DRUG_CLASS_OBSERVATION",
+  "key": ""
+ },
+ {
+  "title": "WBC",
+  "head": "WBC",
+  "terms": [
+   "WBC"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "RBC",
+  "head": "RBC",
+  "terms": [
+   "RBC"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Hb",
+  "head": "Hb",
+  "terms": [
+   "Hb"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Plt",
+  "head": "Plt",
+  "terms": [
+   "Plt"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "CRP",
+  "head": "CRP",
+  "terms": [
+   "CRP"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "AST",
+  "head": "AST",
+  "terms": [
+   "AST"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "ALT",
+  "head": "ALT",
+  "terms": [
+   "ALT"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "BUN",
+  "head": "BUN",
+  "terms": [
+   "BUN"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Cre",
+  "head": "Cre",
+  "terms": [
+   "Cre"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Na",
+  "head": "Na",
+  "terms": [
+   "Na"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "K",
+  "head": "K",
+  "terms": [],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Cl",
+  "head": "Cl",
+  "terms": [
+   "Cl"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Dダイマー",
+  "head": "Dダイマー",
+  "terms": [
+   "Dダイマー"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "BNP",
+  "head": "BNP",
+  "terms": [
+   "BNP"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "PT-INR",
+  "head": "PT-INR",
+  "terms": [
+   "PT-INR"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "HbA1c",
+  "head": "HbA1c",
+  "terms": [
+   "HbA1c"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "TP",
+  "head": "TP",
+  "terms": [
+   "TP"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Alb",
+  "head": "Alb",
+  "terms": [
+   "Alb"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "γGTP",
+  "head": "γGTP",
+  "terms": [
+   "γGTP"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Ht",
+  "head": "Ht",
+  "terms": [
+   "Ht"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "PT",
+  "head": "PT",
+  "terms": [
+   "PT"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "ALP",
+  "head": "ALP",
+  "terms": [
+   "ALP"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "T-Bil",
+  "head": "T-Bil",
+  "terms": [
+   "T-Bil"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "血糖",
+  "head": "血糖",
+  "terms": [
+   "血糖"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "アミラーゼ",
+  "head": "アミラーゼ",
+  "terms": [
+   "アミラーゼ"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Cr",
+  "head": "Cr",
+  "terms": [
+   "Cr"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "LDH",
+  "head": "LDH",
+  "terms": [
+   "LDH"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "CK",
+  "head": "CK",
+  "terms": [
+   "CK"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "eGFR",
+  "head": "eGFR",
+  "terms": [
+   "eGFR"
+  ],
+  "kind": "検査値",
+  "source": "js/08 LAB_STANDARDS",
+  "key": ""
+ },
+ {
+  "title": "Hb",
+  "head": "Hb",
+  "terms": [
+   "Hb"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "Cre",
+  "head": "Cre",
+  "terms": [
+   "Cre"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "K",
+  "head": "K",
+  "terms": [],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "Na",
+  "head": "Na",
+  "terms": [
+   "Na"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "CRP",
+  "head": "CRP",
+  "terms": [
+   "CRP"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "Alb",
+  "head": "Alb",
+  "terms": [
+   "Alb"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "血糖",
+  "head": "血糖",
+  "terms": [
+   "血糖"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "HbA1c",
+  "head": "HbA1c",
+  "terms": [
+   "HbA1c"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "pH",
+  "head": "pH",
+  "terms": [
+   "pH"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "WBC",
+  "head": "WBC",
+  "terms": [
+   "WBC"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "PT-INR",
+  "head": "PT-INR",
+  "terms": [
+   "PT-INR"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "BNP",
+  "head": "BNP",
+  "terms": [
+   "BNP"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "AST",
+  "head": "AST",
+  "terms": [
+   "AST"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "ALT",
+  "head": "ALT",
+  "terms": [
+   "ALT"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "TSH",
+  "head": "TSH",
+  "terms": [
+   "TSH"
+  ],
+  "kind": "検査値（年齢・性別・病態の読み方）",
+  "source": "js/12 LAB_REFERENCE_TABLE",
+  "key": ""
+ },
+ {
+  "title": "疼痛",
+  "head": "疼痛",
+  "terms": [
+   "疼痛"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "pain"
+ },
+ {
+  "title": "睡眠",
+  "head": "睡眠",
+  "terms": [
+   "睡眠"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "sleep"
+ },
+ {
+  "title": "せん妄",
+  "head": "せん妄",
+  "terms": [
+   "せん妄"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "delirium"
+ },
+ {
+  "title": "縫合不全",
+  "head": "縫合不全",
+  "terms": [
+   "縫合不全"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "leak"
+ },
+ {
+  "title": "化学療法・放射線療法",
+  "head": "化学療法・放射線療法",
+  "terms": [
+   "化学療法・放射線療法",
+   "化学療法",
+   "放射線療法"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "chemo"
+ },
+ {
+  "title": "神経障害",
+  "head": "神経障害",
+  "terms": [
+   "神経障害"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "neuro"
+ },
+ {
+  "title": "高齢",
+  "head": "高齢",
+  "terms": [
+   "高齢"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "age"
+ },
+ {
+  "title": "手術",
+  "head": "手術",
+  "terms": [
+   "手術"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "surgery"
+ },
+ {
+  "title": "安静・不動",
+  "head": "安静・不動",
+  "terms": [
+   "安静・不動",
+   "安静",
+   "不動"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "immobility"
+ },
+ {
+  "title": "活動・移動",
+  "head": "活動・移動",
+  "terms": [
+   "活動・移動",
+   "活動",
+   "移動"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "mobility"
+ },
+ {
+  "title": "転倒",
+  "head": "転倒",
+  "terms": [
+   "転倒"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "fall"
+ },
+ {
+  "title": "静脈血栓",
+  "head": "静脈血栓",
+  "terms": [
+   "静脈血栓"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "vte"
+ },
+ {
+  "title": "呼吸",
+  "head": "呼吸",
+  "terms": [
+   "呼吸"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "resp"
+ },
+ {
+  "title": "感染・炎症",
+  "head": "感染・炎症",
+  "terms": [
+   "感染・炎症",
+   "感染",
+   "炎症"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "infection"
+ },
+ {
+  "title": "栄養",
+  "head": "栄養",
+  "terms": [
+   "栄養"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "nutrition"
+ },
+ {
+  "title": "排便",
+  "head": "排便",
+  "terms": [
+   "排便"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "bowel"
+ },
+ {
+  "title": "排尿",
+  "head": "排尿",
+  "terms": [
+   "排尿"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "urine"
+ },
+ {
+  "title": "皮膚",
+  "head": "皮膚",
+  "terms": [
+   "皮膚"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "skin"
+ },
+ {
+  "title": "不安",
+  "head": "不安",
+  "terms": [
+   "不安"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "anxiety"
+ },
+ {
+  "title": "理解・学習",
+  "head": "理解・学習",
+  "terms": [
+   "理解・学習",
+   "理解",
+   "学習"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "knowledge"
+ },
+ {
+  "title": "家族・社会",
+  "head": "家族・社会",
+  "terms": [
+   "家族・社会",
+   "家族",
+   "社会"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "family"
+ },
+ {
+  "title": "セルフケア",
+  "head": "セルフケア",
+  "terms": [
+   "セルフケア"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "selfcare"
+ },
+ {
+  "title": "循環",
+  "head": "循環",
+  "terms": [
+   "循環"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "circulation"
+ },
+ {
+  "title": "ドレーン・ライン",
+  "head": "ドレーン・ライン",
+  "terms": [
+   "ドレーン・ライン",
+   "ドレーン",
+   "ライン"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "drain"
+ },
+ {
+  "title": "薬剤",
+  "head": "薬剤",
+  "terms": [
+   "薬剤"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "med"
+ },
+ {
+  "title": "嚥下",
+  "head": "嚥下",
+  "terms": [
+   "嚥下"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "swallow"
+ },
+ {
+  "title": "体液",
+  "head": "体液",
+  "terms": [
+   "体液"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "fluid"
+ },
+ {
+  "title": "悪心・嘔吐",
+  "head": "悪心・嘔吐",
+  "terms": [
+   "悪心・嘔吐",
+   "悪心",
+   "嘔吐"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "nausea"
+ },
+ {
+  "title": "血糖",
+  "head": "血糖",
+  "terms": [
+   "血糖"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "glucose"
+ },
+ {
+  "title": "関節の肢位",
+  "head": "関節の肢位",
+  "terms": [
+   "関節の肢位"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "joint"
+ },
+ {
+  "title": "オピオイド",
+  "head": "オピオイド",
+  "terms": [
+   "オピオイド"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:オピオイド"
+ },
+ {
+  "title": "睡眠薬・抗不安薬",
+  "head": "睡眠薬・抗不安薬",
+  "terms": [
+   "睡眠薬・抗不安薬",
+   "睡眠薬",
+   "抗不安薬"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:睡眠薬・抗不安薬"
+ },
+ {
+  "title": "降圧薬・利尿薬",
+  "head": "降圧薬・利尿薬",
+  "terms": [
+   "降圧薬・利尿薬",
+   "降圧薬",
+   "利尿薬"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:降圧薬・利尿薬"
+ },
+ {
+  "title": "抗凝固薬・抗血小板薬",
+  "head": "抗凝固薬・抗血小板薬",
+  "terms": [
+   "抗凝固薬・抗血小板薬",
+   "抗凝固薬",
+   "抗血小板薬"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:抗凝固薬・抗血小板薬"
+ },
+ {
+  "title": "ステロイド・免疫抑制薬",
+  "head": "ステロイド・免疫抑制薬",
+  "terms": [
+   "ステロイド・免疫抑制薬",
+   "ステロイド",
+   "免疫抑制薬"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:ステロイド・免疫抑制薬"
+ },
+ {
+  "title": "心不全",
+  "head": "心不全",
+  "terms": [
+   "心不全"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:心不全"
+ },
+ {
+  "title": "慢性呼吸器疾患",
+  "head": "慢性呼吸器疾患",
+  "terms": [
+   "慢性呼吸器疾患"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:慢性呼吸器疾患"
+ },
+ {
+  "title": "糖尿病",
+  "head": "糖尿病",
+  "terms": [
+   "糖尿病"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:糖尿病"
+ },
+ {
+  "title": "認知症",
+  "head": "認知症",
+  "terms": [
+   "認知症"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:認知症"
+ },
+ {
+  "title": "骨折",
+  "head": "骨折",
+  "terms": [
+   "骨折"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:骨折"
+ },
+ {
+  "title": "がん",
+  "head": "がん",
+  "terms": [
+   "がん"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:がん"
+ },
+ {
+  "title": "腎機能障害",
+  "head": "腎機能障害",
+  "terms": [
+   "腎機能障害"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:腎機能障害"
+ },
+ {
+  "title": "役割・仕事",
+  "head": "役割・仕事",
+  "terms": [
+   "役割・仕事",
+   "役割",
+   "仕事"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:役割・仕事"
+ },
+ {
+  "title": "楽しみ・気分転換",
+  "head": "楽しみ・気分転換",
+  "terms": [
+   "楽しみ・気分転換",
+   "楽しみ",
+   "気分転換"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:楽しみ・気分転換"
+ },
+ {
+  "title": "信仰・価値観",
+  "head": "信仰・価値観",
+  "terms": [
+   "信仰・価値観",
+   "信仰",
+   "価値観"
+  ],
+  "kind": "概念（注意機構）",
+  "source": "js/21 CTX_CONCEPTS",
+  "key": "u:信仰・価値観"
+ }
+]
