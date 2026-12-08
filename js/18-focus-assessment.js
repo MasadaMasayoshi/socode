@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.304'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -276,6 +276,8 @@
     // v.303: 時期の語を記録の本文から読んだときは、その時期の文にある内容だけを、その日の経過として語る
     // （「…自宅の廊下で転倒し…。現在術後5日目である。」の転倒は、術後5日目のことではない）
     function focusClauseInDaySentence(clause, item) {
+      // v.304: カードを事実に分けて読む（js/24）。入院前の出来事や、別の文から日付を借りる事実には日付を付けない
+      if (typeof afDatable === 'function' && !afDatable(item, clause)) return false;
       const DAY = /(?:術後|産褥|入院|病日|治療)\s*(?:第)?\s*\d+\s*日|POD\s*\d/;
       const fromHead = x => (typeof suffDayIn === 'function' ? suffDayIn(String(x || '')) : null) !== null || DAY.test(String(x || '').normalize('NFKC'));
       if (fromHead(item && item.timestamp) || fromHead(item && item.fieldLabel)) return true;

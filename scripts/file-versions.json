@@ -80,12 +80,12 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.303",
-    "hash": "daeb375decce959a"
+    "version": "v.304",
+    "hash": "f26faf5579df89e0"
   },
   "js/19-clinical-validation.js": {
-    "version": "v.303",
-    "hash": "4a47f8b6fa555c12"
+    "version": "v.304",
+    "hash": "9eaa0ce0a8bbf0fb"
   },
   "js/20-clinical-reasoning.js": {
     "version": "v.300",
@@ -102,5 +102,9 @@
   "js/23-natural-text.js": {
     "version": "v.303",
     "hash": "dac6e8ef362b14f4"
+  },
+  "js/24-atomic-facts.js": {
+    "version": "v.304",
+    "hash": "d1ac5eb598d831be"
   }
 }

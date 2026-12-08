@@ -33,7 +33,8 @@ const APP_SCRIPT_FILES = [
   'js/20-clinical-reasoning.js',
   'js/21-context-attention.js',
   'js/22-assessment-phrases.js',
-  'js/23-natural-text.js'
+  'js/23-natural-text.js',
+  'js/24-atomic-facts.js'
 ];
 const ROOT_DIR = path.join(__dirname, '..');
 

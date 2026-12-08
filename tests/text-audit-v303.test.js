@@ -26,7 +26,9 @@ test('記録を引く一節が語の途中で切れたら区切りまで戻す�
   const item = { text: '自宅の廊下で転倒し、骨折と診断された。現在術後5日目である。', timestamp: '日時不明' };
   assert.equal(app.focusClauseInDaySentence('自宅の廊下で転倒した', item), false);
   assert.equal(app.focusClauseInDaySentence('現在術後5日目である', item), true);
-  assert.equal(app.focusClauseInDaySentence('自宅の廊下で転倒した', { text: item.text, timestamp: '術後5日目' }), true);
+  // v.304: 見出しが術後5日目でも、入院のきっかけの出来事（自宅で転倒）は術後5日目のことではない。見出しの日の所見には日付を付ける
+  assert.equal(app.focusClauseInDaySentence('自宅の廊下で転倒した', { text: item.text, timestamp: '術後5日目' }), false);
+  assert.equal(app.focusClauseInDaySentence('創部の発赤なし', { text: '創部の発赤なし。疼痛自制内。', timestamp: '術後5日目' }), true);
 });
 
 test('手術をしていない患者には、手術を前提にした理由・説明を使わない', () => {

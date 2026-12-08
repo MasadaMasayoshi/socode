@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.304'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -483,7 +483,22 @@
                 const best = ss.reduce((a, b) => (score(b) > score(a) ? b : a));
                 return score(best) >= 0.5 && !best.includes(dm[0]) && ss.some(x => x.includes(dm[0]));
               });
+              // v.304: 事実に分けたときの時期（入院前の出来事・本文の別の日付）でも確かめる
+              if (typeof afFactFor === 'function') items.forEach(i => { if (bad.includes(i)) return; const f = afFactFor(i, rest); if (f && (f.time.phase === 'before' || (f.time.source === 'own' && f.time.day !== undefined && f.time.day !== Number(dm[1])))) bad.push(i); });
               if (bad.length === items.length) add('引用と記録の時期のずれ', T.need, sent, `文は術後${dm[1]}日目だが、${m[1]} のその内容は別の時期のこと`);
+            }
+          }
+          // ⑦ v.304 条件の取り違え：文が「安静時」などの条件と数値を言うとき、引いた記録のその数値の条件と合うか
+          if (T.need && typeof afFactsOfItem === 'function') {
+            const re7 = new RegExp(CV_LABEL_RE.source, 'g'); let m7;
+            while ((m7 = re7.exec(sent))) {
+              const items = m7[1].split(/[・,、]/).map(l => byLabel.get(l)).filter(Boolean);
+              const frag = cvNorm(cvCitedFragment(sent, m7.index));
+              const cond = (frag.match(/安静時|動作時|体動時|歩行時|移乗時|離床時|体位変換時|労作時|座位時|夜間/) || [])[0];
+              const num = (frag.match(/(?:NRS|ペインスケール|VAS|SpO2)[^\d]{0,8}(\d{1,3})/) || [])[1];
+              if (!cond || !num || !items.length) continue;
+              const facts = items.flatMap(i => afFactsOfItem(i)).filter(f => f.measures.some(ms => ms.value === Number(num) || ms.to === Number(num)));
+              if (facts.length && facts.every(f => f.conds.length && !f.conds.includes(cond))) add('条件の取り違え', T.need, sent, `文は${cond}の値として ${num} を引くが、${m7[1]} では${facts[0].conds.join('・')}の値`);
             }
           }
           // ② リスクの問題を、起きていることとして書いていないか
@@ -496,7 +511,8 @@
             const re3 = new RegExp(CV_LABEL_RE.source, 'g'); let m3;
             while ((m3 = re3.exec(sent))) {
               const items = m3[1].split(/[・,、]/).map(l => byLabel.get(l)).filter(Boolean);
-              if (items.length && items.every(i => /予定|予約|指示|方針|開始する|明日|翌日から/.test(cvNorm(i.text))) && !/予定|予約|指示|方針|今後|これから/.test(s) && /(?:実施|施行|開始|投与|行|受け)(?:した|された|ている|た)/.test(s.slice(m3.index))) add('予定の実施扱い', T.need, sent, `${m3[1]} は予定・指示の記録だが、実施したこととして書いている`);
+              const planned = i => { const f = typeof afFactFor === 'function' ? afFactFor(i, cvCitedFragment(sent, m3.index)) : null; return f ? f.state === 'planned' : /予定|予約|指示|方針|開始する|明日|翌日から/.test(cvNorm(i.text)); };
+              if (items.length && items.every(planned) && !/予定|予約|指示|方針|今後|これから/.test(s) && /(?:実施|施行|開始|投与|行|受け)(?:した|された|ている|た)/.test(s.slice(m3.index))) add('予定の実施扱い', T.need, sent, `${m3[1]} は予定・指示の記録だが、実施したこととして書いている`);
             }
           }
           // ④ 記録がないことを「なし」と書いていないか（ラベルのない否定の文で、その概念が記録のどこにも出てこない）
