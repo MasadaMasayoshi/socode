@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.308'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.309'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -138,6 +138,21 @@
     }
     function afGrams(t) { const s = String(t || '').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, ''); const g = new Set(); for (let k = 0; k < s.length - 1; k++) g.add(s.slice(k, k + 2)); return g; }
     // 文の中の一節が、カードのどの事実のことかを、字の並びの重なりで選ぶ
+    // v.309 看護師（医療者）の関わりの記録：説明・指導・声かけなど。患者の状態の記録とは分けて扱う
+    // 文の主な述語が医療者の行為（説明した・指導した・促した）か、指導の見出しで始まる記録。「〜を説明すると、本人は…」のように本人の反応を述べた記録は含めない
+    const AF_NURSE_ACT = /(?:説明|指導|教育)(?:した|を行った|を実施した|を実施|を行う)?$|(?:を|に)(?:促した|伝えた|勧めた|声をかけた)$|^\s*【?(?:退院指導|服薬指導|栄養指導|生活指導|指導内容|説明内容)】?\s*[:：]/;
+    const AF_NURSE_CONTEXT = /すると|されると|した際|された際|したところ|されたところ|した後|された後|と話す|と言う|と話した|と言った|と訴え/;
+    function afIsNurseAct(text) { const t = String(text || '').normalize('NFKC').trim(); const plain = t.replace(/「[^」]*」/g, '').replace(/[。\s]+$/, ''); return !!plain && AF_NURSE_ACT.test(plain) && !AF_NURSE_CONTEXT.test(t) && !/「/.test(t) && !/^\s*(?:(?:看護)?計画|目標|方針|OP|TP|EP|CP)?\s*[:：]?\s*(?:#?\d+[.．)）]|[・●○◎])/.test(t) && !/^\s*(?:(?:看護)?計画|目標|方針)\s*[:：]/.test(t); }
+    // カードの中で看護師の関わりを述べた事実（本人の言葉の事実は含めない）
+    function afNurseFacts(item) { return afFactsOfItem(item).filter(f => afIsNurseAct(f.text)); }
+    // 文の一節が、看護師の関わりの事実から取ったものか（「塩分制限」が退院指導の一節なら true）
+    function afFromNurseAct(item, fragment) {
+      if (!item) return false;
+      const t = String(item.text || '').normalize('NFKC');
+      if (/^\s*【?(?:退院指導|服薬指導|栄養指導|生活指導|指導内容|説明内容)】?\s*[:：]/.test(t)) return true;
+      const f = afFactFor(item, fragment);
+      return !!f && afIsNurseAct(f.text);
+    }
     function afFactFor(item, fragment) {
       const facts = afFactsOfItem(item);
       if (facts.length <= 1) return facts[0] || null;
@@ -324,4 +339,4 @@
       return true;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { NEED_VIEWPOINTS, NEED_VIEWPOINT_SOURCE, needViewpointTags, needViewpointsMissing, kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afIsNurseAct, afNurseFacts, afFromNurseAct, NEED_VIEWPOINTS, NEED_VIEWPOINT_SOURCE, needViewpointTags, needViewpointsMissing, kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });

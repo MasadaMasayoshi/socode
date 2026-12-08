@@ -80,8 +80,8 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.308",
-    "hash": "84dfa50248d1313b"
+    "version": "v.309",
+    "hash": "a1e3a0849b72a09f"
   },
   "js/19-clinical-validation.js": {
     "version": "v.307",
@@ -104,7 +104,7 @@
     "hash": "dac6e8ef362b14f4"
   },
   "js/24-atomic-facts.js": {
-    "version": "v.308",
-    "hash": "86779e483b6d8bc2"
+    "version": "v.309",
+    "hash": "3aabf773a87aea13"
   }
 }

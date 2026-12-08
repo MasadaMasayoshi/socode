@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.308'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.309'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -238,9 +238,10 @@
     // v.289: 段落の一本化。各部（関連図の因果・知識表の推論・定型文・日ごとの経過）が足した文を「文のまとまり」に分け、
     // 種類を判定して「入院前→今回の経緯→現在→変化→原因→強み→予測→判断→援助」の順に並べ直し、同じ内容の重複を除く。
     // 「その背景には」「この要因として」「これは」など前の文を受ける文は、前の文と一つのまとまりとして動かす。
-    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'cause', 'strength', 'person', 'predict', 'judge', 'care'];
+    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'nurse', 'cause', 'strength', 'person', 'predict', 'judge', 'care'];
     function focusKindOf(t) {
       if (/^生活の背景として/.test(t)) return 'person';
+      if (/^医療者の関わりとして/.test(t)) return 'nurse';
       if (/^入院前は|^入院前の(?!.*判断)/.test(t)) return 'pre';
       if (/^今回は/.test(t)) return 'event';
       if (/と判断する。|判断を保留する|判断できない|が現在の問題である/.test(t)) return 'judge';
@@ -562,7 +563,7 @@
         // 学生・看護師の解釈（「〜が課題である」「〜のリスクがある」）も、記録された経過として語らない
         const NURSE_ACT = /(?:する|しない|受診する|連絡する|伝える|控える)こと$|よう(?:に)?(?:説明|指導|促し)|(?:説明|指導)(?:した|を行った|実施)?$|伝えた|促した|課題である$|課題$|リスクが(?:ある|高い)$|と考え(?:る|られる)$|と思われる$/;
         const evList = [...fromCards, ...fromFacts]
-          .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')) && focusClauseInDaySentence(f.text, f.item))
+          .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')) && focusClauseInDaySentence(f.text, f.item) && !(typeof afFromNurseAct === 'function' && afFromNurseAct(f.item, f.text)))
           .filter((f, k, arr) => arr.findIndex(g => String(g.id) === String(f.id)) === k);
         const evDays = [...new Set(evList.map(f => stageOf(f.item)))].sort((x, y) => x - y).slice(-3);
         const citedIds = new Set();
@@ -606,8 +607,11 @@
           // 「悪化」 is said of body functions; for understanding, communication, roles and the like a new issue has appeared instead.
           else if (evDays.length > 1 && polOf(evDays[0]) === 'ok' && polOf(evDays[evDays.length - 1]) === 'ng') evNarr += (evDays[0] <= -2 && evDays[evDays.length - 1] >= -1 && typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) ? '術前の状態と比べて、術後に新たな課題が出てきている（手術の侵襲や術後の治療による変化で、術前からの悪化とは区別する）。' : [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(needId) ? '経過とともに悪化している。' : (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) ? '術後になって新たな課題が出てきている。' : '入院後に新たな課題が出てきている。');
         }
+        // 計画の行（「計画：1. …」）も患者の記録ではないので入れない
+        const dayCards = d => byDay.get(d).filter(i => !focusIsHeadingCard(i) && !/^\s*(?:(?:看護)?計画|目標|方針)\s*[:：]/.test(String(i.text).normalize('NFKC')) && !(typeof afNurseFacts === 'function' && afNurseFacts(i).length && afNurseFacts(i).length === afFactsOfItem(i).length));
         if (evNarr) para.push(evNarr);
-        else if (dayKeys.length) para.push(dayKeys.map(d => `${dayWord(d)}は、${byDay.get(d).filter(i => !focusIsHeadingCard(i)).slice(0, 2).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}`).join('。') + `。${(prog.dims && prog.dims.some(d => d.dir !== 'same')) ? '' : prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
+        // v.309: 医療者の関わりだけの記録（説明・指導）は、日ごとの経過に入れない（別の文で述べる）
+        else if (dayKeys.length && dayKeys.some(d => dayCards(d).length)) para.push(dayKeys.filter(d => dayCards(d).length).map(d => `${dayWord(d)}は、${dayCards(d).slice(0, 2).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}`).join('。') + `。${(prog.dims && prog.dims.some(d => d.dir !== 'same')) ? '' : prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
         else if (narrRows.length) para.push(`入院後は、${narrRows.slice(0, 3).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}。`);
         // Pain that disturbs this need and is not already part of the course above.
         const painPick = painHits.filter(h => !citedIds.has(String(h.i.id))).slice(-2);
@@ -624,6 +628,20 @@
         else if (strengths.length) para.push(`${strengths.map(f => `「${cl(f.text, 40)}」${focusLabelsOf([f.id], data.labels)}`).join('、')}は保たれている。`);
         // v.296: その人らしさ（個別性）。生活習慣・家族・仕事・楽しみ・健康管理の記録を、この欲求のこれからの看護に結びつけて解釈する
         try { focusPersonSentences(cp, needId, para, data.labels).forEach(t => para.push(t)); } catch (e) { /* 個別の解釈は補助 */ }
+        // v.309: 看護師の関わり（説明・指導など）は、患者の状態とは分けて述べる。同じ記録に本人の言葉があれば、その反応として添える
+        if (typeof afNurseFacts === 'function') {
+          const acts = [];
+          // 同じ関わりをいくつもの欲求で繰り返さない：その記録の主な欲求（先頭のタグ）と、学び（14）でだけ述べる
+          all.forEach(i => { if (needId !== 14 && (i.hendersonIds || [])[0] !== needId) return; const nf = afNurseFacts(i); if (!nf.length) return; const q = (String(i.text).normalize('NFKC').match(/「[^」]{2,50}」/) || [])[0] || ''; acts.push({ i, nf, q, d: stageOf(i) }); });
+          acts.sort((x, y) => (x.d === null ? 999 : x.d) - (y.d === null ? 999 : y.d));
+          acts.slice(-2).forEach(({ i, nf, q, d }) => {
+            const what = cl(nf.map(f => f.text).join('、').replace(/^\s*【?(?:退院指導|服薬指導|栄養指導|生活指導|指導内容|説明内容)】?\s*[:：]\s*/, '').replace(/^(?:看護師|管理栄養士|栄養士|薬剤師|医師|主治医)(?:より|から|が)\s*/, ''), 60);
+            const dm = String(i.timestamp || '').normalize('NFKC').match(/(?:入院|術後|産褥|手術後)\s*\d+\s*日目|入院時|入院当日|手術当日|術前/);
+            const day = dm ? `${dm[0]}に、` : '';
+            const w = what.replace(/^[、\s]+/, '').replace(/[。\s]+$/, '');
+            para.push(`医療者の関わりとして、${day}${w}${/(?:説明|指導|教育)$/.test(w) ? 'した' : ''}${lab(i)}。${q ? `これに対して本人は${q}と話している。` : ''}`);
+          });
+        }
         // 5. 判断と根拠
         // v.292: 判断の根拠に引く記録は、語だけ（「出血」）で、元の記録ではその語が否定されている（「出血なし」）ものを除く
         const evFacts = ((verdict === 'met' ? a.facts && a.facts.for : a.facts && a.facts.against) || []).filter(f => {
@@ -634,14 +652,15 @@
           const c = [...ctxFact(t).concepts], F = ctxFact(it.text);
           return !(c.length && c.every(k => F.negated.has(k)));
         });
-        const ev = quoteOf(evFacts);
+        // v.309: 看護師の関わり（説明・指導）の記録は、判断の根拠に引かない（別の文で述べる）
+        const ev = quoteOf((evFacts || []).filter(f => { const it = all.find(i => String(i.id) === String(f.id)); return !(typeof afFromNurseAct === 'function' && it && afFromNurseAct(it, f.text)); }));
         if (verdict === 'unknown') { const why = [...new Set([res.pre && res.pre.need, res.post && res.post.need].filter(Boolean))]; para.push(why.length ? `${name}は、${why.join('うえ、')}ため、現時点では判断できない。` : `${name}の充足を判断するには情報が足りない。`); }
         else if (a.dimensionConflict) para.push(`${a.reason}ため、${name}は${vWord}と判断する。`);
         else if (verdict === 'hold') para.push(`${evNarr ? '' : (ev ? ev + 'という記録があり、' : '')}${name}が満たされているかは、現時点では判断を保留する。`);
         // When every piece of evidence is a pre-admission record already cited above, say so instead of quoting it again.
         else if (evFacts && evFacts.length && evFacts.every(f => preAll.some(i => i.id === f.id)) && phKey === 'all') para.push(`入院前の${name}は${vWord}と判断する。入院後の${name}の状態は記録からは確認できないため、入院による変化を確かめる。`);
         else if (evNarr && (evFacts || []).some(f => citedIds.has(String(f.id)))) para.push(`以上から、${name}は${vWord}と判断する。`);
-        else para.push(`${ev ? ev + 'という記録から、' : ''}${name}は${vWord}と判断する。`);
+        else para.push(`${ev ? ev + 'という記録から、' : '以上から、'}${name}は${vWord}と判断する。`);
         // 6. 回復を妨げる要因と将来のリスク
         established.filter(p => stat(p).kind !== 'risk').slice(0, 3).forEach((p, k) => { if (p.note) para.push(`${verdict === 'met' && k === 0 ? 'ただし、' : ''}${cl(p.note, 60)}${focusLabelsOf(p.evidenceIds, data.labels)}ため、${cl(p.problem, 30)}が現在の問題である。`); });
         const riskP = established.filter(p => stat(p).kind === 'risk').slice(0, 3);
