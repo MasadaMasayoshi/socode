@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.290'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -376,6 +376,146 @@
       mapProblems.forEach(m => { const k = key(m.label); if (k && plans.length && !planKeys.has(k) && !plans.some(p => key(p.problem).includes(k) || k.includes(key(p.problem)))) out.push({ id: `map${m.id}`, msg: `関連図の問題「${String(m.label).slice(0, 24)}」が看護計画にない。` }); });
       return out;
     }
+    // ---- v.303 出力前の内容検証：できあがったアセスメント・看護計画の文を、患者の記録と突き合わせる ----
+    // 文の不自然さ（natCheck）ではなく、内容の誤り（引用のずれ・リスクの発症扱い・予定の実施扱い・記録のない「なし」・判定との食い違い・他の患者層の知識）を数える。
+    const CV_LABEL_RE = /[（(]((?:[SO]-\d+)(?:[・,、](?:[SO]-\d+))*)[）)]/g;
+    const CV_HEDGE = /おそれ|恐れ|リスク|可能性|予防|防ぐ|防止|起こさ|しやすい|やすい|疑い|かもしれ|ないか|ていないか|注意/;
+    function cvGrams(t) { const s = cvNorm(t).replace(/[^\p{L}\p{N}]/gu, ''); const g = new Set(); for (let k = 0; k < s.length - 1; k++) g.add(s.slice(k, k + 2)); return g; }
+    function cvSentencesOf(text) { return String(text || '').split(/\n|(?<=。)/).map(s => s.trim()).filter(Boolean); }
+    // ラベルの直前にある、引用した記録を指す語句（読点・句点、閉じていない括弧の後から）
+    function cvCitedFragment(sent, idx) {
+      let s = sent.slice(0, idx);
+      const prevLab = [...s.matchAll(new RegExp(CV_LABEL_RE.source, 'g'))].pop();
+      if (prevLab) s = s.slice(prevLab.index + prevLab[0].length);
+      s = s.slice(Math.max(s.lastIndexOf('、'), s.lastIndexOf('。'), s.lastIndexOf('→')) + 1);
+      const st = []; [...s].forEach((ch, k) => { if (ch === '（' || ch === '(') st.push(k); else if ((ch === '）' || ch === ')') && st.length) st.pop(); });
+      if (st.length) s = s.slice(st[st.length - 1] + 1);
+      return s.replace(/^(?:その背景には|この要因として|この患者では|また|さらに|加えて|ただし|一方|今後は)、?/, '').replace(/^[「『]|[」』]$/g, '').trim();
+    }
+    let cvCrLabels = null;
+    function cvCrLabelRe(frag) {
+      if (!cvCrLabels) { cvCrLabels = new Map(); (typeof CR_TOPICS !== 'undefined' ? CR_TOPICS : []).forEach(t => ['triggers', 'findings', 'causes', 'counter', 'info'].forEach(k => (t[k] || []).forEach(x => { if (x && x.label && x.re && !x.absence) cvCrLabels.set(x.label, [...(cvCrLabels.get(x.label) || []), x.re]); }))); }
+      const list = cvCrLabels.get(String(frag || '').trim());
+      // 同じ項目名が複数の話題にあるときは、どれか一つの見分け方に当てはまればよい
+      return list ? { test: t => list.some(r => new RegExp(r.source, r.flags.replace('g', '')).test(t)) } : null;
+    }
+    function cvPatientProfile(cp) {
+      const src = cvNorm([cp.sourceText || '', ...(cp.items || []).filter(i => i && !i.deleted).map(i => i.text)].join('\n'));
+      const age = (() => { const m = src.match(/(\d{1,3})\s*歳/); return m ? Number(m[1]) : null; })();
+      return {
+        src, age,
+        // 産科の患者は女性（記録の「男児」「夫」は本人ではない）
+        female: /女性|女児|褥婦|妊婦|産褥|分娩/.test(src), male: /男性|男児/.test(src) && !/産褥|分娩|褥婦|妊婦/.test(src),
+        obstetric: /産褥|分娩|妊娠|出産|帝王切開|授乳|褥婦/.test(src),
+        child: (age !== null && age < 15) || /患児|小児|乳児|幼児|児童/.test(src),
+        // 術後の時期の記録がなくても、手術を受けた記録（「内シャント造設術施行」「胆嚢摘出術後2日目」）があれば手術をした患者
+        surgical: (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) || /術後|手術|術式|[^\s、。]{1,12}術(?:を)?(?:施行|実施|後|を受け)/.test(src)
+      };
+    }
+    const CV_MIX_RULES = [
+      { re: /授乳|悪露|子宮復古|産褥|乳汁|後陣痛/, bad: p => !p.obstetric, why: '産科の記録がない患者に産褥期の説明' },
+      { re: /前立腺|陰嚢/, bad: p => p.female && !p.male, why: '女性の患者に男性の臓器の説明' },
+      { re: /子宮|卵巣|月経/, bad: p => p.male && !p.female, why: '男性の患者に女性の臓器の説明' },
+      { re: /成長発達|患児|保護者|学童期|乳幼児/, bad: p => !p.child && p.age !== null && p.age >= 20, why: '成人の患者に小児の説明' },
+      { re: /加齢による|高齢であ|高齢のため|高齢者では/, bad: p => p.age !== null && p.age < 50, why: '若い患者に加齢の説明' },
+      { re: /手術侵襲|術創|術後合併症|手術による組織/, bad: p => !p.surgical, why: '手術をしていない患者に手術の説明' }
+    ];
+    function cvTextAudit(cp, opts = {}) {
+      const out = [];
+      const prof = cvPatientProfile(cp);
+      const plans = typeof carePlanList === 'function' ? carePlanList(cp) : [];
+      const riskOutcomes = [...new Set(plans.map(p => String(p.problem || '').replace(/（候補）$/, '').match(/^(.{2,14}?)(?:の)?リスク(?:状態)?$/)).filter(Boolean).map(m => m[1].replace(/^(?:急性|慢性)/, '')))].filter(x => !plans.some(p => String(p.problem || '').replace(/（候補）$/, '') === x));
+      const allConcepts = new Set();
+      if (typeof ctxFact === 'function') (cp.items || []).filter(i => i && !i.deleted && i.type !== 'unnecessary').forEach(i => ctxFact(i).concepts.forEach(k => allConcepts.add(k)));
+      const add = (check, need, sent, detail) => out.push({ check, need, text: sent.slice(0, 90), detail });
+      const texts = [];
+      for (let n = 1; n <= 14; n++) {
+        let d = null; try { d = buildFocusDraft(cp, n); } catch (e) { d = null; }
+        if (!d) continue;
+        texts.push({ need: n, analysis: d.focusAnalysis || '', integration: [].concat(d.focusIntegration || []).join(''), problem: d.focusProblem || '', labels: focusItemsByColumn(cp, n).labels });
+      }
+      if (opts.carePlans !== false) { let t = ''; try { t = buildCarePlansText(cp, { withRecords: false }); } catch (e) { t = ''; } texts.push({ need: 0, analysis: '', integration: '', problem: t, labels: {} }); }
+      const itemById = new Map((cp.items || []).map(i => [i.id, i]));
+      texts.forEach(T => {
+        const byLabel = new Map(Object.entries(T.labels || {}).map(([id, l]) => [l, itemById.get(id)]));
+        // ⑤ 判定と本文の向き
+        if (T.need) {
+          const v = cvNeedVerdict(cp, T.need); const body = `${T.analysis}\n${T.integration}`;
+          if (v === 'met' && /満たされていない|充足していない|未充足/.test(body)) add('判定と本文の食い違い', T.need, (body.match(/[^。\n]*(?:満たされていない|充足していない|未充足)[^。\n]*/) || [''])[0], '判定は「満たされている」');
+          if (v === 'unmet' && /(?<!概ね)満たされている(?![かと])|充足している/.test(body)) add('判定と本文の食い違い', T.need, (body.match(/[^。\n]*(?:満たされている|充足している)[^。\n]*/) || [''])[0], '判定は「満たされていない」');
+        }
+        cvSentencesOf(`${T.analysis}\n${T.integration}\n${T.problem}`).forEach(sent => {
+          const s = cvNorm(sent);
+          // ① 引用した番号の記録に、その語句の内容が書いてあるか（時期のずれも見る）
+          let m; const re = new RegExp(CV_LABEL_RE.source, 'g');
+          while (T.need && (m = re.exec(sent))) {
+            const items = m[1].split(/[・,、]/).map(l => byLabel.get(l)).filter(Boolean);
+            if (!items.length) continue;
+            const frag = cvCitedFragment(sent, m.index);
+            const fragN = cvNorm(frag).replace(/[^\p{L}\p{N}]/gu, '');
+            const itemsText = cvNorm(items.map(i => i.text).join(' '));
+            // 臨床判断の項目名（「床上排泄や人に頼ることへの抵抗」）を引いたときは、その項目の見分け方（正規表現）が引用した記録に当てはまるか
+            const crRe = cvCrLabelRe(frag);
+            if (crRe) { if (!crRe.test(itemsText)) add('引用と記録の不一致', T.need, sent, `「${frag.slice(0, 24)}」の内容が ${m[1]} の記録（${String(items[0].text).slice(0, 24)}）にない`); }
+            else if (fragN.length >= 5 && /\d/.test(fragN) && !/[「」]/.test(frag)) {
+              // 文の側で足した時期（「入院8日目は」）と語尾（「であった」）は比べない
+              const body = cvNorm(frag).replace(/^(?:[^\s、。]{0,8}は)?\s*(?:入院|術後|産褥|手術)?\s*(?:\d{1,3}\s*日目|当日|時|前日)(?:は|に)?/, '').replace(/(?:であった|である|はなかった|はない|がなかった|があった|を実施した|を実施している|している|した)$/, '');
+              const g = cvGrams(body); const ig = cvGrams(itemsText);
+              const hit = [...g].filter(x => ig.has(x)).length / Math.max(1, g.size);
+              if (g.size >= 3 && hit < 0.5) add('引用と記録の不一致', T.need, sent, `「${frag.slice(0, 24)}」が ${m[1]} の記録（${String(items[0].text).slice(0, 24)}）に見当たらない`);
+            }
+            // 記録を引くときに語の途中で切れていないか（「中心静脈カテーテル」→「中心静であった」）
+            const core = cvNorm(frag).replace(/(?:であった|である|であり|がある|があった|した|していた)$/, '');
+            const cm = core !== cvNorm(frag) && core.match(/[一-龥ァ-ヶー]{2,}$/);
+            if (cm && core.length >= 3 && !itemsText.includes(core + '。') && new RegExp(`${core.slice(-6).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[一-龥ァ-ヶー]`).test(itemsText) && !new RegExp(`${core.slice(-6).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![一-龥ァ-ヶー])`).test(itemsText)) add('引用の途中切れ', T.need, sent, `「${core.slice(-10)}」は ${m[1]} の記録の語の途中で切れている`);
+            // 文の時期（術後○日目）が、引いた記録のその内容の時期と合うか：時期の語を記録の別の文から借りていないか
+            const dm = cvNorm(frag).match(/術後\s*(\d{1,3})\s*日目/);
+            if (dm && !/入院前|→/.test(sent)) {
+              const rest = cvNorm(frag).replace(dm[0], '').replace(/^[はに、]/, '');
+              const restG = cvGrams(rest);
+              const bad = items.filter(i => {
+                const t = cvTimeOf(i); const pre = Object.values(i.assessmentCols || {}).includes('preadmission') || ['preadmission', 'preop', 'admission'].includes(t.phase);
+                if (pre || (t.postopDay !== null && t.postopDay !== Number(dm[1]))) return true;
+                // 記録の中で、内容に一番近い文が「術後○日目」を含まず、別の文が含む
+                const ss = cvSentencesOf(cvNorm(i.text));
+                if (ss.length < 2 || restG.size < 3) return false;
+                const score = x => { const g = cvGrams(x); return [...restG].filter(y => g.has(y)).length / restG.size; };
+                const best = ss.reduce((a, b) => (score(b) > score(a) ? b : a));
+                return score(best) >= 0.5 && !best.includes(dm[0]) && ss.some(x => x.includes(dm[0]));
+              });
+              if (bad.length === items.length) add('引用と記録の時期のずれ', T.need, sent, `文は術後${dm[1]}日目だが、${m[1]} のその内容は別の時期のこと`);
+            }
+          }
+          // ② リスクの問題を、起きていることとして書いていないか
+          riskOutcomes.forEach(x => {
+            const r = new RegExp(`${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:が|を)?(?:ある|起きている|起こしている|生じている|みられる|見られる|発症して|になっている|している)`);
+            if (r.test(s) && !CV_HEDGE.test(s)) add('リスクの発症扱い', T.need, sent, `「${x}」はリスクの問題だが、起きていることとして書いている`);
+          });
+          // ③ 予定・指示を実施済みとして書いていないか
+          if (T.need) {
+            const re3 = new RegExp(CV_LABEL_RE.source, 'g'); let m3;
+            while ((m3 = re3.exec(sent))) {
+              const items = m3[1].split(/[・,、]/).map(l => byLabel.get(l)).filter(Boolean);
+              if (items.length && items.every(i => /予定|予約|指示|方針|開始する|明日|翌日から/.test(cvNorm(i.text))) && !/予定|予約|指示|方針|今後|これから/.test(s) && /(?:実施|施行|開始|投与|行|受け)(?:した|された|ている|た)/.test(s.slice(m3.index))) add('予定の実施扱い', T.need, sent, `${m3[1]} は予定・指示の記録だが、実施したこととして書いている`);
+            }
+          }
+          // ④ 記録がないことを「なし」と書いていないか（ラベルのない否定の文で、その概念が記録のどこにも出てこない）
+          if (T.need && !new RegExp(CV_LABEL_RE.source).test(sent) && !/記録|わから|確認|判断|情報|おそれ|可能性|リスク|危険|予防|一般に|とは|必要/.test(s) && typeof ctxFact === 'function') {
+            const f = ctxFact(sent);
+            [...f.negated].filter(k => !f.abnormal.has(k) && !allConcepts.has(k)).forEach(k => add('記録のない「なし」', T.need, sent, `「${typeof ctxLabel === 'function' ? ctxLabel(k) : k}」の記録がないのに、ないと書いている`));
+          }
+          // ⑥ その患者に当てはまらない知識の混入
+          CV_MIX_RULES.forEach(r => { if (r.re.test(s) && r.bad(prof)) add('他の患者層の知識', T.need, sent, r.why); });
+          const dz = s.match(/([^\s、。「」（）()]{2,24}?(?:術|がん|癌|骨折|梗塞|腫瘍))(?:・([^\s、。（）()]{2,20}))?では/);
+          // 「大腿骨頸部骨折・人工骨頭置換術では」は、どちらかが記録にあれば、その患者の知識
+          const inSrc = x => { const t = String(x || '').replace(/頚/g, '頸'); const src = prof.src.replace(/頚/g, '頸'); return !!t && (src.includes(t) || (t.replace(/(?:置換|造設|切除|摘出|形成|固定)?術$/, '').length >= 4 && src.includes(t.replace(/(?:置換|造設|切除|摘出|形成|固定)?術$/, '')))); };
+          if (dz && !inSrc(dz[1]) && !inSrc(dz[2]) && !/一般|多く|高齢者|小児|成人/.test(dz[1])) add('他の患者層の知識', T.need, sent, `記録にない「${dz[1]}」の説明`);
+        });
+      });
+      // 同じ指摘の重複は一つに
+      const seen = new Set();
+      return out.filter(f => { const k = `${f.check}|${f.need}|${f.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    }
     // 書き出し前の監査に出す指摘（時系列・検査値の単位と解析・退けた根拠）
     function cvAuditFindings(cp) {
       const F = [];
@@ -389,5 +529,5 @@
     }
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { cvAffirmed, cvTraceable, cvHeadingOnly, cvValidateSufficiency, cvProgress, cvDimensions, cvApplyDimensions, cvPostProcessSufficiency, cvFamilyOf, cvEvidenceRelevant, cvFilterEvidenceTexts, cvProblemStatus, cvCheckLabUnits, CV_DIMENSIONS, cvTimeOf, cvTimelineIssues, cvCheckLabParse, cvAuditFindings, cvConsistencyIssues, cvNeedVerdict, cvCheckLabPlausibility });
+  Object.assign(module.exports, { cvTextAudit, cvCitedFragment, cvPatientProfile, cvAffirmed, cvTraceable, cvHeadingOnly, cvValidateSufficiency, cvProgress, cvDimensions, cvApplyDimensions, cvPostProcessSufficiency, cvFamilyOf, cvEvidenceRelevant, cvFilterEvidenceTexts, cvProblemStatus, cvCheckLabUnits, CV_DIMENSIONS, cvTimeOf, cvTimelineIssues, cvCheckLabParse, cvAuditFindings, cvConsistencyIssues, cvNeedVerdict, cvCheckLabPlausibility });
 }

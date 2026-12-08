@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.302'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3277,7 +3277,7 @@
           out.goalShort = '次の評価日までに、測定値が低いときの補食と報告の手順を、場面を想定して自分の言葉で説明・実演でき、注射部位を変える方法を示せる';
         }
       }
-      const edu = cpEducationLines((ctx && ctx.text) || '').filter(e => e.dom === d.key).map(e => e.line);
+      const edu = cpEducationLines((ctx && ctx.text) || '', !(ctx && ctx.surgical === false)).filter(e => e.dom === d.key).map(e => e.line);
       if (edu.length) out.ep = cpUnionLines(edu, out.ep || []);
       // Shared phase adaptation: when the record already documents a post-discharge follow-up, inpatient goal wording is moved to the follow-up period.
       if (ctx && /退院後|外来(?:受診|にて)/.test(String(ctx.text || ''))) {
@@ -3834,12 +3834,12 @@
       return { long: `入院中、${prob}の徴候を認めず、安全に経過する`, short: `次の評価日までの観察期間中、${label}などの異常を認めず、異常があればすぐに報告・対応できる` };
     }
 
-    function cpEducationLines(text) {
+    function cpEducationLines(text, surgical = true) {
       const t = cpNorm(text);
       const out = [];
       if (/呼吸(?:訓練|練習|リハ)|スパイロ|インセンティブ/.test(t) && /目的|なぜ|何のため|やり方|方法|合って|どう(?:すれ|やっ)|質問|わから|分から/.test(t)) out.push({ dom: 'resp', line: '呼吸訓練の目的（無気肺・肺炎の予防）と正しい方法を説明し、患者自身に実施してもらい、手技と理解を確認する（「分かりました」の返事だけで習得したとはみなさず、実施する様子を見て確認する）' });
       if (/食事|食べ|食べて|飲水|飲んで/.test(t) && /いつから|いつ(?:から)?食べ|食べてい?い|大丈夫|質問|どのくらい/.test(t)) out.push({ dom: 'ileus', line: '術後の食事の開始時期・進め方・食べるときの注意（少量ずつ・ゆっくり・腹部症状が出たら知らせる）を説明し、患者の疑問に答えたうえで、自分の言葉で言ってもらい理解を確認する' });
-      if (/合併症|イレウス|感染|縫合不全/.test(t) && /心配|不安|怖|大丈夫か/.test(t)) out.push({ dom: 'anx', line: '患者が心配している術後合併症について、予防の方法と、早期に知らせてほしい症状を説明し、質問を聞いて理解を確認する' });
+      if (/合併症|イレウス|感染|縫合不全/.test(t) && /心配|不安|怖|大丈夫か/.test(t)) out.push({ dom: 'anx', line: `患者が心配している${surgical ? '術後' : ''}合併症について、予防の方法と、早期に知らせてほしい症状を説明し、質問を聞いて理解を確認する` });
       return out;
     }
 
@@ -4619,13 +4619,15 @@
       { k: 'op', re: /呼吸音|副雑音/, why: '副雑音や呼吸音の減弱は、痰の貯留や無気肺の手がかりになるため', fact: /呼吸音|痰|咳/ },
       { k: 'op', re: /痰|喀出|喀痰/, why: '痰が出せないと気道に貯留し、無気肺・肺炎につながるため', fact: /痰|咳|喀/ },
       { k: 'op', re: /咳嗽の強さ|咳を我慢/, why: '痛みで咳を我慢すると排痰できず、呼吸器合併症の原因になるため', fact: /創部痛|咳|痛/ },
-      { k: 'op', re: /体温|熱型|発熱/, why: '感染の徴候は発熱として現れるが、術後早期の発熱は侵襲反応との区別が必要なため', fact: /BT|体温|熱/ },
+      { k: 'op', re: /体温|熱型|発熱/, why: '感染の徴候は発熱として現れるが、術後早期の発熱は侵襲反応との区別が必要なため', whyN: '感染の徴候は発熱として現れるため、熱型とほかの症状を合わせて評価する', fact: /BT|体温|熱/ },
       { k: 'op', re: /創部|刺入部|発赤|腫脹|熱感|滲出/, why: '感染や出血は創部の発赤・腫脹・熱感・滲出として早く現れるため', fact: /創部|腫脹|熱感|発赤/ },
-      { k: 'op', re: /ドレーン|排液/, why: '排液の量・性状の変化は、出血や縫合不全などの術後合併症を疑う手がかりになるため', fact: /ドレーン|排液|SB/ },
+      // v.303: 点滴・管を抜こうとする行動の観察は、排液の観察とは理由が違う
+      { k: 'op', re: /抜こうとする|自己抜去|抜去しよう|抜いてしまう/, why: '点滴や管を自分で抜くと治療が中断し、出血や感染の原因にもなるため', fact: /点滴|ルート|ドレーン|抜去|せん妄|混乱/ },
+      { k: 'op', re: /ドレーン|排液/, why: '排液の量・性状の変化は、出血や縫合不全などの術後合併症を疑う手がかりになるため', whyN: '管の閉塞や抜去、排液の変化は、治療を続けられるかと合併症を判断する手がかりになるため', fact: /ドレーン|排液|SB/ },
       { k: 'op', re: /疼痛|痛みの|NRS|ペインスケール/, why: '痛みは離床・深呼吸・睡眠・食欲を妨げ、鎮痛の効果と副作用の評価にも必要なため', fact: /痛|NRS/ },
       { k: 'op', re: /腹部膨満|腹痛|腸蠕動|排ガス|排便/, why: '腸管運動の回復の遅れや便秘は、腹部症状・排ガス・排便の変化として現れるため', fact: /排便|排ガス|腹部|腸蠕動/ },
       { k: 'op', re: /悪心|嘔吐|嘔気/, why: '悪心・嘔吐は食事摂取の妨げになり、消化管の通過障害の徴候にもなるため', fact: /嘔気|嘔吐|悪心/ },
-      { k: 'op', re: /下肢の腫脹|ふくらはぎ|左右差|ホーマンズ/, why: '不動と手術で下肢の静脈血がうっ滞すると、深部静脈血栓症が起こりうるため（ホーマンズ徴候が陰性でも否定はできない）', fact: /下肢|ホーマンズ|腫脹|ダイマー/ },
+      { k: 'op', re: /下肢の腫脹|ふくらはぎ|左右差|ホーマンズ/, why: '不動と手術で下肢の静脈血がうっ滞すると、深部静脈血栓症が起こりうるため（ホーマンズ徴候が陰性でも否定はできない）', whyN: '臥床が続いて下肢の静脈血がうっ滞すると、深部静脈血栓症が起こりうるため（ホーマンズ徴候が陰性でも否定はできない）', fact: /下肢|ホーマンズ|腫脹|ダイマー/ },
       { k: 'op', re: /胸痛|突然の呼吸困難|肺塞栓/, why: '血栓が肺に詰まる肺塞栓は急に発症し、早く気づくほど対応が間に合うため', fact: /胸痛|呼吸困難|SpO2/ },
       { k: 'op', re: /皮下出血|歯肉|血尿|血便|出血の徴候|Hb/, why: '出血は創部以外にも現れ、Hbの低下や血圧・脈拍の変化として遅れて気づくこともあるため', fact: /Hb|出血|貧血/ },
       { k: 'op', re: /血圧|脈拍|バイタル/, why: '出血・脱水・疼痛・感染は、血圧・脈拍の変化として早く現れるため', fact: /血圧|脈拍|BP/ },
@@ -4633,7 +4635,7 @@
       { k: 'op', re: /股関節の肢位|脱臼|肢位|内旋|内転/, why: '人工骨頭は特定の肢位で脱臼しやすく、肢位の逸脱は動作中に起こりやすいため', fact: /肢位|脱臼|後方|内旋|屈曲/ },
       { k: 'op', re: /移乗|起き上が|ふらつ|歩行|立位|転倒/, why: '転倒は移乗・立位などの動作の場面で起こりやすく、実際の動作の不安定さが予測の手がかりになるため', fact: /移乗|ふらつ|見守り|端座位|歩行/ },
       { k: 'op', re: /食事|摂取量|水分|食欲|体重|栄養/, why: '摂取量の低下が続くと創傷治癒や筋力の回復が遅れるため、量と理由を継続して確かめる', fact: /摂取|食欲|体重|Alb|TP/ },
-      { k: 'op', re: /Alb|TP|検査値|WBC|CRP|ダイマー/, why: '検査値は手術侵襲や輸液の影響を受けるため、1回の値ではなく経過で評価するため', fact: /Alb|TP|WBC|CRP|ダイマー|Hb/ },
+      { k: 'op', re: /Alb|TP|検査値|WBC|CRP|ダイマー/, why: '検査値は手術侵襲や輸液の影響を受けるため、1回の値ではなく経過で評価するため', whyN: '検査値は治療や輸液の影響を受けるため、1回の値ではなく経過で評価するため', fact: /Alb|TP|WBC|CRP|ダイマー|Hb/ },
       { k: 'op', re: /不安|表情|発言|心配/, why: '不安は離床・食事・睡眠の意欲に影響し、本人の言葉が援助の手がかりになるため', fact: /不安|心配|「/ },
       { k: 'op', re: /理解|習得|手技/, why: '「分かりました」の返事だけでは身についたか分からず、実際に行ってもらって確かめる必要があるため', fact: /理解|指導|説明/ },
       { k: 'op', re: /排尿|尿量|残尿|カテーテル/, why: '尿量・排尿の状態は、循環血液量や尿路感染の手がかりになるため', fact: /尿|カテーテル/ },
@@ -4688,7 +4690,8 @@
       { d: 'act', k: 'op', re: /脈拍|血圧|SpO2|自覚症状|息切れ/, why: '活動による脈拍・血圧・酸素化の変化と自覚症状は、体がその活動に耐えられるかを判断する手がかりになるため', fact: /脈拍|血圧|SpO2|安静/ },
       { d: 'inf', k: 'op', re: /創部|刺入部|発赤|腫脹|熱感/, why: '創部や刺入部の発赤・腫脹・熱感・滲出液は、局所の感染の早い徴候であるため', fact: /創|刺入|ドレーン|ライン/ }
     ];
-    function cpItemWhy(kind, list, pool, domKey) {
+    // v.303: 手術をしていない患者には、手術を前提にした理由（whyN があればそちら）を使わない
+    function cpItemWhy(kind, list, pool, domKey, surgical = true) {
       const out = [], seen = new Set();
       (list || []).forEach(raw => {
         const text = String(raw || '').normalize('NFKC');
@@ -4697,6 +4700,8 @@
         CP_ITEM_WHY_DOM.forEach(r => { if (r.k !== kind || r.d !== domKey) return; const m = text.match(r.re); if (m && m[0].length + 100 > best) { best = m[0].length + 100; rule = r; } });
         CP_ITEM_WHY.forEach(r => { if (r.k !== kind) return; const m = text.match(r.re); if (m && m[0].length > best) { best = m[0].length; rule = r; } });
         if (!rule) return;
+        if (!surgical && rule.whyN) rule = { ...rule, why: rule.whyN };
+        if (!surgical && /手術|術後|術中|縫合不全/.test(rule.why)) return;
         // v.284: 注意機構で、項目と理由に最も関連の強い記録を選ぶ（否定された記録は根拠にしない）。規則の語に合う記録に限る。
         const fact = typeof ctxPickFact === 'function'
           ? ctxPickFact(text + ' ' + rule.why, pool, { filter: f => rule.fact.test(f), min: 0.15 })
@@ -4802,7 +4807,7 @@
       // v.283: 項目ごとの根拠（一括の一文ではなく、観察・援助・教育の一つ一つに理由と、その患者の記録の事実を添える）
       try {
         const pool = [...evid, ...factors, ...signs, ...quotes, ...String(ctx.text || '').split(/[。\n]/).map(x => x.trim()).filter(x => x.length > 3 && x.length < 60 && !/^(?:[AP]|A\/P|アセスメント|計画)\s*[)）:：]/.test(x))];
-        ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool, dom && dom.key); if (w.length) design.basis[k] = w.join('。'); });
+        ['op', 'tp', 'ep'].forEach(k => { const w = cpItemWhy(k, plan[k], pool, dom && dom.key, !!ctx.surgical); if (w.length) design.basis[k] = w.join('。'); });
       } catch (e) { /* 項目別の根拠は補助。生成できなければ従来の根拠を使う */ }
       // v.299: 計画の説明文も、文章の自然さの規則（言い換え・略語）で整える
       if (typeof natRewrite === 'function') {
@@ -5410,6 +5415,6 @@ if (typeof module !== 'undefined' && module.exports) {
     addCareRecord, updateCareRecord, deleteCareRecord, parseCarePlanText, buildMissingInfoText, importCarePlans, guessPlanNeeds, buildCarePlansText, carePlanCardHtml,
     cpModelFor, CP_REVIEW_ITEMS, CP_DOMAINS, cpDomainOf, collapseVitalCards, collapseLabCards,
     globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
-    cpEducationLines, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
+    cpEducationLines, cpItemWhy, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
   });
 }

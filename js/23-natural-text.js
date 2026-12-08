@@ -5,7 +5,7 @@
 // ・同じ記録を二度引くときは番号で指す。長すぎる文は分ける
 // ・修正提案の「言い換え：」と、画面の「不自然」ボタンで足した規則を、全患者の文に使う
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
 
     // 6. 略語・書き癖の言い換え（文章にするときだけ）
     const NAT_ABBREV = [
@@ -195,7 +195,9 @@
       ['句読点の重複', /[、。]{2,}|、。|。、/g],
       ['空の括弧', /（\s*）|「\s*」/g],
       ['記号の混入', /[●◎◆■□]/g],
-      ['「また、」の連続', /また、[^。]*。\n?また、[^。]*。\n?また、/g]
+      ['「また、」の連続', /また、[^。]*。\n?また、[^。]*。\n?また、/g],
+      // v.303: 経過の記録（「入院前 独歩 → 術後5日目 車椅子」）の片側だけを引いた矢印の残り
+      ['矢印の残り', /(?:は|、|。|^)\s*→/gm]
     ];
     function natCheck(text) {
       const t = String(text || '');

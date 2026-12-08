@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -260,6 +260,31 @@
     // v.292: 文章にした部分の表記を整える（記録そのもの＝S・Oの一覧は変えない）
     // 「36、5°C」→「36.5°C」、「周1回」→「週1回」、「20 本」→「20本」、「万μ/L」→「万/μL」、「●」を除く、【項目】→「項目：」、閉じていない括弧を閉じる
     // v.297: 欄の名前が「〜か」で終わるもの（「自分でトイレに行けるか」）は、「は保たれている」の前で「こと」にする
+    // v.303: 記録を引いた一節が語の途中で切れているとき（「中心静脈カテーテル」→「中心静」）は、区切りまで戻す。戻せないときは、その文の終わりまで延ばす
+    function focusWholeClause(clause, itemText) {
+      const cn = String(clause || '').normalize('NFKC').replace(/[。、\s]+$/, '');
+      const t = String(itemText || '').normalize('NFKC');
+      const k = cn ? t.indexOf(cn) : -1;
+      if (k < 0) return clause;
+      if (!/[一-龥ァ-ヶーA-Za-z]/.test(t.charAt(k + cn.length)) || !/[一-龥ァ-ヶーA-Za-z]$/.test(cn)) return clause;
+      const back = Math.max(cn.lastIndexOf('。'), cn.lastIndexOf('、'));
+      if (back >= 4) return cn.slice(0, back);
+      const end = t.slice(k).search(/[。\n]/);
+      const whole = end < 0 ? t.slice(k) : t.slice(k, k + end);
+      return whole.length <= 50 ? whole : clause;
+    }
+    // v.303: 時期の語を記録の本文から読んだときは、その時期の文にある内容だけを、その日の経過として語る
+    // （「…自宅の廊下で転倒し…。現在術後5日目である。」の転倒は、術後5日目のことではない）
+    function focusClauseInDaySentence(clause, item) {
+      const DAY = /(?:術後|産褥|入院|病日|治療)\s*(?:第)?\s*\d+\s*日|POD\s*\d/;
+      const fromHead = x => (typeof suffDayIn === 'function' ? suffDayIn(String(x || '')) : null) !== null || DAY.test(String(x || '').normalize('NFKC'));
+      if (fromHead(item && item.timestamp) || fromHead(item && item.fieldLabel)) return true;
+      const ss = String(item && item.text || '').normalize('NFKC').split(/[。\n]/).map(x => x.trim()).filter(Boolean);
+      if (ss.length < 2 || !ss.some(x => DAY.test(x))) return true;
+      const key = String(clause || '').normalize('NFKC').replace(/[「」『』\s]/g, '').slice(0, 8);
+      const own = key ? ss.find(x => x.replace(/\s/g, '').includes(key)) : null;
+      return !own || DAY.test(own);
+    }
     function focusDimNoun(l) { return String(l || '').replace(/か$/, 'こと'); }
     function focusTidy(t) {
       let x = String(t || '');
@@ -501,7 +526,7 @@
         // 学生・看護師の解釈（「〜が課題である」「〜のリスクがある」）も、記録された経過として語らない
         const NURSE_ACT = /(?:する|しない|受診する|連絡する|伝える|控える)こと$|よう(?:に)?(?:説明|指導|促し)|(?:説明|指導)(?:した|を行った|実施)?$|伝えた|促した|課題である$|課題$|リスクが(?:ある|高い)$|と考え(?:る|られる)$|と思われる$/;
         const evList = [...fromCards, ...fromFacts]
-          .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')))
+          .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')) && focusClauseInDaySentence(f.text, f.item))
           .filter((f, k, arr) => arr.findIndex(g => String(g.id) === String(f.id)) === k);
         const evDays = [...new Set(evList.map(f => stageOf(f.item)))].sort((x, y) => x - y).slice(-3);
         const citedIds = new Set();
@@ -521,7 +546,8 @@
           const polOf = d => evList.some(f => stageOf(f.item) === d && f.pol === 'ng') ? 'ng' : 'ok';
           const frag = (f, last) => {
             citedIds.add(String(f.id)); const l = lab(f.item);
-            let clause = String(f.text).replace(/^[「『]|[」』]$/g, '');
+            // v.303: 経過の記録の片側（「→ 術後5日目 車椅子(全介助)」）は、矢印と、前に言った時期の語を外す
+            let clause = String(f.text).replace(/^[「『]|[」』]$/g, '').replace(/^\s*[→⇒]\s*/, '').replace(/^(?:術後|産褥|入院|病日)\s*\d+\s*日目?\s*/, '');
             // v.290: 部位などを落とした断片（「に直径2cmの潰瘍がある」）は、記録の一文から主語を補う
             if (/^[にをがはでへ]/.test(clause.trim())) { const whole = focusFact(f.item.text, 30, f.item); const head = whole.split(/[、。]/)[0]; if (head && head.length < 40) clause = head; }
             // v.300: 語だけの断片（「喘鳴」）は、その語を含む記録の一節に広げる（「喘鳴は軽度となった」）
@@ -533,7 +559,7 @@
             if (quote) return `${quote}${l}と${last ? '話している' : '話していた'}`;
             // v.300: 本人の言葉（S）で「」のない記録は、言葉として引く（地の文に「〜である」を付けない）
             if (f.item.type === 's' && !/(?:と話す|と話した|と訴え|と発言|と言う|と言った)/.test(clause)) return `「${clause.replace(/[「」。]/g, '')}」${l}と${last ? '話している' : '話していた'}`;
-            return `${focusPredicate(clause.replace(/[「」]/g, ''), last, l)}`;
+            return `${focusPredicate(focusWholeClause(clause.replace(/[「」]/g, ''), f.item.text), last, l)}`;
           };
           const sentences = evDays.map((d, k) => { const fs = evList.filter(f => stageOf(f.item) === d).sort((x, y) => (x.pol === polOf(d) ? 0 : 1) - (y.pol === polOf(d) ? 0 : 1)).slice(0, 2); const last = k === evDays.length - 1 && d === latestStage; return `${dayName(d)}は${fs.map((f, n) => frag(f, last && n === fs.length - 1)).join('。また、').replace(/。また、([^。]*)$/, '。また、$1')}`; });
           let turns = 0;
@@ -603,7 +629,8 @@
         const actualP = established.filter(p => stat(p).kind !== 'risk'), riskP2 = established.filter(p => stat(p).kind === 'risk');
         let t = `${name}は${vWord}${prgW}。`;
         if (verdict !== 'unknown') {
-          if (ngDims.length) t += `主な未充足の要因は${ngDims.join('・')}である。`;
+          // v.303: 概ね満たされているときに「未充足の要因」とは書かない（判定と本文を食い違わせない）
+          if (ngDims.length) t += verdict === 'met' ? `ただし、${ngDims.map(l => l.replace(/か$/, 'かどうか')).join('・')}の点では、まだ課題が残る。` : `主な未充足の要因は${ngDims.join('・')}である。`;
           if (okD.length) t += `一方、${okD.map(focusDimNoun).join('・')}は保たれている。`;
           if (actualP.length) t += `今ある問題は${actualP.map(p => focusClip(p.problem, 24)).join('、')}で、`;
           if (riskP2.length) t += `${actualP.length ? '加えて' : ''}${riskP2.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 24).replace(/(?:の)?リスク(?:状態)?$/, '')).join('、')}の発生を予防する必要がある。`;
@@ -789,5 +816,5 @@
     }
 
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
+  Object.assign(module.exports, { focusWholeClause, focusClauseInDaySentence, focusTidy, focusUnify, focusSplitSentences, focusPrintSection, focusAssessmentText, focusHomeNeed, focusFact, focusPredicate, buildFocusDraft, applyFocusDraft, renderFocusAssessment, focusItemsByColumn, focusCellHtml, FOCUS_FIELDS });
 }

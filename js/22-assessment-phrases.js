@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.300'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.303'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -541,8 +541,9 @@
     // 各観点：[欲求の番号, 確認する内容, 記録にあればよい語（正規表現）, 理由（「〜が」の前に置ける言い切り）]
     // ==========================================================================
     const AP_DISEASE_VIEWS = [
-      { name: '大腿骨頸部骨折・人工骨頭置換術', re: /大腿骨(?:頸部|転子部)?骨折|人工骨頭|人工股関節|THA|BHA/, views: [
-        [4, '脱臼を防ぐ肢位の理解と実施', /脱臼|肢位|外転枕|内旋|内転/, '股関節を深く曲げる・内側にひねる姿勢で人工骨頭が脱臼しやすい'],
+      // v.303: 転子部骨折の骨接合術（γネイルなど）の患者に、頸部骨折・人工骨頭の名前と脱臼の観点を出さない（names：記録に合う呼び名、5番目：その観点が当てはまる記録）
+      { name: '大腿骨頸部骨折・人工骨頭置換術', re: /大腿骨(?:頸部|頚部|転子部)?骨折|人工骨頭|人工股関節|THA|BHA/, names: [[/頸部|頚部|人工骨頭|人工股関節|THA|BHA/, '大腿骨頸部骨折・人工骨頭置換術'], [/転子部/, '大腿骨転子部骨折'], [/./, '大腿骨骨折']], views: [
+        [4, '脱臼を防ぐ肢位の理解と実施', /脱臼|肢位|外転枕|内旋|内転/, '股関節を深く曲げる・内側にひねる姿勢で人工骨頭が脱臼しやすい', /人工骨頭|人工股関節|THA|BHA/],
         [4, '荷重の指示と守れているか', /荷重|免荷/, '骨折や手術の部位に応じて荷重の制限が指示される'],
         [9, '下肢の腫脹・痛み・左右差（深部静脈血栓症の徴候）', /腫脹|ホーマンズ|ダイマー|弾性|左右差/, '下肢の手術後と安静は、深部静脈血栓症を起こしやすい'],
         [9, '転倒歴と転倒の危険の評価', /転倒/, '受傷の原因が転倒であることが多く、再転倒で再び骨折するおそれがある'],
@@ -612,9 +613,10 @@
       const out = [];
       [...AP_DISEASE_VIEWS, ...extra].forEach(d => {
         if (!d.re.test(text)) return;
-        const miss = d.views.filter(v => v[0] === needId && !v[2].test(text)).filter(v => !(typeof ctxFeedbackOf === 'function' && ctxFeedbackOf(`v:${d.name}:${v[1]}`) < 0));
+        const miss = d.views.filter(v => v[0] === needId && !v[2].test(text) && (!v[4] || v[4].test(text))).filter(v => !(typeof ctxFeedbackOf === 'function' && ctxFeedbackOf(`v:${d.name}:${v[1]}`) < 0));
         if (!miss.length) return;
-        out.push({ text: `${d.name}では${miss[0][3]}が、${miss.map(v => v[1]).join('、')}の記録がないため、確認して判断を確かにする。`, keys: miss.map(v => `v:${d.name}:${v[1]}`) });
+        const shown = ((d.names || []).find(([re]) => re.test(text)) || [null, d.name])[1];
+        out.push({ text: `${shown}では${miss[0][3]}が、${miss.map(v => v[1]).join('、')}の記録がないため、確認して判断を確かにする。`, keys: miss.map(v => `v:${d.name}:${v[1]}`) });
       });
       return out.slice(0, 2);
     }
