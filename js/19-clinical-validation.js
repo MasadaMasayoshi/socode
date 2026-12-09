@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.311'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -542,6 +542,39 @@
       return F;
     }
 
+    // v.311: アセスメントの質の物差し（機械で数えられる手がかりによる目安。教員の採点の代わりではない）。
+    // 文章を作る処理とは別に、できあがった本文だけを読んで点を付ける。正確性は内容検証（cvTextAudit）の件数を外から渡す。
+    // 配点：正確性15・情報の選択10・関連づけ20・個別性15・推論の妥当性15・経過と予測10・方向性と結論10・自然さ5＝100
+    function cvQualityScore(text, opts = {}) {
+      const t = String(text || '').normalize('NFKC');
+      const sents = t.split(/(?<=。)|\n/).map(x => x.trim()).filter(Boolean);
+      const labs = x => [...new Set((x.match(/[SO]-\d+/g) || []))];
+      const INTERP = /考え|判断|可能性|おそれ|推察|アセスメントできる|状態にある|必要がある|認められる/;
+      const parts = {};
+      parts.accuracy = Math.max(0, 15 - 5 * (Number(opts.auditIssues) || 0));
+      // 情報の選択：記録をそのまま並べただけの文（引用があり解釈がない文）の割合が3割を超えた分だけ減らす
+      const cited = sents.filter(x => labs(x).length);
+      const listOnly = cited.filter(x => !INTERP.test(x) && !/から、|より、/.test(x)).length;
+      const ratio = cited.length ? listOnly / cited.length : 0;
+      parts.selection = Math.round(10 * (1 - Math.max(0, ratio - 0.3) / 0.7));
+      // 関連づけ：複数の記録から一つの解釈を導く文、一般論（定義・病態）、この患者への当てはめ、原因のつながり
+      const multi = sents.filter(x => labs(x).length >= 2 && INTERP.test(x)).length;
+      parts.linking = Math.min(8, multi * 2) + (/一般に、[^。]*とは/.test(t) ? 4 : 0) + (/この患者では|を起こすおそれがあると考える|を起こす可能性がある/.test(t) ? 4 : 0) + (/この要因として|その背景には|これには|関連因子として|危険因子として/.test(t) ? 4 : 0);
+      // 個別性：本人の言葉の解釈、生活の背景、強み
+      const quoteInterp = sents.filter(x => /「[^」]+」/.test(x) && /から、|より、/.test(x) && INTERP.test(x)).length;
+      parts.individuality = Math.min(6, quoteInterp * 3) + (/生活の背景|入院前は|家族|一人暮らし|独居|妻|夫|仕事|趣味/.test(t) ? 5 : 0) + (/強み|保たれている|できている|自立している/.test(t) ? 4 : 0);
+      // 推論の妥当性：本人の言葉1つだけから言い切っている文、背景の作用を事実として言い切っている文を減点
+      const over = sents.filter(x => /と判断できる|とアセスメントできる/.test(x) && labs(x).length <= 1 && /S-\d+/.test(x)).length
+        + sents.filter(x => /の作用で[^。]*(?:ている|いる)(?:と判断できる|とアセスメントできる)/.test(x)).length;
+      parts.validity = Math.max(0, 15 - 3 * over);
+      parts.progress = (/経過|改善|悪化|変わり|延びて|上がった|下がった|広が/.test(t) ? 5 : 0) + (/おそれ|今後/.test(t) ? 5 : 0);
+      parts.conclusion = (/よって、[^。]*(?:により|による)/.test(t) ? 5 : /よって、/.test(t) ? 2 : 0) + (/必要がある|援助|観察/.test(t) ? 5 : 0);
+      const nat = typeof natCheck === 'function' ? natCheck(t).reduce((n, x) => n + (x.count || 1), 0) : 0;
+      parts.naturalness = Math.max(0, 5 - nat);
+      const total = Object.values(parts).reduce((a, b) => a + b, 0);
+      return { total, parts, listRatio: Math.round(ratio * 100) / 100, overclaims: over };
+    }
+
 if (typeof module !== 'undefined' && module.exports) {
-  Object.assign(module.exports, { cvTextAudit, cvCitedFragment, cvPatientProfile, cvAffirmed, cvTraceable, cvHeadingOnly, cvValidateSufficiency, cvProgress, cvDimensions, cvApplyDimensions, cvPostProcessSufficiency, cvFamilyOf, cvEvidenceRelevant, cvFilterEvidenceTexts, cvProblemStatus, cvCheckLabUnits, CV_DIMENSIONS, cvTimeOf, cvTimelineIssues, cvCheckLabParse, cvAuditFindings, cvConsistencyIssues, cvNeedVerdict, cvCheckLabPlausibility });
+  Object.assign(module.exports, { cvQualityScore, cvTextAudit, cvCitedFragment, cvPatientProfile, cvAffirmed, cvTraceable, cvHeadingOnly, cvValidateSufficiency, cvProgress, cvDimensions, cvApplyDimensions, cvPostProcessSufficiency, cvFamilyOf, cvEvidenceRelevant, cvFilterEvidenceTexts, cvProblemStatus, cvCheckLabUnits, CV_DIMENSIONS, cvTimeOf, cvTimelineIssues, cvCheckLabParse, cvAuditFindings, cvConsistencyIssues, cvNeedVerdict, cvCheckLabPlausibility });
 }

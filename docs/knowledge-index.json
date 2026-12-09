@@ -3414,6 +3414,210 @@
   "key": "selfcare"
  },
  {
+  "title": "不安",
+  "head": "不安",
+  "terms": [
+   "不安"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "anxiety"
+ },
+ {
+  "title": "感染",
+  "head": "感染",
+  "terms": [
+   "感染"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "infection"
+ },
+ {
+  "title": "転倒・転落",
+  "head": "転倒・転落",
+  "terms": [
+   "転倒・転落",
+   "転倒",
+   "転落"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "fall"
+ },
+ {
+  "title": "呼吸器合併症",
+  "head": "呼吸器合併症",
+  "terms": [
+   "呼吸器合併症"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "resp"
+ },
+ {
+  "title": "深部静脈血栓症",
+  "head": "深部静脈血栓症",
+  "terms": [
+   "深部静脈血栓症"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "vte"
+ },
+ {
+  "title": "廃用症候群",
+  "head": "廃用症候群",
+  "terms": [
+   "廃用症候群"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "disuse"
+ },
+ {
+  "title": "活動耐性の低下",
+  "head": "活動耐性の低下",
+  "terms": [
+   "活動耐性の低下"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "activity"
+ },
+ {
+  "title": "出血",
+  "head": "出血",
+  "terms": [
+   "出血"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "bleed"
+ },
+ {
+  "title": "体液量の不足",
+  "head": "体液量の不足",
+  "terms": [
+   "体液量の不足"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "fluidLoss"
+ },
+ {
+  "title": "体液量の過剰",
+  "head": "体液量の過剰",
+  "terms": [
+   "体液量の過剰"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "fluidOver"
+ },
+ {
+  "title": "縫合不全",
+  "head": "縫合不全",
+  "terms": [
+   "縫合不全"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "leak"
+ },
+ {
+  "title": "せん妄",
+  "head": "せん妄",
+  "terms": [
+   "せん妄"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "delirium"
+ },
+ {
+  "title": "褥瘡",
+  "head": "褥瘡",
+  "terms": [
+   "褥瘡"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "ulcer"
+ },
+ {
+  "title": "人工骨頭の脱臼",
+  "head": "人工骨頭の脱臼",
+  "terms": [
+   "人工骨頭の脱臼"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "dislocation"
+ },
+ {
+  "title": "悪心",
+  "head": "悪心",
+  "terms": [
+   "悪心"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "nausea"
+ },
+ {
+  "title": "嚥下障害",
+  "head": "嚥下障害",
+  "terms": [
+   "嚥下障害"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "swallow"
+ },
+ {
+  "title": "血糖値の乱れ",
+  "head": "血糖値の乱れ",
+  "terms": [
+   "血糖値の乱れ"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "glucose"
+ },
+ {
+  "title": "自己管理の難しさ",
+  "head": "自己管理の難しさ",
+  "terms": [
+   "自己管理の難しさ"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "selfmanage"
+ },
+ {
+  "title": "酸素の取り込みの障害",
+  "head": "酸素の取り込みの障害",
+  "terms": [
+   "酸素の取り込みの障害"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "gas"
+ },
+ {
+  "title": "家族の不安・負担",
+  "head": "家族の不安・負担",
+  "terms": [
+   "家族の不安・負担",
+   "家族の不安",
+   "負担"
+  ],
+  "kind": "看護問題の推論",
+  "source": "js/20 CR_TOPICS",
+  "key": "family"
+ },
+ {
   "title": "大腿骨頸部骨折・人工骨頭置換術",
   "head": "大腿骨頸部骨折・人工骨頭置換術",
   "terms": [
