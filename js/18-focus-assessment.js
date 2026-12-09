@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.325'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.326'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -461,6 +461,10 @@
       if (needId === 14 && (P.checkup || P.famhx)) { const c = P.checkup || P.famhx; out.push(`生活の背景として、${P.famhx && P.checkup && P.famhx.id === P.checkup.id ? ref(P.famhx, '家族歴をふまえた健康管理') : ref(c, P.checkup ? '検診を欠かさない習慣' : '家族歴')}があり、健康管理への意識の高さは、退院後の自己管理を身につけていく強みになると考える。`); }
       return out;
     }
+    // v.326: what the care team did (an evaluation, a treatment started) is an intervention, not a symptom of the problem
+    const FOCUS_ACT_RE = /(?:を|の)?(?:開始|導入|施行|実施|投与|装着|挿入|処方|依頼|指導|評価|測定|検査|撮影|相談|説明)(?:した|する|中|済)?$|による(?:嚥下)?評価|を開始/;
+    const FOCUS_FINDING_RE = /低下|上昇|困難|不良|あり(?:[、。]|$)|息切れ|みられ|認め|(?<!鎮)痛(?!み止め|薬)|むせ|浮腫|発赤|膨満|なし|なく|怖|不安|中断|不規則|[?？]/;
+    const FOCUS_DEVICE_RE = /薬|PCA|ストッキング|酸素|投与|着用|装着|ドレーン|点滴|カテーテル|絶食|安静/;
     function buildFocusDraft(cp, needId) {
       let focusGenMeta = [];
       if (typeof cpEnsureBuilt === 'function') cpEnsureBuilt(cp);
@@ -812,7 +816,7 @@
       const prevF = {};
       const sameF = (field, val, i) => { const arr = prevF[field] = prevF[field] || []; const k = val ? arr.indexOf(val) : -1; arr[i] = val; return k >= 0 && k < i ? `#${k + 1}と同じ` : val; };
       let problem = established.length
-        ? `${focusConclusion(cp, established, reasons, needId, stat)}\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const own = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => `${x.label}（${focusClip(String(x.fact).replace(/[●◎]\s*/g, '').split('。')[0], 22)}${focusLabelsOf([x.id], data.labels)}）`); const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${sameF('ch', ch.slice().reverse().join('、'), i)}` : ''}${own.length ? `\n　この患者の要因：${sameF('own', own.join('、'), i)}` : ''}${rl.symptoms.length ? `\n　症状・状態：${sameF('sym', rl.symptoms.join('、'), i)}` : ''}${rl.interventions.length ? `\n　実施中の介入：${rl.interventions.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
+        ? `${focusConclusion(cp, established, reasons, needId, stat)}\n` + established.map((p, i) => { if (focusHomeNeed(p) !== null && focusHomeNeed(p) !== needId) return `#${i + 1} ${p.problem}（${stat(p).label}・詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`; const rl = focusMapChainRoles(cp, focusMapNodeOf(cp, p)); const ch = rl.causes; const own = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => `${x.label}（${focusClip(String(x.fact).replace(/[●◎]\s*/g, '').split('。')[0], 22)}${focusLabelsOf([x.id], data.labels)}）`); const evl = [...new Set((p.evidenceIds || []).map(id => data.labels[id]).filter(Boolean))]; const isAct = t => (FOCUS_ACT_RE.test(String(t)) || FOCUS_DEVICE_RE.test(String(t))) && !FOCUS_FINDING_RE.test(String(t)) && !/「/.test(String(t)); const both = [...new Set([...rl.symptoms, ...rl.interventions])]; const syms = both.filter(t => !isAct(t)); const ints = both.filter(isAct); const ownNames = ((p.design && p.design.patientFactors) || []).filter(x => !ch.some(c => c.includes(x.label))).slice(0, 3).map(x => x.label).join('・'); const oth = (p.relatedNeeds || []).filter(n => n !== needId).map(n => focusNeedName(n)); return `#${i + 1} ${p.problem}（${stat(p).label}）${ch.length ? `\n　関連要因：${sameF('ch', ch.slice().reverse().join('、'), i)}` : ''}${own.length ? `\n　この患者の要因：${sameF('own', own.join('、'), i).replace(/^(#\d+と同じ)$/, `$1（${ownNames}）`)}` : ''}${syms.length ? `\n　症状・状態：${sameF('sym', syms.join('、'), i)}` : ''}${ints.length ? `\n　実施中の介入：${ints.join('、')}` : ''}${p.note ? `\n　状態：${focusClip(p.note, 70)}` : ''}${evl.length ? `\n　根拠：${evl.join('・')}` : ''}${oth.length ? `\n　関連する欲求：${oth.join('・')}` : ''}`; }).join('\n') + (candidates.length ? `\n（根拠を確かめる候補：${candidates.map(p => focusClip(p.problem, 24)).join('、')}）` : '')
         : (all.length && !/現時点で看護問題は挙がらない/.test(integration.join('')) ? (verdict === 'unmet' && awayP.length ? `この欲求の未充足は、ほかの項の看護問題（${awayP.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 20)).join('、')}）と合わせて援助する。` : 'この欲求から明確になる看護問題は、現時点ではない。') : '');
       const cand2 = reasons.filter(r => r.status !== 'confirmed' && !r.topic.needsPlan && !established.some(p => r.topic.plan.test(p.problem)));
       const sup2 = cand2.filter(r => r.status === 'supported'), weak2 = cand2.filter(r => r.status !== 'supported');

@@ -4,7 +4,7 @@
 //   原因の文：背景の概念 ＋ 記録の事実 ＋ 因果の定型文（「手術による組織の損傷が痛みを生じさせている」）
 //   予測の文：概念ごとの「このままでは〜おそれがある」／強みの文：正常・保たれている事実 ＋ 概念ごとの強みの定型文
 // 事実は注意機構（js/21）が記録から選ぶ。記録にない事実は書かない。定型文は修正提案の「定型文：」行で足せる。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.311'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['22'] = 'v.326'; // Version stamp (scripts/stamp-version.js)
 
     // 概念ごとの定型文。interp：異常があるときの解釈（2つ以上の言い方）、strength：保たれているときの意味、risk：続いたときの予測。
     // 文は「と考えられる」などの結びの前に置ける形（言い切りの手前）で書く。
@@ -440,7 +440,7 @@
         const AP_PREVENT = /前投薬|予防(?:的|のため|投与)|予防として/;
         const AP_SYMPTOM = /悪心|嘔気|吐き気|嘔吐|むかつ|気持ち悪|痛|発熱|息苦|しびれ|かゆ|眠れ/;
         // 「〜のリスクがある」「〜が課題である」など、記録に書かれた見立て（評価の文）は、今の状態の根拠にしない
-        const AP_OPINION = /リスク(?:が|も)?(?:ある|高い)|おそれがある|可能性がある|予測され|課題(?:である|がある)?$|と考え(?:る|られる)|と思われる/;
+        const AP_OPINION = /リスク(?:が|も)?(?:ある|高い)|おそれがある|可能性がある|予測され|課題(?:である|がある)?$|と考え(?:る|られる)|と思われる|関与し|が関係し|が影響し|が原因/; // v.326: the writer's inference (「〜も関与している」) is not a finding
         const cand = facts.filter(f => f.abnormal.has(k) && !used.has(f.id) && !(AP_PREVENT.test(apClause(f.text, k)) && !AP_SYMPTOM.test(apClause(f.text, k))) && !AP_OPINION.test(apClause(f.text, k))).sort((a, b) => (2 * recent(b) + 3 * focusOf(b, k)) - (2 * recent(a) + 3 * focusOf(a, k)) || a.concepts.size - b.concepts.size);
         const f = cand[0];
         if (!f) return;

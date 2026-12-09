@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.326'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -3632,13 +3632,25 @@
         return [...seen].map(id => byId.get(id)).filter(n => n && n.observed !== false && n.source !== 'knowledge' && ['symptom', 'lab', 'vital', 'medication', 'patient_fact'].includes(n.type)).map(n => n.id).sort().join('|');
       };
 
-      const kind = p => (/^(?:活動耐性低下|身体可動性障害)/.test(p.label) ? 'act-move' : `x:${p.id}`);
+      // v.325+: problems that describe the same disturbance from two sides (e.g. postoperative bowel dysmotility and constipation)
+      // are one problem when they come from the same cause; the higher-priority label is kept and the other's findings join it.
+      const kind = p => (/^(?:活動耐性低下|身体可動性障害)/.test(p.label) ? 'act-move'
+        : /^(?:便秘|消化管運動機能障害|腸蠕動の低下)/.test(p.label) && !/リスク|おそれ/.test(p.label) ? 'bowel-actual' : `x:${p.id}`);
+      const RELAXED = new Set(['bowel-actual']);
+      const upstream = p => {
+        const seen = new Set([p.id]), stack = [p.id];
+        while (stack.length) { const id = stack.pop(); map.edges.forEach(e => { if (e.target === id && !seen.has(e.source)) { seen.add(e.source); stack.push(e.source); } }); }
+        seen.delete(p.id);
+        return new Set([...seen].filter(id => { const n = byId.get(id); return n && n.type !== 'nursing_problem' && !['symptom', 'lab', 'vital', 'patient_fact'].includes(n.type); }));
+      };
       const probs = map.nodes.filter(n => n.type === 'nursing_problem' && n.source !== 'plan').sort((a, b) => (a.priority || 99) - (b.priority || 99));
       const drop = new Set();
       probs.forEach((p, i) => probs.slice(i + 1).forEach(q => {
         if (drop.has(p.id) || drop.has(q.id) || kind(p) !== kind(q)) return;
         const fp = facts(p);
-        if (!fp || fp !== facts(q)) return;
+        const same = fp && fp === facts(q);
+        const shared = RELAXED.has(kind(p)) && (() => { const a = upstream(p), b = upstream(q); return [...a].some(x => b.has(x)); })();
+        if (!same && !shared) return;
         map.edges.filter(e => e.target === q.id).forEach(e => {
           if (map.edges.some(x => x.source === e.source && x.target === p.id)) e._drop = true; else e.target = p.id;
         });
