@@ -40,8 +40,8 @@
     "hash": "e8efca85cb5ee334"
   },
   "js/11-own-assessment.js": {
-    "version": "v.306",
-    "hash": "e2e2ecf84348f401"
+    "version": "v.317",
+    "hash": "a30a4a8ecba8d212"
   },
   "js/12-missing-checks-and-care-plan.js": {
     "version": "v.307",
@@ -80,16 +80,16 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.315",
-    "hash": "c5ba67c1f129045e"
+    "version": "v.317",
+    "hash": "94d03c23489aeb1f"
   },
   "js/19-clinical-validation.js": {
     "version": "v.313",
     "hash": "486a0024a78e174a"
   },
   "js/20-clinical-reasoning.js": {
-    "version": "v.315",
-    "hash": "499bbc07d6472bf1"
+    "version": "v.317",
+    "hash": "1bda9bf61b1e7323"
   },
   "js/21-context-attention.js": {
     "version": "v.310",
@@ -108,7 +108,7 @@
     "hash": "1e0abb09ca8d7ca4"
   },
   "js/25-judgment.js": {
-    "version": "v.316",
-    "hash": "0034077a0abd050c"
+    "version": "v.317",
+    "hash": "ca76e082c99aadcb"
   }
 }

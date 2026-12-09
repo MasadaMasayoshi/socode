@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.316'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.317'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -72,23 +72,25 @@
         : (o.established || []).every(p => (o.stat ? o.stat(p).kind : 'actual') === 'risk') ? 'risk' : 'problem';
       // Pathway: how the patient got from the pre-admission baseline to the current state
       // (baseline → onset/diagnosis → treatment or restriction → current state → the problem).
+      // v.317: built from atomic facts (js/24), so each link is one clause with its own time and state, not a regex cut of a card.
       const allItems = (cp.items || []).filter(i => i && !i.deleted && i.text && (i.type === 's' || i.type === 'o'));
-      const seg = (t, re) => { const x = String(t).normalize('NFKC').replace(/「[^」]*」/g, '').split(/[。\n]/).map(v => v.trim()).find(v => re.test(v)); return x ? x.replace(/^[^:：「」、。\d]{1,8}\s*[:：]\s*/, '').replace(/[、\s]+$/, '') : ''; };
-      // Baseline: a clause that states how the patient managed before admission (independence, walking, eating, sleeping)
-      const PRE_RE = /自立|独歩|杖歩行|歩行(?:可|自立|して)|一人で|全量摂取|毎日排便|\d+時間(?:程度)?(?:の)?睡眠|寝つきはよい/;
-      const ONSET_RE = /受傷|転倒し|転落し|と診断され|搬送され|急性増悪|(?:ため|により)[^。]{0,12}入院/;
-      const TREAT_RE = /術(?:を)?(?:施行|実施)|手術を受け|(?:床上|ベッド上)安静|禁止|免荷|固定中|牽引|絶食|禁食|NPPV|酸素[^。、]{0,8}開始/;
-      const preItem = all.find(i => isPre(i) && PRE_RE.test(String(i.text)) && !/予定|目標|→|術後|入院後/.test(seg(i.text, PRE_RE)));
-      const okOnset = i => ONSET_RE.test(String(i.text)) && !/既往|歴|年前|予定|について|言動/.test(seg(i.text, ONSET_RE));
-      const onsetItem = all.find(okOnset) || allItems.find(okOnset);
-      // Only treatment or restriction recorded under this need, so it bears on this need's problem
-      const treatItem = all.find(i => i !== onsetItem && !isPre(i) && TREAT_RE.test(String(i.text)) && !/予定|目標|検討|許可|指導|説明|入室|年前/.test(seg(i.text, TREAT_RE)));
-      const stateItem = chosen.find(c => c.role === 'state') || chosen.find(c => c.role === 'impact');
-      const pathway = (o.established || []).length && preItem && (treatItem || onsetItem) ? {
-        pre: preItem ? { id: preItem.id, text: seg(preItem.text, PRE_RE) } : null,
-        onset: onsetItem ? { id: onsetItem.id, text: seg(onsetItem.text, ONSET_RE) } : null,
-        treat: treatItem ? { id: treatItem.id, text: seg(treatItem.text, TREAT_RE) } : null,
-        now: stateItem ? { id: stateItem.id, text: stateItem.text } : null,
+      const factsOf = list => list.flatMap(i => (typeof afFactsOfItem === 'function' ? afFactsOfItem(i) : [{ text: String(i.text), time: {}, state: 'finding', certainty: 'fact' }]).map(f => ({ ...f, item: i })));
+      const plain = t => String(t || '').normalize('NFKC').replace(/「[^」]*」/g, '').replace(/^[^:：「」、。\d]{1,8}\s*[:：]\s*/, '').replace(/[、\s]+$/, '').trim();
+      const balanced = t => (t.match(/[（(]/g) || []).length === (t.match(/[）)]/g) || []).length;
+      const usable = f => f.certainty === 'fact' && !['planned', 'goal'].includes(f.state) && f.speaker !== 'family' && !/予定|目標|検討|許可|指導|説明|→|⇒/.test(f.text) && balanced(plain(f.text)) && plain(f.text).length >= 4;
+      // What "how the patient managed before admission" means differs by need
+      const BASE = { 1: /息切れ(?:なし|なく|はな)|呼吸苦(?:なし|はな)|在宅酸素|HOT|SpO2/, 2: /普通食|常食|全量|食欲|1日3食|自立/, 3: /排便|排尿|便秘/, 4: /自立|独歩|杖|歩行|ADL|一人で/, 5: /睡眠|寝つき|\d+時間|眠剤|就寝/, 6: /更衣|着替|自立/, 7: /平熱|体温/, 8: /入浴|シャワー|自立/, 9: /自立|独歩|杖|一人暮らし|独居|同居/, 10: /会話|相談|家族|聞こえ/, 12: /仕事|会社|主婦|退職|役割/, 13: /趣味|楽しみ|散歩|旅行/, 14: /理解|自己管理|内服|通院/ }[needId];
+      const ONSET = /受傷|転倒し|転落し|と診断され|診断名|疾患名|搬送され|急性増悪|(?:ため|により)[^。]{0,12}入院/;
+      const TREAT = /術(?:を)?(?:施行|実施)|手術を受け|(?:床上|ベッド上)安静|禁止|免荷|固定|牽引|絶食|禁食|NPPV|酸素[^。、]{0,8}開始|化学療法|抗がん剤|透析(?:導入|開始)|膀胱留置|尿道カテーテル|ドレーン|嚥下調整食|食事制限|塩分制限|水分制限|尿器|便器/;
+      const needFacts = factsOf(all), caseFacts = factsOf(allItems);
+      const baseF = BASE ? needFacts.find(f => usable(f) && (isPre(f.item) || (f.time && f.time.phase === 'before' && f.time.source === 'own')) && BASE.test(plain(f.text)) && !/術後|入院後|住居|寝具|階建|ため|ので|増加し|悪化し/.test(f.text) && !ONSET.test(f.text)) : null;
+      const onsetF = [...needFacts, ...caseFacts].find(f => f.certainty === 'fact' && ONSET.test(f.text) && !/既往|歴|年前|予定|について|言動/.test(f.text) && balanced(plain(f.text)));
+      const treatF = needFacts.find(f => usable(f) && !isPre(f.item) && f.state !== 'ended' && f.state !== 'stopped' && TREAT.test(plain(f.text)) && f !== onsetF && !/安静時|抜去|終了|中止/.test(f.text));
+      const pathway = (o.established || []).length && baseF && (treatF || onsetF) ? {
+        pre: { id: baseF.item.id, text: plain(baseF.text) },
+        onset: onsetF ? { id: onsetF.item.id, text: plain(onsetF.text) } : null,
+        treat: treatF ? { id: treatF.item.id, text: plain(treatF.text) } : null,
+        now: null,
         state: String(((o.established || [])[0] || {}).note || '').replace(/[。\s]+$/, ''),
         problem: String(((o.established || [])[0] || {}).problem || '').replace(/（[^）]*）$/, '')
       } : null;
@@ -142,7 +144,8 @@
         const end = x => (/(?:た|る|い|だ|ず)$/.test(x) ? '' : 'であった');
         const parts = [];
         // Each step becomes "X後、" (an event that happened), so the sentence reads as a sequence in time.
-        const past = x => (typeof focusPredicate === 'function' ? focusPredicate(x, false) : x).replace(/[。\s]+$/, '');
+        // 「暮らしであった」is rewritten to「暮らした」by the naturalness pass, so say「暮らしをしていた」
+        const past = x => (/暮らし$/.test(x) ? `${x}をしていた` : /(?:独居|同居)$/.test(x) ? `${x}であった` : (typeof focusPredicate === 'function' ? focusPredicate(x, false) : x)).replace(/[。\s]+$/, '');
         const after = x => `${/(?:施行|実施|開始|装着|導入)$/.test(x) ? `${x}した` : /(?:る|た|し|され|り|け|め)$/.test(x) ? past(x) : `${x}となった`}後`;
         const steps = [pw.onset && pw.onset.text ? `${after(cut(pw.onset.text, 34))}${L(pw.onset.id)}` : '', pw.treat && pw.treat.text && (!pw.onset || pw.treat.id !== pw.onset.id) ? `${after(cut(pw.treat.text, 30))}${L(pw.treat.id)}` : ''].filter(Boolean);
         // Only clean clauses: balanced brackets, no leftover field labels; the state comes from the problem itself

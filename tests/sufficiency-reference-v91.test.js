@@ -32,7 +32,7 @@ test('SpO2 / HbA1c / weight loss / Alb: low values unmet, normal values not', ()
 
 test('a 充足 verdict always has a recorded basis; need-specific, not generalised', () => {
   const r = app.ruleSufficiencyFor(mk('Barthel Index 100点', 4));
-  Object.keys(r).forEach(n => Object.keys(r[n]).forEach(k => { if (r[n][k].verdict === 'met') assert.ok(r[n][k].evidence.length > 0, `${n}.${k}`); }));
+  Object.keys(r).forEach(n => Object.keys(r[n]).forEach(k => { if (r[n][k].verdict === 'met' && !r[n][k].noRecord) assert.ok(r[n][k].evidence.length > 0, `${n}.${k}`); }));
   const c = mk('Barthel Index 100点。HbA1c 10.5%', 4);
   c.items[0].hendersonIds = [4, 14]; c.items[0].assessmentCols = { 4: 'postadmission', 14: 'postadmission' };
   const rr = app.ruleSufficiencyFor(c);

@@ -52,7 +52,9 @@ test('判定の根拠の状態: 充足確認／未充足確認／食い違い・
   const cp = { id: 'p', items: [card('s', '「昨夜は眠れなかった」', 5), card('o', '毎食全量摂取、食欲あり', 2), card('o', '病棟内を歩行している', 14)], myAssessments: {} };
   assert.equal(app.sufficiencyEvidenceState(cp, 5, 'post'), 'confirmed_unmet');
   assert.equal(app.sufficiencyEvidenceState(cp, 2, 'post'), 'confirmed_met');
-  assert.equal(app.sufficiencyEvidenceState(cp, 11, 'post'), 'no_relevant_evidence');
+  assert.equal(app.sufficiencyEvidenceState(cp, 13, 'post'), 'no_relevant_evidence');
+  // Owner rule (v.317): faith/values with no record and nothing conflicting with treatment is met
+  assert.equal(app.sufficiencyEvidenceState(cp, 11, 'post'), 'confirmed_met');
   assert.ok(['incomplete', 'conflicting', 'no_relevant_evidence'].includes(app.sufficiencyEvidenceState(cp, 14, 'post')));
 });
 // 4. ジェノグラム

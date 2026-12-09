@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.317'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -208,7 +208,7 @@
         patho: '肺に水がたまる、肺の炎症で痰が増える、痛みや筋力の低下で深く息を吸えない・咳ができないと、肺での酸素の取り込みが落ち、SpO2の低下や息苦しさが出る',
         triggers: [{ label: 'SpO2の低下・息苦しさ', re: /SpO2\s*(?:[0-8]\d|9[0-3])(?!\d)|息苦し|呼吸困難|息切れ|起座呼吸/ }],
         findings: [{ label: '酸素投与', re: /酸素\s*\d|O2\s*\d|L\/分|酸素(?:投与|吸入)/ }, { label: '痰・呼吸音の異常', re: /痰|副雑音|ラ音|呼吸音[^。]{0,4}(?:減弱|低下)/ }],
-        causes: [{ label: '心臓の働きの低下による肺のうっ血', re: /心不全|うっ血|胸水/ }, { label: '肺の炎症', re: /肺炎|気管支炎|肺[^。]{0,4}炎症/ }, { label: '痰を出しにくいこと', re: /痰[^。]{0,8}(?:出しにく|多|絡|喀出困難)/ }, { label: '喫煙歴', re: /喫煙|タバコ|たばこ/ }],
+        causes: [{ label: '心臓の働きの低下による肺のうっ血', re: /心不全|うっ血|胸水/ }, { label: '肺の炎症', re: /肺炎|気管支炎|肺[^。]{0,4}炎症/ }, { label: '痰を出しにくいこと', re: /痰[^。]{0,8}(?:出しにく|多|絡|喀出困難)/ }],
         counter: [{ label: '酸素化が改善している', re: /酸素[^。]{0,6}(?:減量|終了|中止)|SpO2[^。]{0,10}9[4-9]/, bearing: '酸素の取り込みは改善に向かっていると考えられる' }],
         info: [{ label: '動いたときのSpO2と休んだ後の回復', re: /(?:歩行|動|労作)[^。]{0,12}SpO2|回復/, why: '安全に活動範囲を広げられるか', lv: '高' }, { label: '呼吸音・痰の性状', re: /呼吸音|ラ音|痰/, why: '痰や肺の水のたまりが残っていないか', lv: '高' }] },
       { id: 'family', label: '家族の不安・負担', needsPlan: true, needs: [10], plan: /家族/,

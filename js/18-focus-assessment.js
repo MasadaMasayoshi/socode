@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.317'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -440,7 +440,10 @@
       const gastric = /胃切除|胃全摘|幽門側|噴門側/.test(ctx);
       const surgical = typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp);
       const out = [];
-      if (needId === 1 && P.smoke) out.push(P.smoke.past
+      // v.317 (owner, 2026-12-09): a past smoking history is mentioned only when the lungs are actually affected in the record
+      // (sputum, wheeze, COPD, pneumonia, atelectasis, lung-function results); a current smoker is always mentioned.
+      const lungImpact = /痰|喘鳴|COPD|肺気腫|慢性気管支炎|呼吸機能検査|%VC|FEV|肺炎|無気肺|間質性|気管支拡張/.test(ctx);
+      if (needId === 1 && P.smoke && (!P.smoke.past || lungImpact)) out.push(P.smoke.past
         // v.307: 禁煙した人に「分泌物が多い」とは記録なしに言わない。影響が残っている可能性として述べる
         ? `生活の背景として、${ref(P.smoke, '喫煙歴')}があり、禁煙後も呼吸機能への影響が残っている可能性がある${surgical ? 'ため、術後は痰の出しやすさと肺の合併症に注意する' : 'ため、呼吸の状態を確かめる'}必要がある。`
         : `生活の背景として、${ref(P.smoke, '喫煙')}が続いており、呼吸機能や回復への影響があるため、禁煙について本人の考えを確かめる必要がある。`);
@@ -457,7 +460,11 @@
       let focusGenMeta = [];
       if (typeof cpEnsureBuilt === 'function') cpEnsureBuilt(cp);
       const data = focusItemsByColumn(cp, needId);
-      const all = [...data.cols.preadmission, ...data.cols.postadmission, ...data.cols.unclassified];
+      // v.317 (owner, 2026-12-09): in 呼吸, a smoking-only record (history, quit, none) is left out unless the lungs are affected in the record
+      const lungImpactAll = /痰|喘鳴|COPD|肺気腫|慢性気管支炎|呼吸機能検査|%VC|FEV|肺炎|無気肺|間質性|気管支拡張/.test((cp.items || []).map(i => i && i.text).join(' '));
+      const smokeNone = t => /(?:喫煙|タバコ|たばこ|煙草)(?:歴)?\s*(?:は)?\s*(?:なし|無し|ない)|吸わない|非喫煙/.test(t);
+      const smokeOnly = i => needId === 1 && (!lungImpactAll || smokeNone(String(i.text))) && /喫煙|タバコ|たばこ|煙草|禁煙|嗜好品/.test(String(i.text)) && !/痰|呼吸|SpO2|息|咳/.test(String(i.text));
+      const all = [...data.cols.preadmission, ...data.cols.postadmission, ...data.cols.unclassified].filter(i => !smokeOnly(i));
       const name = focusNeedName(needId);
       const itemIds = new Set(all.map(i => i.id));
       const res = (typeof ruleSufficiencyFor === 'function' ? ruleSufficiencyFor(cp)[needId] : null) || {};
@@ -516,7 +523,9 @@
         : /痛|つら|苦し/.test(t) ? '苦痛が本人の行動や休息に影響している'
         : /眠れ(?:な|ず)/.test(t) ? '十分な休息がとれていない' : '';
       if (!all.length) {
-        para.push(`この欲求に分類された情報がまだない。${name}について、入院前の生活と入院後の状態を確認する必要がある。`);
+        // v.317: faith/values with no record and nothing conflicting with treatment is judged met (owner rule); say why instead of asking to check
+        if (a.noRecord && verdict === 'met') { para.push(`${name}に分類された記録はない。治療や療養生活と食い違う信仰・価値観（輸血・食事の戒律・治療や延命についての考えなど）の記録もないことから、現時点で治療や療養生活への影響はないと考える。`); para.push(`以上から、${name}は${vWord}と判断する。`); }
+        else para.push(`この欲求に分類された情報がまだない。${name}について、入院前の生活と入院後の状態を確認する必要がある。`);
       } else {
         const EVENT_RE = /骨折|救急車|搬送|受傷|診断|術式|手術|人工|置換/;
         // Admission-day records (主訴・受傷の経緯・診断) describe why the patient came in, not the life before admission.
@@ -736,6 +745,7 @@
       const bp = typeof jdBuild === 'function' ? jdBuild(cp, needId, { labels: data.labels, verdict, established, stat, reasons, rel, all }) : null;
       const analysis = focusUnify(para, needId, usedLabels, bp && typeof jdShape === 'function' ? (u => jdShape(u, bp, data.labels)) : null);
       const integration = [];
+      if (!all.length && a.noRecord && verdict === 'met') integration.push(`${name}は${vWord}。現時点で看護問題は挙がらない。`);
       if (all.length) {
         // v.305: 判断できる情報が足りないときは、経過の向きを添えない
         const prgW = prog.label && prog.value !== 'unknown' && verdict !== 'unknown' ? `（${prog.label}）` : '';

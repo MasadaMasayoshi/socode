@@ -1,7 +1,7 @@
 // Own assessment and reevaluation. Keep evidence, interpretation and prediction separate.
 // Field histories and delayed checks are patient/need-scoped; reject later conflicting edits.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['11'] = 'v.306'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['11'] = 'v.317'; // Version stamp (scripts/stamp-version.js)
 
     // ==========================================================================
 
@@ -382,6 +382,7 @@
     function sufficiencyPhase(key) { return SUFFICIENCY_PHASES.find(p => p.key === key) || SUFFICIENCY_PHASES[2]; }
 
     const sufficiencyCache = { sig: '', res: null, cp: null };
+    const SUF_FAITH_CONFLICT = /輸血[^。]{0,6}(?:拒否|受けない|受けられない|できない|しない)|エホバ|宗教上|信仰上|戒律|ハラール|断食|ラマダン|治療[^。]{0,4}拒否|延命[^。]{0,8}(?:希望しない|望まない|拒否)|価値観[^。]{0,8}(?:対立|葛藤|合わない)/;
     function ruleSufficiencyFor(cp) {
       const sig = JSON.stringify([cp.sourceText, (cp.items || []).map(i => [i.id, i.type, i.text, i.hendersonIds, i.assessmentCols, i.timestamp, i.fieldLabel, i.admissionPhase, i.assessmentColumn, i.deleted, i.aiSuggested])]);
       if (sufficiencyCache.cp === cp && sufficiencyCache.sig === sig && sufficiencyCache.res) return sufficiencyCache.res;
@@ -501,6 +502,8 @@
         if (ag.length && fo.length) return agVal ? `${sum(ag)}は参考基準の範囲外であるが、${sum(fo)}なので、${name}は充足している。` : `${sum(ag)}がみられるものの、${sum(fo)}ため、${name}は充足している。`;
         if (fo.length > 1) return `${sum(fo)}がそろっており、${name}は充足している。`;
         if (fo.length) { const t = sum(fo); return /(?:ている|いる|れた|できる|ない|あり)$/.test(t) ? `${t}ことから、${name}は充足している。` : `${t}のため、${name}は充足している。`; }
+        // v.317: no record at all (faith/values): the basis is the absence of any conflicting record
+        if (a.noRecord) return `${a.reason}、${name}は充足している。`;
         return `${basis}から、${name}は充足している。`;
       }
       if (a.verdict === 'unmet') {
@@ -2419,6 +2422,10 @@
           const pending = rs.filter(x => x.r.v === 'pending');
           if (pending.length) return { verdict: 'conflict', needsConfirmation: true, reason: need.id === 14 ? (pending.some(x => x.r && x.r.kind === 'skill') ? '練習の手技がまだ十分にできていないが、知識・身体機能・意欲・不安のどれが影響しているかを確認する必要がある' : '説明・練習は実施されているが、理解の程度や自分で実施できるかの確認が必要') : need.id === 10 ? (pending.every(x => x.r && x.r.kind === 'sensory') ? '聴力や視力の低下は記録されているが、そのために必要なことを伝えたり受け取ったりできていないかは、実際の会話や確認への応答で確かめる必要がある' : pending.every(x => x.r && x.r.kind === 'nonverbal') ? '短い返答や身振りで意思を示せているが、必要なことを十分に伝えられるかは別に確認する必要がある' : '不安や思いを言葉にできているが、伝達上の困りごとがないかは別に確認する必要がある') : need.id === 6 ? '看護師が更衣を行った記録はあるが、本人が上下衣の着脱のどの部分をできるか（介助量）は分からないため、確認が必要' : need.id === 11 ? '価値観や希望を言葉にできているが、それが尊重され実践できているかは別に確認する必要がある' : '感染症検査の陰性結果は確認できるが、転倒など他の安全面は別に確認する必要がある', evidence: pending.slice(0, 5).map(x => x.i.id), need: '' };
           if (need.id === 11 && cards.some(i => /宗教|信仰|信条|祈|礼拝/.test(String(i.text || '')) && !/記載なし|情報なし|不明|未確認/.test(String(i.text || '')) && !SUF_NOT_CONFIRMED.test(String(i.text || '').normalize('NFKC')))) return { verdict: 'met', reason: '信仰による問題の記載なし', evidence: cards.slice(0, 3).map(i => i.id), need: '' };
+          // v.317 (owner rule, 2026-12-09): faith/values (need 11) with no record at all is judged met when nothing in the whole record
+          // conflicts with treatment or care (refusing blood, dietary rules, refusing treatment, end-of-life wishes, value conflict).
+          // The reason says the record is absent; it never states that the patient has no faith.
+          if (need.id === 11 && !cards.length && !items.some(i => SUF_FAITH_CONFLICT.test(String(i.text || '').normalize('NFKC')))) return { verdict: 'met', facts: { against: [], for: [] }, reason: '治療や療養生活に影響する信仰・価値観の記録はなく', evidence: [], need: '', noRecord: true };
           return { verdict: 'unknown', reason: '', evidence: [], need: cards.length ? `${label}の充足を判断できる直接の記録（${sufficiencyNeededInfo(need.id) || '実際の状態や自立度'}）がない` : `${label}の記録がない` };
         };
         const res = {};
@@ -2451,7 +2458,7 @@
         });
       } catch (e) { console.warn('Nutrition aspect check failed:', e); }
       // v.91: a 充足 verdict must rest on a recorded basis; without evidence it is 情報不足 (the need text is kept, only the verdict changes).
-      Object.keys(out).forEach(n => Object.keys(out[n]).forEach(k => { const v = out[n][k]; if (v && v.verdict === 'met' && !(v.evidence || []).length) out[n][k] = { verdict: 'unknown', reason: '', evidence: [], need: v.need || '記録に基づく根拠がなく、満たされているか判断できない' }; }));
+      Object.keys(out).forEach(n => Object.keys(out[n]).forEach(k => { const v = out[n][k]; if (v && v.verdict === 'met' && !(v.evidence || []).length && !v.noRecord) out[n][k] = { verdict: 'unknown', reason: '', evidence: [], need: v.need || '記録に基づく根拠がなく、満たされているか判断できない' }; }));
       return out;
     }
     window.runSufficiencyRules = function() {
