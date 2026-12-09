@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.314'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -40,13 +40,14 @@
       const cands = all.filter(i => !nurseOnly(i) && !/予定|目標|の方針/.test(String(i.text)) || evIds.has(i.id)).map(i => {
         const t = String(i.text).normalize('NFKC');
         const roles = [];
-        if (evIds.has(i.id) || stateRe.some(re => re.test(t))) roles.push('state');
+        // The state role needs a sign of the problem itself (not just being listed as plan evidence, which can be a normal finding)
+        if (stateRe.some(re => re.test(t) && !new RegExp(`(?:${re.source})[^。、]{0,8}(?:なし|ない|みられず|認めず)`).test(t))) roles.push('state');
         if (JD_IMPACT.test(t.replace(/「[^」]*」/g, ''))) roles.push('impact');
         if (i.type === 's' || /「[^」]{2,}」/.test(t)) roles.push('subjective');
         if (causeRe.some(re => re.test(t))) roles.push('cause');
         if (isPre(i)) roles.push('compare');
         if (JD_PERSON.test(t)) roles.push('person');
-        let score = roles.reduce((s, r) => s + (JD_ROLES.find(x => x.role === r) || { pts: 0 }).pts, 0);
+        let score = (evIds.has(i.id) ? 10 : 0) + roles.reduce((s, r) => s + (JD_ROLES.find(x => x.role === r) || { pts: 0 }).pts, 0);
         const d = dayOf(i);
         if (latest !== null && d !== null && d !== undefined && d >= latest - 1) score += 15;
         if (!roles.length) score -= 15;
@@ -88,6 +89,8 @@
       const recordOnly = u => !JD_INTERP.test(u.text) && !/から、|より、/.test(u.text);
       const relStep = u => (/いずれも|入院前は|効果が表れている|ことから、(?:見通し|痛みや困りごと|決めたこと|生活の変更|退院後は手助け)/.test(u.text) ? 4 : 2);
       const step = u => {
+        // Care sentences go to the nursing-direction step whatever kind they were given.
+        if (/援助を行う。$|必要がある。$|必要である。$/.test(u.text) && !/から、|より、|これらを合わせると|一般に、/.test(u.text)) return 6;
         switch (u.kind) {
           case 'event': case 'pre': return 1;
           case 'now': return 2;
@@ -119,6 +122,25 @@
       });
       // Quote interpretations carry individuality, so they are not counted against the cap.
       const interp = kept.filter(u => u.kind === 'now' && u.pri !== undefined && !/「[^」]+」|（[SO]-\d+）の言葉/.test(u.text)).sort((a, b) => a.pri - b.pri || a.k - b.k).slice(4);
+      // A record-only sentence whose records are all already cited by an interpretation sentence repeats them; drop it.
+      const interpLabs = new Set(kept.filter(u => !recordOnly(u)).flatMap(u => labsOf(u.text)));
+      for (let k = kept.length - 1; k >= 0; k--) {
+        const u = kept[k];
+        if (!['pre', 'now'].includes(u.kind) || !recordOnly(u) || /経過とともに|新たな課題/.test(u.text)) continue;
+        const ls = labsOf(u.text);
+        if (ls.length && ls.every(l => interpLabs.has(l)) && (String(u.text).match(/(?:入院|術後|産褥|手術)\s*\d+\s*日目/g) || []).length < 2) kept.splice(k, 1);
+      }
+      // When no sentence in the "current state" step cites the chosen main evidence, synthesize one from the blueprint:
+      // the main records (state, impact, patient's words) followed by what they show together.
+      const mainLabs = (bp.main || []).map(c => labels[c.id]).filter(Boolean);
+      const cites = kept.some(u => u.s === 2 && labsOf(u.text).some(l => mainLabs.includes(l)));
+      if (!cites && (bp.main || []).some(c => c.role === 'state' && labels[c.id]) && (bp.problems || []).length && bp.problems[0].kind !== 'risk') {
+        const clip = t => (typeof focusFact === 'function' ? focusFact(t, 46) : String(t).slice(0, 46)).replace(/[。\s]+$/, '');
+        const facts = bp.main.filter(c => labels[c.id]).map(c => `${clip(c.text)}（${labels[c.id]}）`);
+        const st = String(bp.problems[0].state || '').replace(/[。\s]+$/, '');
+        const text = `${facts.join('、')}${st ? `。これらから、${st}${/おそれがある$|可能性がある$/.test(st) ? 'と考える' : '状態にあると考える'}` : ''}。`;
+        kept.push({ text, kind: 'now', s: 2, k: -1 });
+      }
       const out = kept.filter(u => !interp.includes(u)).sort((a, b) => a.s - b.s || a.k - b.k);
       return out.map(({ text, kind }) => ({ text, kind }));
     }

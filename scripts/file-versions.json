@@ -80,16 +80,16 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.314",
-    "hash": "c92b722563e22d35"
+    "version": "v.315",
+    "hash": "c5ba67c1f129045e"
   },
   "js/19-clinical-validation.js": {
     "version": "v.313",
     "hash": "486a0024a78e174a"
   },
   "js/20-clinical-reasoning.js": {
-    "version": "v.314",
-    "hash": "0d2534dc18d34b98"
+    "version": "v.315",
+    "hash": "499bbc07d6472bf1"
   },
   "js/21-context-attention.js": {
     "version": "v.310",
@@ -104,11 +104,11 @@
     "hash": "89bf8dfd5d9fbec2"
   },
   "js/24-atomic-facts.js": {
-    "version": "v.313",
-    "hash": "313ed43ced2e2455"
+    "version": "v.315",
+    "hash": "1e0abb09ca8d7ca4"
   },
   "js/25-judgment.js": {
-    "version": "v.314",
-    "hash": "a0d5df14fbc21599"
+    "version": "v.315",
+    "hash": "cc8421fa665b22e6"
   }
 }

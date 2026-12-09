@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.313'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -480,6 +480,9 @@
       { id: 'line>moveQ', needs: [4], a: { re: RX.line }, b: { q: RX.lineQ }, lv: 'C', say: '体に入った管が気になり、動くことをためらわせている' },
       { id: 'fearFall>hesitate', needs: [4, 9], a: { q: RX.fearFallQ }, b: { re: /(?:歩行|離床|立位|リハビリ)[^。]{0,10}(?:控え|ためら|拒否|進まない|嫌が)/ }, lv: 'B', say: '転ぶことへの怖さが、離床を控えさせている' },
       { id: 'role>worry', needs: [12], a: { re: RX.immob, bg: true }, b: { q: RX.roleQ, q2: RX.worryQ }, lv: 'C', near: null, say: '入院による仕事や家庭での役割の中断が、心配の種になっている' },
+      { id: 'dx>anxQ', needs: [10], a: { re: /と診断|診断名|疾患名|告知|再発|転移/, bg: true }, b: { q: RX.anxietyQ }, lv: 'B', near: null, say: '病気の診断や治療の始まりを受けて、今後の見通しが持てないことが不安につながっている' },
+      { id: 'dx>questionQ', needs: [14], a: { re: /と診断|診断名|疾患名|手術を受け|術式|化学療法|透析導入|インスリン(?:導入|開始)|在宅酸素|HOT導入/, bg: true }, b: { q: RX.question }, lv: 'B', near: null, say: '病気や治療について確かな情報を求めており、学ぶ準備ができている' },
+      { id: 'loss>moodQ', needs: [10, 12], a: { re: /麻痺|切断|脱毛|ストーマ|失禁|動けない|寝たきり|介助/, bg: true }, b: { q: /情けな|悔し|みじめ|役に立たな|元に戻ら/ }, lv: 'C', near: null, say: 'できないことが増えたことを、自分の価値の低下として受け止めている' },
       { id: 'restrictQ>mood', needs: [10, 13], a: { re: RX.restrict }, b: { q: /退屈|暇|つまらな|気が滅入|いらいら|イライラ/ }, lv: 'B', near: null, say: '動きを制限された生活が、気分の落ち込みやいらだちにつながっている' }
     ];
     // その欲求で、型の b（結果の側）に当たる記録があり、a に当たる記録もあるか（欲求の割り振りを決めるための簡易な確かめ）

@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.314'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -540,7 +540,7 @@
         const isHome = p => !(p.relatedNeeds || []).length || p.relatedNeeds[0] === needId;
         // When the reasoning step below already explains the same problem from the record, the map chain is not repeated.
         const byTopic = p => reasons.slice(0, 2).some(r => r.topic.plan.test(p.problem));
-        const chains = established.filter(p => isHome(p) && !byTopic(p)).slice(0, 2).map(p => ({ p, ch: focusMapChainRoles(cp, focusMapNodeOf(cp, p)).causes })).filter(x => x.ch.length);
+        const chains = established.filter(p => isHome(p) && !byTopic(p)).slice(0, 2).map(p => ({ p, ch: focusMapChainRoles(cp, focusMapNodeOf(cp, p)).causes.filter(c => !/エリクソン|ロイ[：:]|マズロー|\s対\s/.test(String(c))) })).filter(x => x.ch.length);
         if (chains.length) para.push(chains.map(x => `${cl(x.p.problem, 30).replace(/リスク状態.*$/, '').replace(/の$/, '')}の${stat(x.p).kind === 'actual' || !/リスク/.test(x.p.problem) ? '関連因子' : '危険因子'}として、${x.ch.slice().reverse().map(focusAsNoun).join('、')}が挙げられる`).join('。また、') + '。');
         const away = awayP;
         if (away.length) para.push(`${away.map(p => `「${focusNeedName(focusHomeNeed(p))}」の項で述べた${cl(p.problem, 30)}`).join('、')}が、この欲求にも関わっている。`);

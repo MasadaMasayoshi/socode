@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.314'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -277,6 +277,8 @@
       if (dx) status = 'confirmed';
       if (resolved && status !== 'confirmed') status = 'resolved';
       // v.311: リスク状態は、危険因子が2つ以上そろえば強い推論、1つなら弱い推論、なければ情報不足
+      // v.315: 計画にある問題の主な症状を、本人が自分の言葉で述べている（「不安」「痛い」「気持ち悪い」）ときは、その訴え自体が症状の記録なので、推論として言い切る
+      if (topic0.needsPlan && !topic0.risk && ['suspected', 'insufficient'].includes(status) && trig.some(x => x.ids.some(id => { const c = all.find(y => y.id === id); return c && (c.type === 's' || /「[^」]+」/.test(String(c.text))); }))) status = 'supported';
       if (topic0.risk) status = supported.length >= 2 ? 'supported' : supported.length ? 'suspected' : 'insufficient';
       return { topic, status, triggers: trig, findings: finds, supported, contradicted, counter, possible, missing, missingInfo };
     }
