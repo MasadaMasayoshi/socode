@@ -80,8 +80,8 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.318",
-    "hash": "4185c6e16390680b"
+    "version": "v.319",
+    "hash": "aea2911f48f2e3b4"
   },
   "js/19-clinical-validation.js": {
     "version": "v.313",
@@ -110,5 +110,9 @@
   "js/25-judgment.js": {
     "version": "v.317",
     "hash": "ca76e082c99aadcb"
+  },
+  "js/26-calc.js": {
+    "version": "v.319",
+    "hash": "b654e2293cd60cb5"
   }
 }
