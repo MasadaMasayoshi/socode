@@ -24,3 +24,9 @@ test('呼吸：肺に影響する記録がなければ、喫煙の記録は重�
   const cp = mk('入院前：喫煙歴は20本/日、60歳で禁煙。\n入院2日目、SpO2 97%（室内気）。呼吸苦なし。');
   assert.doesNotMatch(app.buildFocusDraft(cp, 1).focusAnalysis, /喫煙/);
 });
+
+test('呼吸は循環も含む：心臓・血管の病気があれば、喫煙歴を心臓・血管への影響として書く', () => {
+  const cp = mk('入院前：喫煙歴は20本/日、60歳で禁煙。\n既往：高血圧、陳旧性心筋梗塞。\n入院2日目、SpO2 97%（室内気）。');
+  const t = app.buildFocusDraft(cp, 1).focusAnalysis;
+  assert.match(t, /喫煙歴[^。]*禁煙後も心臓・血管への影響が残っている可能性があるため、血圧・脈拍や胸部の症状を確かめる必要がある/);
+});

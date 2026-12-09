@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.317'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.318'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -442,11 +442,16 @@
       const out = [];
       // v.317 (owner, 2026-12-09): a past smoking history is mentioned only when the lungs are actually affected in the record
       // (sputum, wheeze, COPD, pneumonia, atelectasis, lung-function results); a current smoker is always mentioned.
-      const lungImpact = /痰|喘鳴|COPD|肺気腫|慢性気管支炎|呼吸機能検査|%VC|FEV|肺炎|無気肺|間質性|気管支拡張/.test(ctx);
+      const lungOnly = /痰|喘鳴|COPD|肺気腫|慢性気管支炎|呼吸機能検査|%VC|FEV|肺炎|無気肺|間質性|気管支拡張/.test(ctx);
+      const circImpact = /心不全|心筋梗塞|狭心症|虚血性心|高血圧|動脈硬化|閉塞性動脈|ASO|脳梗塞|PCI|冠動脈|不整脈|心房細動|大動脈瘤/.test(ctx);
+      const lungImpact = lungOnly || circImpact;
+      // 呼吸 includes circulation: name the organ the record shows is affected
+      const smokeOrgan = lungOnly && circImpact ? '呼吸機能や心臓・血管' : circImpact ? '心臓・血管' : '呼吸機能';
+      const smokeCheck = circImpact && !lungOnly ? '血圧・脈拍や胸部の症状を確かめる' : '呼吸の状態を確かめる';
       if (needId === 1 && P.smoke && (!P.smoke.past || lungImpact)) out.push(P.smoke.past
         // v.307: 禁煙した人に「分泌物が多い」とは記録なしに言わない。影響が残っている可能性として述べる
-        ? `生活の背景として、${ref(P.smoke, '喫煙歴')}があり、禁煙後も呼吸機能への影響が残っている可能性がある${surgical ? 'ため、術後は痰の出しやすさと肺の合併症に注意する' : 'ため、呼吸の状態を確かめる'}必要がある。`
-        : `生活の背景として、${ref(P.smoke, '喫煙')}が続いており、呼吸機能や回復への影響があるため、禁煙について本人の考えを確かめる必要がある。`);
+        ? `生活の背景として、${ref(P.smoke, '喫煙歴')}があり、禁煙後も${smokeOrgan}への影響が残っている可能性がある${surgical && lungOnly ? 'ため、術後は痰の出しやすさと肺の合併症に注意する' : `ため、${smokeCheck}`}必要がある。`
+        : `生活の背景として、${ref(P.smoke, '喫煙')}が続いており、${smokeOrgan}や回復への影響があるため、禁煙について本人の考えを確かめる必要がある。`);
       if (needId === 2 && P.diet) out.push(`生活の背景として、${ref(P.diet, '普段の食生活')}${P.busy ? `や${ref(P.busy, '仕事中の食事の取り方')}` : ''}があり、${gastric ? '胃切除後は1回に食べられる量が減るため、この食べ方のままでは摂取量が不足しやすく' : 'この食べ方のままでは退院後の食事の調整を続けにくく'}、本人の生活に合った食べ方を一緒に考える必要がある。`);
       if (needId === 2 && P.alcohol) out.push(`生活の背景として、${ref(P.alcohol, '飲酒の習慣')}があり、退院後の飲酒の仕方も本人と確かめる必要がある。`);
       if (needId === 4 && P.exercise) out.push(`生活の背景として、${ref(P.exercise, '運動の習慣')}があり、体を動かすことへの意欲や体力は、離床と回復を進める強みになると考える。`);
@@ -461,7 +466,8 @@
       if (typeof cpEnsureBuilt === 'function') cpEnsureBuilt(cp);
       const data = focusItemsByColumn(cp, needId);
       // v.317 (owner, 2026-12-09): in 呼吸, a smoking-only record (history, quit, none) is left out unless the lungs are affected in the record
-      const lungImpactAll = /痰|喘鳴|COPD|肺気腫|慢性気管支炎|呼吸機能検査|%VC|FEV|肺炎|無気肺|間質性|気管支拡張/.test((cp.items || []).map(i => i && i.text).join(' '));
+      // 呼吸 covers circulation too, so heart and vessel disease also counts as an effect of smoking
+      const lungImpactAll = /痰|喘鳴|COPD|肺気腫|慢性気管支炎|呼吸機能検査|%VC|FEV|肺炎|無気肺|間質性|気管支拡張|心不全|心筋梗塞|狭心症|虚血性心|高血圧|動脈硬化|閉塞性動脈|ASO|脳梗塞|PCI|冠動脈|不整脈|心房細動|大動脈瘤/.test((cp.items || []).map(i => i && i.text).join(' '));
       const smokeNone = t => /(?:喫煙|タバコ|たばこ|煙草)(?:歴)?\s*(?:は)?\s*(?:なし|無し|ない)|吸わない|非喫煙/.test(t);
       const smokeOnly = i => needId === 1 && (!lungImpactAll || smokeNone(String(i.text))) && /喫煙|タバコ|たばこ|煙草|禁煙|嗜好品/.test(String(i.text)) && !/痰|呼吸|SpO2|息|咳/.test(String(i.text));
       const all = [...data.cols.preadmission, ...data.cols.postadmission, ...data.cols.unclassified].filter(i => !smokeOnly(i));
