@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.315'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.316'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -70,7 +70,30 @@
       const relations = (o.rel && o.rel.relations) || [];
       const mode = !(o.established || []).length ? (o.verdict === 'met' ? 'met' : 'unknown')
         : (o.established || []).every(p => (o.stat ? o.stat(p).kind : 'actual') === 'risk') ? 'risk' : 'problem';
+      // Pathway: how the patient got from the pre-admission baseline to the current state
+      // (baseline → onset/diagnosis → treatment or restriction → current state → the problem).
+      const allItems = (cp.items || []).filter(i => i && !i.deleted && i.text && (i.type === 's' || i.type === 'o'));
+      const seg = (t, re) => { const x = String(t).normalize('NFKC').replace(/「[^」]*」/g, '').split(/[。\n]/).map(v => v.trim()).find(v => re.test(v)); return x ? x.replace(/^[^:：「」、。\d]{1,8}\s*[:：]\s*/, '').replace(/[、\s]+$/, '') : ''; };
+      // Baseline: a clause that states how the patient managed before admission (independence, walking, eating, sleeping)
+      const PRE_RE = /自立|独歩|杖歩行|歩行(?:可|自立|して)|一人で|全量摂取|毎日排便|\d+時間(?:程度)?(?:の)?睡眠|寝つきはよい/;
+      const ONSET_RE = /受傷|転倒し|転落し|と診断され|搬送され|急性増悪|(?:ため|により)[^。]{0,12}入院/;
+      const TREAT_RE = /術(?:を)?(?:施行|実施)|手術を受け|(?:床上|ベッド上)安静|禁止|免荷|固定中|牽引|絶食|禁食|NPPV|酸素[^。、]{0,8}開始/;
+      const preItem = all.find(i => isPre(i) && PRE_RE.test(String(i.text)) && !/予定|目標|→|術後|入院後/.test(seg(i.text, PRE_RE)));
+      const okOnset = i => ONSET_RE.test(String(i.text)) && !/既往|歴|年前|予定|について|言動/.test(seg(i.text, ONSET_RE));
+      const onsetItem = all.find(okOnset) || allItems.find(okOnset);
+      // Only treatment or restriction recorded under this need, so it bears on this need's problem
+      const treatItem = all.find(i => i !== onsetItem && !isPre(i) && TREAT_RE.test(String(i.text)) && !/予定|目標|検討|許可|指導|説明|入室|年前/.test(seg(i.text, TREAT_RE)));
+      const stateItem = chosen.find(c => c.role === 'state') || chosen.find(c => c.role === 'impact');
+      const pathway = (o.established || []).length && preItem && (treatItem || onsetItem) ? {
+        pre: preItem ? { id: preItem.id, text: seg(preItem.text, PRE_RE) } : null,
+        onset: onsetItem ? { id: onsetItem.id, text: seg(onsetItem.text, ONSET_RE) } : null,
+        treat: treatItem ? { id: treatItem.id, text: seg(treatItem.text, TREAT_RE) } : null,
+        now: stateItem ? { id: stateItem.id, text: stateItem.text } : null,
+        state: String(((o.established || [])[0] || {}).note || '').replace(/[。\s]+$/, ''),
+        problem: String(((o.established || [])[0] || {}).problem || '').replace(/（[^）]*）$/, '')
+      } : null;
       return {
+        pathway,
         need: needId, verdict: o.verdict, mode,
         problems: (o.established || []).map(p => ({ name: String(p.problem), kind: o.stat ? o.stat(p).kind : '', state: p.note || '', evidenceIds: p.evidenceIds || [] })),
         main, support, rejected,
@@ -82,7 +105,8 @@
     }
 
     // 文の単位（kind つき）を、設計書に沿って7つの段の順に並べ直し、選ばなかった記録の羅列を外す
-    function jdShape(units, bp, labels) {
+    function jdShape(units0, bp, labels) {
+      let units = units0;
       if (!bp || bp.mode === 'met' || bp.mode === 'unknown') return units;
       const sel = new Set([...bp.usedIds].map(id => labels[id]).filter(Boolean));
       const labsOf = t => String(t).match(/[SO]-\d+/g) || [];
@@ -103,6 +127,34 @@
         }
       };
       const kept = [];
+      // The pathway sentence explains why the patient is in the current state; it closes the background step.
+      const pw = bp.pathway;
+      if (pw && (pw.state || pw.now)) {
+        const L = id => (labels[id] ? `（${labels[id]}）` : '');
+        const cut = (t, n) => {
+          let x = String(t || '').replace(/[。\s]+$/, '');
+          if (x.length > n) x = x.slice(0, n).replace(/[、・\s]?[^、・\s]*$/, '') || x.slice(0, n);
+          // Never leave an unclosed bracket at the end of a cut clause
+          const open = Math.max(x.lastIndexOf('('), x.lastIndexOf('（')), close = Math.max(x.lastIndexOf(')'), x.lastIndexOf('）'));
+          if (open > close) x = x.slice(0, open).replace(/[、・\s]+$/, '');
+          return x;
+        };
+        const end = x => (/(?:た|る|い|だ|ず)$/.test(x) ? '' : 'であった');
+        const parts = [];
+        // Each step becomes "X後、" (an event that happened), so the sentence reads as a sequence in time.
+        const past = x => (typeof focusPredicate === 'function' ? focusPredicate(x, false) : x).replace(/[。\s]+$/, '');
+        const after = x => `${/(?:施行|実施|開始|装着|導入)$/.test(x) ? `${x}した` : /(?:る|た|し|され|り|け|め)$/.test(x) ? past(x) : `${x}となった`}後`;
+        const steps = [pw.onset && pw.onset.text ? `${after(cut(pw.onset.text, 34))}${L(pw.onset.id)}` : '', pw.treat && pw.treat.text && (!pw.onset || pw.treat.id !== pw.onset.id) ? `${after(cut(pw.treat.text, 30))}${L(pw.treat.id)}` : ''].filter(Boolean);
+        // Only clean clauses: balanced brackets, no leftover field labels; the state comes from the problem itself
+        const clean = x => !x || ((x.match(/[（(]/g) || []).length === (x.match(/[）)]/g) || []).length && !/[:：]/.test(x));
+        const st = pw.state;
+        if (steps.length && st && clean(pw.pre && pw.pre.text) && clean(pw.onset && pw.onset.text) && clean(pw.treat && pw.treat.text) && !/病室へ入る|来院|入室/.test(pw.pre ? pw.pre.text : '')) {
+          const pre = pw.pre && pw.pre.text ? `入院前は${past(cut(pw.pre.text, 30).replace(/^入院前(?:は|に)?/, ''))}${L(pw.pre.id)}が、` : '';
+          const tail = /おそれがある$|可能性がある$/.test(st) ? `${st}状態にある` : `現在は${st}状態にある`;
+          if (pre) units = units.filter(u => !(u.kind === 'relation' && /^入院前は/.test(u.text)));
+          kept.push({ text: `${pre}${steps.join('、')}、${tail}。${pre ? '入院前からのこの変化' : 'この経過'}が、${pw.problem || '今の問題'}につながっていると考える。`, kind: 'event', s: 1, k: 9999 });
+        }
+      }
       const count = {};
       units.forEach((u, k) => {
         const s = step(u);
@@ -110,7 +162,8 @@
         // 解釈のない記録の文は、設計書で選んだ記録だけ（ラベルのない記録の文も外す）
         // 経過の文（変化の文・2つ以上の日をつないだ文）は、時系列の要約として残す
         const span = (String(u.text).match(/(?:入院|術後|産褥|手術)\s*\d+\s*日目|手術当日|術前/g) || []).length >= 2 || /経過とともに|改善している|悪化している|新たな課題/.test(u.text);
-        if ([1, 2, 4].includes(s) && ['event', 'pre', 'now'].includes(u.kind) && recordOnly(u) && !span) {
+        // Pre-admission sentences are the baseline for judging change since admission, so they are always kept.
+        if ([1, 2, 4].includes(s) && ['event', 'now'].includes(u.kind) && recordOnly(u) && !span && !/^(?:入院前|術前|受傷前|発症前)(?:は|の)/.test(u.text)) {
           if (u.kind === 'event' && (count.event = (count.event || 0) + 1) <= 2) { kept.push({ ...u, s, k }); return; }
           if (!ls.length || !ls.every(l => sel.has(l))) return;
         }
@@ -126,7 +179,7 @@
       const interpLabs = new Set(kept.filter(u => !recordOnly(u)).flatMap(u => labsOf(u.text)));
       for (let k = kept.length - 1; k >= 0; k--) {
         const u = kept[k];
-        if (!['pre', 'now'].includes(u.kind) || !recordOnly(u) || /経過とともに|新たな課題/.test(u.text)) continue;
+        if (u.kind !== 'now' || !recordOnly(u) || /経過とともに|新たな課題|^(?:入院前|術前|受傷前|発症前)(?:は|の)/.test(u.text)) continue;
         const ls = labsOf(u.text);
         if (ls.length && ls.every(l => interpLabs.has(l)) && (String(u.text).match(/(?:入院|術後|産褥|手術)\s*\d+\s*日目/g) || []).length < 2) kept.splice(k, 1);
       }
