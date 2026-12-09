@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.324'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.325'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -514,6 +514,8 @@
         : needId === 14 && /頭に入らない|覚えられな|覚えきれ|難しい/.test(t) ? '覚えることの多さに負担を感じており、学習の量や進め方を調整する必要がある'
         : needId === 14 && /[?？]|かしら|のかな|ですか/.test(t) ? `${surgicalNow ? '術後の動き方' : '治療や退院後の生活'}について確かな情報を求めており、不安の背景に知識の不足がある`
         : /ずれ|脱臼/.test(t) || (/不安|怖|こわ/.test(t) && /動|歩|立つ|立ち|離床|起き上|転倒/.test(t)) ? `動くことへの不安が、動作${/荷重|脱臼/.test(t) ? 'や荷重' : ''}を控えさせている可能性がある`
+        // v.325: 「心配しないで」「大丈夫」は相手を気づかう言葉で、本人の不安の訴えとは読まない
+        : /心配(?:しないで|せんで|いらない|ない)|大丈夫/.test(t) && !/怖|こわ|不安/.test(t) ? ''
         : /不安|怖|こわ|心配/.test(t) ? '不安の訴えがあり、何が不安かを確かめて対応する手がかりになる'
         // v.290: 「会社に迷惑がかかる」は仕事上の役割への心配であり、一つの発言から自尊心の低下までは推測しない
         : /迷惑|休む|休ん/.test(t) && /仕事|会社|職場|休む|休ん/.test(t) ? '入院により仕事上の役割を果たせないことを心配している'
@@ -664,7 +666,10 @@
           const sentences = evDays.map((d, k) => { const fs = evList.filter(f => stageOf(f.item) === d).sort((x, y) => (x.pol === polOf(d) ? 0 : 1) - (y.pol === polOf(d) ? 0 : 1)).slice(0, 2); const last = k === evDays.length - 1 && d === latestStage; return `${dayName(d)}は${fs.map((f, n) => frag(f, last && n === fs.length - 1)).join('。また、').replace(/。また、([^。]*)$/, '。また、$1')}`; });
           let turns = 0;
           evNarr = sentences.reduce((acc, cur, k) => !k ? cur : acc + (polOf(evDays[k - 1]) !== polOf(evDays[k]) ? (turns++ ? '。しかし、' : '。一方、') : '。') + cur, '') + '。';
-          if (evDays.length > 1 && polOf(evDays[0]) === 'ng' && polOf(evDays[evDays.length - 1]) === 'ok') evNarr += '経過とともに改善している。';
+          // v.325: 「改善」「悪化」 compare the same thing (a shared concept between the first and the last day), not two unrelated records
+          const sameThing = (() => { if (typeof edConcepts !== 'function') return true; const cs = d => new Set(evList.filter(f => stageOf(f.item) === d).flatMap(f => [...edConcepts(f.item.text, true)])); const a0 = cs(evDays[0]), a1 = cs(evDays[evDays.length - 1]); return [...a0].some(k => a1.has(k)); })();
+          if (!sameThing) { /* different things on different days: no overall direction */ }
+          else if (evDays.length > 1 && polOf(evDays[0]) === 'ng' && polOf(evDays[evDays.length - 1]) === 'ok') evNarr += '経過とともに改善している。';
           // 「悪化」 is said of body functions; for understanding, communication, roles and the like a new issue has appeared instead.
           else if (evDays.length > 1 && polOf(evDays[0]) === 'ok' && polOf(evDays[evDays.length - 1]) === 'ng') evNarr += (evDays[0] <= -2 && evDays[evDays.length - 1] >= -1 && typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp)) ? '術前の状態と比べて、術後に新たな課題が出てきている（手術の侵襲や術後の治療による変化で、術前からの悪化とは区別する）。' : [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(needId) ? '経過とともに悪化している。' : (typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) ? '術後になって新たな課題が出てきている。' : '入院後に新たな課題が出てきている。');
         }
@@ -682,7 +687,7 @@
         // One sentence per meaning: several quotes with the same meaning are cited together instead of repeating the interpretation.
         const byMeaning = [];
         words.forEach(x => { const g = byMeaning.find(b => b.m === x.m); if (g) g.list.push(x); else byMeaning.push({ m: x.m, list: [x] }); });
-        byMeaning.forEach((g, k) => { const fresh = g.list.filter(x => !citedIds.has(String(x.i.id))); const ref = g.list.filter(x => citedIds.has(String(x.i.id))); const parts = [...(fresh.length ? [`${fresh.map(x => `「${cl(x.q, 40)}」${lab(x.i)}`).join('、')}という言葉`] : []), ...(ref.length ? [`${ref.map(x => lab(x.i)).join('')}の言葉`] : [])]; para.push(`${k === 0 ? '' : 'また、'}${parts.join('や')}から、${g.m}と考える。`); });
+        byMeaning.forEach((g, k) => { const fresh = g.list.filter(x => !citedIds.has(String(x.i.id))); const ref = g.list.filter(x => citedIds.has(String(x.i.id))); const shown = x => para.some(p => p.includes(x.q.slice(0, 10))); const toQuote = g.list.filter(x => !shown(x)), toPoint = g.list.filter(shown); const parts = [...(toQuote.length ? [`${toQuote.map(x => `「${cl(x.q, 40)}」${lab(x.i)}`).join('、')}という言葉`] : []), ...(toPoint.length ? [`${toPoint.length > 1 ? 'これらの言葉' : 'この言葉'}${toPoint.map(x => lab(x.i)).join('')}`] : [])]; void fresh; void ref; para.push(`${k === 0 ? '' : 'また、'}${parts.join('や')}から、${g.m}と考える。`); });
         const okDims = (dims || []).filter(d => d.state === 'ok').map(d => d.label);
         const strengths = (a.facts && a.facts.for || []).filter(f => postIds.has(f.id) && /自立|可能|できて|できた|自力|保たれ|良好|問題な|不具合はない/.test(f.text)).slice(0, 2);
         if (okDims.length) para.push(`${okDims.map(focusDimNoun).join('・')}は保たれている。`);
@@ -815,7 +820,9 @@
       if (cand2.length) problem += (problem ? '\n' : '') + sup2.map(r => `（候補）${crProblemLine(r)}（記録から原因と症状が確認できる）`).concat(weak2.map(r => crProblemLine(r))).join('\n');
       if (awayP.length) problem += (problem ? '\n' : '') + awayP.map(p => `関連する問題：${p.problem}（詳しくは「${focusNeedName(focusHomeNeed(p))}」の項）`).join('\n');
       // v.289: 定型文で作った文の部品（○×の評価用）。最終の文に残ったものだけ
-      const finalText = analysis.join('\n');
+      // v.325: edit the finished lines once (repeated claims, event clauses without a finding)
+      const tidy = typeof edTidy === 'function' ? edTidy(analysis) : null;
+      const finalText = (tidy ? tidy.lines : analysis).join('\n');
       const focusMeta = focusGenMeta.filter(m => finalText.includes(m.text.replace(/。$/, '')));
       // v.307: 記録にない器具（ドレーン）の名前を、ライン類の言い方から外す
       const devRec = all.concat(cp.items || []).map(i => i && i.text).join('\n');

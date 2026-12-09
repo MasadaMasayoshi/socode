@@ -5,7 +5,7 @@
     // Rules: every node cites the record that shows it; a chain never proves a node that the record does not show;
     // counter-evidence for the problem limits the claim; forward steps are risks (おそれ), not facts.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.321'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.325'; // Version stamp (scripts/stamp-version.js)
 
     // Nursing problem name → concept key in the concept graph
     const CH_PROBLEM = [[/家族/, 'family'], [/便秘|排便/, 'bowel'], [/疼痛|痛み/, 'pain'], [/不安/, 'anxiety'], [/睡眠/, 'sleep'], [/転倒|転落/, 'fall'], [/感染/, 'infection'],
@@ -20,6 +20,7 @@
     // Root events: a chain is most useful when it reaches one of these
     const CH_ROOT = /^(?:surgery|age|neuro|chemo|u:)/; // 'med' (any drug) is too general to start a chain
     function chNoun(k, ev) { if (k === 'surgery' && ev && ev.get('surgery') && /全身麻酔|全麻/.test(ev.get('surgery').text + (ev.get('surgery').clause || ''))) return '全身麻酔と手術'; return CH_NOUN[k] || String(k).replace(/^u:/, ''); }
+    const CH_RISK_CTX = { leak: /吻合|縫合|切除術|再建/, joint: /人工骨頭|人工関節|置換術|THA|TKA|BHA/, drain: /ドレーン|カテーテル|ルート|点滴/, chemo: /化学療法|抗がん剤/ };
     function chConceptOf(problem) { const h = CH_PROBLEM.find(([re]) => re.test(String(problem || ''))); return h ? h[1] : null; }
 
     // Where each concept is shown in the record: one clause that names the concept itself (its own words), is not negated,
@@ -146,7 +147,9 @@
         const fwd = causes.filter(([x, y]) => x === target && !path.includes(y) && !CH_ROOT.test(y));
         const cycle = fwd.find(([, y]) => ev.has(y) && causes.some(([x2, y2]) => x2 === y && y2 === target));
         if (cycle) t += `また、${chNoun(target)}と${chNoun(cycle[1])}は互いを強め合う関係にあり、悪循環になるおそれがある。`;
-        const risks = fwd.filter(([, y]) => !ev.has(y)).slice(0, 2).map(([, y]) => chNoun(y));
+        // v.325: a risk that needs a particular treatment (an anastomosis, a joint replacement, a tube) is named only when the record has it
+        const recText = (cp && cp.items || []).map(i => i && i.text).join('\n');
+        const risks = fwd.filter(([, y]) => !ev.has(y) && (!CH_RISK_CTX[y] || CH_RISK_CTX[y].test(recText))).slice(0, 2).map(([, y]) => chNoun(y));
         if (risks.length) t += `この状態が続くと、${risks.join('や')}につながるおそれがある。`;
         out.push({ text: t, path, ids: path.map(k => ev.get(k) && ev.get(k).id).filter(Boolean) });
       });
