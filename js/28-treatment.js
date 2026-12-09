@@ -4,7 +4,7 @@
     // record, and its status (in use / stopped / planned). Anaesthesia effects are written only within the period after surgery
     // when they apply, and recovery findings (bowel sounds, flatus, voiding, SpO2) limit the claim.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['28'] = 'v.321'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['28'] = 'v.322'; // Version stamp (scripts/stamp-version.js)
 
     function txItems(cp) {
       return (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && i.text && (i.type === 's' || i.type === 'o'));
@@ -36,6 +36,9 @@
         needItems.some(n => { const w = watchWords.find(x => new RegExp(`${x}(?!なし|は?ない)`).test(String(n.text).normalize('NFKC'))); if (w) { obs = { item: n, word: w, seg: txSeg(n.text, new RegExp(w)) }; return true; } return false; });
         found.push({ drug, term, item: i, seg, obs, watchWords });
       }));
+      // Infusions, antibiotics and local anaesthetics are routine around treatment; mention them only when a side effect is seen
+      const routine = f => /輸液|補液|抗菌|セフェム|ペニシリン|局所麻酔/.test(f.drug.cls) && !f.obs;
+      for (let k = found.length - 1; k >= 0; k--) if (routine(found[k])) found.splice(k, 1);
       found.sort((a, b) => (b.obs ? 1 : 0) - (a.obs ? 1 : 0));
       const L = i => (i && labels[i.id] ? `（${labels[i.id]}）` : '');
       return found.slice(0, 2).map(f => {
