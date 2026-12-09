@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.311'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -132,7 +132,8 @@
         const risk = stat(p).kind === 'risk' || /リスク/.test(String(p.problem));
         const name = String(p.problem).replace(/（[^）]*）$/, '');
         let state = String(p.note || '').replace(/[。\s]+$/, '');
-        if (!state) state = risk ? `${name.replace(/(?:の)?リスク(?:状態)?$/, '')}を起こすおそれがある` : `${name}の状態にある`;
+        // リスク状態の「状態」の欄が、おそれではなく今の困りごと（「〜できない」）を書いているときは、おそれの言い方にする
+        if (!state || (risk && !/おそれ|リスク|危険|可能性/.test(state))) state = risk ? `${name.replace(/(?:の)?リスク(?:状態)?$/, '')}を起こすおそれがある` : `${name}の状態にある`;
         return `${k === 0 ? 'よって' : 'また'}、${causes.length ? `${causes.join('、')}により、` : ''}${state}（${name}）。`;
       }).join('');
     }
@@ -258,7 +259,9 @@
     // 種類を判定して「入院前→今回の経緯→現在→変化→原因→強み→予測→判断→援助」の順に並べ直し、同じ内容の重複を除く。
     // 「その背景には」「この要因として」「これは」など前の文を受ける文は、前の文と一つのまとまりとして動かす。
     const FOCUS_REASON_MARK = '\u2063';
-    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'nurse', 'reason', 'cause', 'strength', 'person', 'predict', 'judge', 'care'];
+    // v.312: 記録どうしの関係の文（relation）と、核の一文（summary）
+    const FOCUS_MARKS = { '\u2063': 'reason', '\u2064': 'relation', '\u2062': 'summary' };
+    const FOCUS_ORDER = ['pre', 'event', 'now', 'change', 'relation', 'nurse', 'reason', 'cause', 'strength', 'person', 'predict', 'summary', 'judge', 'care'];
     function focusKindOf(t) {
       if (/^生活の背景として/.test(t)) return 'person';
       if (/^医療者の関わりとして/.test(t)) return 'nurse';
@@ -370,10 +373,10 @@
       const i = vp.findIndex(g => g.items.some(it => it.re.test(t)));
       return i < 0 ? vp.length : i;
     }
-    function focusUnify(para, needId = null) {
+    function focusUnify(para, needId = null, usedLabels = null) {
       const units = [];
       // v.311: 推論の型の段落（先頭に FOCUS_REASON_MARK）は分けずに1つのまとまりとして扱う
-      (para || []).forEach(block => String(block).startsWith(FOCUS_REASON_MARK) ? units.push({ text: String(block).slice(1), kind: 'reason' }) : focusSplitSentences(block).forEach(sent => {
+      (para || []).forEach(block => FOCUS_MARKS[String(block)[0]] ? units.push({ text: String(block).slice(1), kind: FOCUS_MARKS[String(block)[0]] }) : focusSplitSentences(block).forEach(sent => {
         const last = units[units.length - 1];
         // 主語や述部のない短い断片（「抜去、閉塞なし（S-1）。」）は、前の文の続きとして扱う
         if (last && sent.replace(/（[^）]*）/g, '').length < 16 && !/は|が|より|から|ため|ので|と判断|である|ている/.test(sent)) { last.text += sent; return; }
@@ -411,6 +414,15 @@
         const out = list.slice(); pos.forEach((p, n) => { out[p] = sorted[n]; });
         return out;
       };
+      // v.312: 関係の文で使った記録は、解釈のない記録の羅列（入院前・いま・変化）には重ねて出さない
+      if (usedLabels && usedLabels.size) {
+        const INT = /考え|判断|可能性|おそれ|推察|アセスメント|必要/;
+        for (let k = kept.length - 1; k >= 0; k--) {
+          const u = kept[k]; if (!['pre', 'now', 'change'].includes(u.kind) || INT.test(u.text)) continue;
+          const ls = (u.text.match(/[SO]-\d+/g) || []);
+          if (ls.length && ls.every(l => usedLabels.has(l))) kept.splice(k, 1);
+        }
+      }
       const ordered = FOCUS_ORDER.flatMap(k => byView(k, kept.filter(u => u.kind === k)).map(u => ({ text: focusTidy(u.text), kind: u.kind })));
       return typeof natPolish === 'function' ? natPolish(ordered).map(focusTidy) : ordered.map(u => u.text);
     }
@@ -715,7 +727,11 @@
         if (vpShow.length) para.push(`アセスメントの視点のうち、${vpShow.map(v => `「${v.label.replace(/（[^）]*）/g, '')}」`).join('')}の記録がないため、確認する。`);
         if (candidates.length) para.push(`${candidates.map(p => cl(p.problem, 24)).join('、')}は、根拠となる記録がそろっておらず、確認が必要である。`);
       }
-      const analysis = focusUnify(para, needId);
+      // v.312: 記録どうしの関係（関連づけ）と核の一文
+      const rel = typeof afRelations === 'function' ? afRelations(cp, needId, data.labels) : null;
+      if (rel) { rel.relations.forEach(r => para.push('\u2064' + r.text)); if (rel.core) para.push('\u2062' + rel.core); }
+      const usedLabels = rel ? new Set([...rel.usedIds].map(id => data.labels[id]).filter(Boolean)) : null;
+      const analysis = focusUnify(para, needId, usedLabels);
       const integration = [];
       if (all.length) {
         // v.305: 判断できる情報が足りないときは、経過の向きを添えない

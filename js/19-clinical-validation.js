@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.311'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -460,7 +460,10 @@
               const body = cvNorm(frag).replace(/^(?:[^\s、。]{0,8}は)?\s*(?:入院|術後|産褥|手術)?\s*(?:\d{1,3}\s*日目|当日|時|前日)(?:は|に)?/, '').replace(/(?:であった|である|はなかった|はない|がなかった|があった|を実施した|を実施している|している|した)$/, '');
               const g = cvGrams(body); const ig = cvGrams(itemsText);
               const hit = [...g].filter(x => ig.has(x)).length / Math.max(1, g.size);
-              if (g.size >= 3 && hit < 0.5) add('引用と記録の不一致', T.need, sent, `「${frag.slice(0, 24)}」が ${m[1]} の記録（${String(items[0].text).slice(0, 24)}）に見当たらない`);
+              // v.312: 数値を言い換えた文（「安静時のSpO2は93%だが、動いたときは88%まで下がる」）は、その数値が引いた記録にあれば一致とみる
+              const nums = cvNorm(frag).match(/\d+(?:\.\d+)?/g) || [];
+              const numOk = nums.length && nums.every(x => new RegExp(`(?<![\\d.])${x.replace('.', '\\.')}(?![\\d.])`).test(itemsText));
+              if (g.size >= 3 && hit < 0.5 && !numOk) add('引用と記録の不一致', T.need, sent, `「${frag.slice(0, 24)}」が ${m[1]} の記録（${String(items[0].text).slice(0, 24)}）に見当たらない`);
             }
             // 記録を引くときに語の途中で切れていないか（「中心静脈カテーテル」→「中心静であった」）
             const core = cvNorm(frag).replace(/(?:であった|である|であり|がある|があった|した|していた)$/, '');

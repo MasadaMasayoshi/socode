@@ -5,7 +5,7 @@
 // ・同じ記録を二度引くときは番号で指す。長すぎる文は分ける
 // ・修正提案の「言い換え：」と、画面の「不自然」ボタンで足した規則を、全患者の文に使う
 // 出力は毎回同じ（確率的な生成をしない）。記録にない事実は作らない。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.310'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['23'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
 
     // 6. 略語・書き癖の言い換え（文章にするときだけ）
     const NAT_ABBREV = [
@@ -88,8 +88,10 @@
       if (!a || !b) return '';
       const aBad = a.abnormal && a.abnormal.size, bBad = b.abnormal && b.abnormal.size;
       const shared = [...(a.concepts || [])].some(k => b.concepts && b.concepts.has(k) && k !== 'surgery' && k !== 'age');
-      if (aBad && !bBad && NAT_POSITIVE.test(cur) && !NAT_POSITIVE.test(prev)) return '一方、';
-      if (!aBad && NAT_POSITIVE.test(prev) && bBad && shared && !NAT_POSITIVE.test(cur)) return 'しかし、';
+      // v.312: 対比の接続語は、前の文の問題と今の文が同じ事柄（概念）を述べているときだけ（話題の違う文を「一方、」「しかし、」でつながない）
+      const badShared = (x, y) => [...(x.abnormal || [])].some(k => y.concepts && y.concepts.has(k) && k !== 'surgery' && k !== 'age');
+      if (aBad && !bBad && NAT_POSITIVE.test(cur) && !NAT_POSITIVE.test(prev) && badShared(a, b)) return '一方、';
+      if (!aBad && NAT_POSITIVE.test(prev) && bBad && shared && badShared(b, a) && !NAT_POSITIVE.test(cur)) return 'しかし、';
       const causes = typeof CTX_CAUSES !== 'undefined' ? CTX_CAUSES : [];
       // 原因→結果は、今の文が記録を引かずに、この先の心配（〜おそれがある）を述べるときだけ
       if (aBad && bBad && !/（[SO]-\d/.test(cur) && /おそれがある。$/.test(cur) && causes.some(([x, y]) => a.abnormal.has(x) && b.abnormal.has(y) && x !== y)) return 'そのため、';

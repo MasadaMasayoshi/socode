@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.310'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -264,6 +264,181 @@
     // 家族の年齢（「妻78歳」）や出来事の年齢（「閉経50歳」「60歳で退職」）は本人の今の年齢ではない
     const KW_FAMILY_AGE = /(?:妻|夫|母|父|娘|息子|長男|長女|次男|次女|孫|兄|姉|弟|妹|祖母|祖父|嫁|婿|夫婦|閉経|初潮|初経|発症|診断|手術|受傷|結婚|退職|定年)\s*[（(]?\s*$/;
     // 既往の出来事（「75歳 白内障手術」「既往歴：胃がん手術」）を除いた本文。手術を受けた患者かどうかは、今回の入院の記録で決める
+    // ---- v.312 記録どうしの関係（関連づけ）----
+    // 記録を1つずつ解釈するのではなく、同じ欲求の事実どうしの関係を型で探し、2つ以上の記録から1つの意味を言う。
+    // 型：①同じ向きの裏づけ ②条件の違い（安静時と動作時） ③本人の言葉と観察の一致 ④一致しない ⑤入院前と今 ⑥治療とその効果。あわせて性格・生活からの予測。
+    // 根拠の強さは型で決める（①③⑤⑥＝2つの記録がそろうので「考える」、②④・予測＝「可能性がある」）。
+    const REL_MEANING = {
+      pain: { agree: '痛みが日常の動作を直接妨げている', agreeBy: { 2: '痛みが食事の摂取を妨げている', 5: '痛みが睡眠を妨げている' }, worse: '痛みが動作によって強まっている', dir: '動く前に鎮痛を図り、痛みの少ない時間に動作の練習を進めること' },
+      resp: { agree: '息苦しさの訴えが客観的な所見でも裏づけられ、酸素化が低下している', worse: '動いたときの呼吸の負荷にまだ十分に対応できていない', dir: '活動範囲を広げるときに、動いたときのSpO2と休んだ後の回復を観察すること' },
+      sleep: { agree: '十分な睡眠がとれていない' },
+      nutrition: { agree: '食事が十分に摂れていない' },
+      bowel: { agree: '排便のコントロールがうまくいっていない' },
+      nausea: { agree: '吐き気が食事を妨げている' },
+      anxiety: { agree: '不安が強く、気持ちの負担になっている' },
+      mobility: { agree: '動作に困難がある' },
+      urine: { agree: '排尿に困難がある' },
+      skin: { agree: '皮膚の状態に問題がある' },
+      swallow: { agree: '飲み込みに困難がある' }
+    };
+    const REL_TREAT = [
+      { dim: 'NRS', re: /鎮痛|ロキソ|カロナール|アセトアミノフェン|NSAIDs|オピオイド|フェンタニル|硬膜外|PCA|ブロック/ },
+      { dim: 'SpO2', re: /酸素|利尿|フロセミド|ラシックス|NPPV|吸入|抗菌|抗生/ },
+      { dim: 'O2', re: /利尿|フロセミド|ラシックス|NPPV|抗菌|抗生|吸入/ },
+      { dim: '体温', re: /抗菌|抗生|解熱|クーリング/ },
+      { dim: '摂取', re: /制吐|食形態|食事形態|ゼリー|とろみ|栄養補助/ },
+      { dim: 'assist', re: /リハビリ|離床|PT|歩行訓練/ },
+      { dim: 'mobility', re: /リハビリ|離床|PT|歩行訓練/ }
+    ];
+    const REL_TREAT_ACT = /開始|投与|内服|使用|導入|施行|増量|変更|始め|行[いっう]/;
+    // 性格・生活の特徴と、それが今の問題にどう影響しうるか（記録に特徴の言葉があるときだけ）
+    const REL_TRAITS = [
+      { re: /我慢強|我慢する|弱音を吐かない|人に頼(?:る|ら)(?:のが|ことが)?(?:苦手|申し訳|嫌)|迷惑をかけたくない|遠慮(?:がち|深い|する)/, needs: [4, 5, 10, 3], pred: '痛みや困りごとを訴えずに我慢し、援助を求めないまま動くことを控える可能性がある' },
+      { re: /心配性|神経質|不安が強い性格|気にする性格/, needs: [10, 14], pred: '見通しが示されないと不安が強まりやすく、説明の仕方や時機に配慮が要る' },
+      { re: /几帳面|まじめ|真面目|責任感が強/, needs: [14, 2], pred: '決めたことを確実に続けられる力があり、自己管理を進める強みになる' },
+      { re: /頑固|自分のやり方|こだわりが強|人の意見を聞かない/, needs: [14, 2], pred: '生活の変更を受け入れにくい可能性があり、本人の考えを聞いたうえで一緒に方法を決める必要がある' },
+      { re: /独居|一人暮らし|ひとり暮らし/, needs: [9, 4, 14, 2], pred: '退院後は手助けを得にくく、安全な動作や自己管理を一人で行う必要がある' }
+    ];
+    function relClip(t, n = 34) {
+      let x = String(t || '').normalize('NFKC').replace(/\s+/g, ' ').replace(/[。．\s]+$/, '').replace(/^[^:：「」、。]{1,8}[:：]\s*/, '');
+      if (x.length <= n) return x;
+      const cut = x.slice(0, n); const k = Math.max(cut.lastIndexOf('、'), cut.lastIndexOf(' '));
+      return k > 8 ? cut.slice(0, k) : cut;
+    }
+    // 文のうち、型の語に当たる節（「、」「。」で区切った一続き）だけを取り出す
+    function relSeg(t, re, n = 30) { const segs = String(t || '').normalize('NFKC').split(/[、。\n]/).map(x => x.trim()).filter(Boolean); const k = segs.findIndex(x => re.test(x)); return relClip(k >= 0 ? segs[k] : t, n); }
+    // 名詞で終わる語句に「ことから」をつなぐときは「であることから」にする
+    function relFrom(t) { return /(?:る|た|だ|い|ず|す|う|く|ぬ|む|ぶ|ぐ|つ)$/.test(t) ? `${t}ことから` : `${t}であることから`; }
+    // 観察の記録が、その概念の異常をはっきり示しているか（数値は目安の値で、言葉は所見の語で）
+    function relObsAbn(o, k) {
+      const ms = n => (o.measures || []).find(m => m.name === n); const v = m => (m.to !== null ? m.to : m.value);
+      if (k === 'pain') return (ms('NRS') && v(ms('NRS')) >= 4) || /表情|苦痛|顔をしかめ|さすって|かば[うっ]|疼痛のため|痛みのため/.test(o.text);
+      if (k === 'resp') return (ms('SpO2') && v(ms('SpO2')) < 94) || /呼吸数\s*(?:2[2-9]|[3-9]\d)|息切れ|呼吸困難|努力呼吸|起座|肩呼吸/.test(o.text);
+      if (k === 'nutrition') return /[0-5]割|半分|半量|少な|残し|摂取不良/.test(o.text);
+      // そのほかの概念は、その概念の所見の語がある観察だけ（許可・予定の記録や別の所見とはそろえない）
+      const OBS = { sleep: /眠れ|中途覚醒|覚醒|入眠困難|不眠|睡眠時間/, bowel: /排便(?:なし|がない)|腹部膨満|腸蠕動[^。]{0,4}(?:低下|微弱|減弱)|硬便/, nausea: /嘔吐|嘔気|悪心|吐/, anxiety: /表情|落ち着か|眠れ|涙|震え|不安(?:げ|そう|の訴え)|ため息|口数/, swallow: /むせ|嚥下|飲み込|誤嚥/, urine: /尿閉|残尿|失禁|頻尿|排尿困難/, skin: /発赤|びらん|潰瘍|褥瘡|掻痒|湿疹/, mobility: /介助|困難|できない|ふらつ|制限/ };
+      return OBS[k] ? OBS[k].test(o.text) : false;
+    }
+    function relQuote(t) { const m = String(t || '').match(/「([^」]{2,40})」/); return m ? `「${m[1]}」` : ''; }
+    function afRelations(cp, needId, labels = {}) {
+      const items = (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && !i.diseaseGeneral && (i.type === 's' || i.type === 'o') && (i.hendersonIds || []).includes(needId));
+      const byId = new Map(items.map(i => [i.id, i]));
+      const L = ids => { const o = [...new Set(ids.map(id => labels[id]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja', { numeric: true })); return o.length ? `（${o.join('・')}）` : ''; };
+      const isPre = (f, i) => (i.assessmentCols && i.assessmentCols[needId] === 'preadmission') || (f.time && (f.time.phase === 'before')) || /^入院前/.test(String(i.timestamp || '')) || /入院前/.test(f.text);
+      const facts = items.flatMap(i => afFactsOfItem(i).map(f => ({ ...f, item: i }))).filter(f => f.speaker !== 'family' && f.certainty === 'fact' && f.state !== 'planned' && f.state !== 'goal' && !(typeof afIsNurseAct === 'function' && afIsNurseAct(f.text)));
+      const out = [];
+      const add = (type, ids, text, extra = {}) => { if (!out.some(r => r.text === text)) out.push({ type, ids: [...new Set(ids)], text, ...extra }); };
+      const prog = typeof afProgress === 'function' ? afProgress(cp, needId) : { dims: [] };
+      const dims = prog.dims || [];
+      // ① 同じ向きの裏づけ：2つ以上の側面が同じ向きに変わっている
+      const better = dims.filter(d => d.dir === 'better'), worse = dims.filter(d => d.dir === 'worse');
+      const sameDir = (list0, word) => {
+        // 同じ測定（安静時と動作時のSpO2など）は1つと数え、別の側面が2つ以上そろうときだけ
+        const list = list0.filter((d, k) => list0.findIndex(x => x.key === d.key) === k);
+        if (list.length < 2) return;
+        const parts = list.slice(0, 2).map(d => `${d.name}は${d.kind}${d.from.day}日目の${d.from.show}から${d.kind}${d.to.day}日目の${d.to.show}へ変わり`);
+        add('support', list.slice(0, 2).flatMap(d => [d.from.itemId, d.to.itemId]), `${parts.join('、')}${L(list.slice(0, 2).flatMap(d => [d.from.itemId, d.to.itemId]))}、いずれも${word}を示していることから、全体として${word}にあると考える。`, { dir: word });
+      };
+      sameDir(better, '改善傾向'); sameDir(worse, '悪化傾向');
+      // ② 条件の違い：同じ測定の、安静時（条件なし）と動作時の値（同じ日、なければいちばん近い日）
+      const meas = facts.map(f => ({ f, when: afDayOf(f, f.item) })).filter(x => x.when);
+      [['SpO2', 'resp', (r, a) => a <= r - 3 && a < 94, '%'], ['NRS', 'pain', (r, a) => a >= r + 2, '']].forEach(([name, k, gap, unit]) => {
+        const pts = meas.flatMap(({ f, when }) => f.measures.filter(m => m.name === name).map(m => ({ f, when, v: m.to !== null ? m.to : m.value, act: /動作|体動|歩行|移乗|労作|離床|体位変換|荷重|リハビリ|清拭|トイレ/.test(afCondOf(f) + f.conds.join('')) })));
+        const rest = pts.filter(p => !p.act), act = pts.filter(p => p.act);
+        if (!rest.length || !act.length) return;
+        const lastDay = Math.max(...act.map(p => p.when.day));
+        const a = act.filter(p => p.when.day === lastDay).sort((x, y) => (name === 'SpO2' ? x.v - y.v : y.v - x.v))[0];
+        const r = rest.slice().sort((x, y) => Math.abs(x.when.day - lastDay) - Math.abs(y.when.day - lastDay) || y.when.day - x.when.day)[0];
+        if (!gap(r.v, a.v)) return;
+        const show = v => `${v}${unit}`;
+        const m = REL_MEANING[k];
+        add('condition', [r.f.itemId, a.f.itemId], `安静時の${name}は${show(r.v)}だが、動いたときは${show(a.v)}${name === 'SpO2' ? 'まで下がる' : 'に強まる'}${L([r.f.itemId, a.f.itemId])}ことから、${m.worse}可能性がある。`, { key: k, dimKey: name });
+      });
+      // ③④ 本人の言葉と観察：同じ概念について、「」の言葉と記録の所見がそろうか、食い違うか（近い日どうし）
+      const dayOf = f => { const w = afDayOf(f, f.item); return w ? w.day : null; };
+      const quotes = facts.filter(f => f.speaker === 'patient' && /「/.test(f.text));
+      const obs = facts.filter(f => f.speaker === 'record' && !/「/.test(f.text));
+      const seenK = new Set();
+      quotes.forEach(q => {
+        const qf = typeof ctxFact === 'function' ? ctxFact(relQuote(q.text) || q.text) : null;
+        if (!qf) return;
+        Object.keys(REL_MEANING).forEach(k => {
+          if (seenK.has(k) || !qf.concepts.has(k)) return;
+          const near = o => { const a = dayOf(q), b = dayOf(o); return a === null || b === null || Math.abs(a - b) <= 1; };
+          // 家族の様子（「母親は涙ぐんでいた」）は、本人の観察としてそろえない
+          const o = obs.find(x => x.itemId !== q.itemId && (x.abnormal.has(k) || x.concepts.has(k)) && near(x) && relObsAbn(x, k) && !/母親|父親|妻|夫|娘|息子|家族|両親|長男|長女/.test(x.text));
+          // 同じ言葉と同じ観察の組は、1つの意味だけを述べる
+          if (!o || out.some(r => (r.type === 'agree' || r.type === 'disagree') && r.ids.includes(q.itemId) && r.ids.includes(o.itemId))) return;
+          const qq = relQuote(q.text); if (!qq) return;
+          let mean = (REL_MEANING[k].agreeBy && REL_MEANING[k].agreeBy[needId]) || REL_MEANING[k].agree;
+          // 呼吸は、SpO2の低下がある観察とそろうときだけ「酸素化の低下」と言う
+          if (k === 'resp' && !(o.measures || []).some(m => m.name === 'SpO2' && (m.to !== null ? m.to : m.value) < 94)) mean = '息苦しさや咳の訴えが客観的な所見でも裏づけられ、呼吸器の症状が実際に強まっている';
+          const SEG = { pain: /痛|NRS|ペインスケール|表情|苦痛/, resp: /SpO2/.test(o.text) ? /SpO2/ : /呼吸|息切れ|咳|痰/, nutrition: /割|摂取|食/, sleep: /眠|覚醒/, swallow: /むせ|嚥下|飲み込|誤嚥/, anxiety: /表情|落ち着か|眠れ|涙|震え|不安|ため息/ }[k];
+          const oSeg = SEG ? relSeg(o.text, SEG, 34) : relClip(o.text);
+          if (qf.abnormal.has(k)) { seenK.add(k); add('agree', [q.itemId, o.itemId], `${qq}という言葉と、${oSeg}という観察${L([q.itemId, o.itemId])}がそろっていることから、${mean}と考える。`, { key: k }); }
+          else if (qf.negated.has(k) && ['pain', 'anxiety'].includes(k) && /表情|苦痛|顔をしかめ|涙|落ち着か|眠れ|震え/.test(o.text)) { seenK.add(k); add('disagree', [q.itemId, o.itemId], `${qq}と話しているが、${relClip(o.text)}${L([q.itemId, o.itemId])}。言葉と様子が食い違っており、つらさを言葉にしていない可能性があるため、本人に確かめる必要がある。`, { key: k }); }
+        });
+      });
+      // ⑤ 入院前と今：入院前の自立度・動ける範囲と、今のいちばん低い状態
+      ['assist', 'mobility'].forEach(key => {
+        const d = AF_DIMS.find(x => x.key === key); if (!d || !d.needs.includes(needId)) return;
+        const val = f => { const t = afPlain(f.text); if (key === 'assist') { const hit = AF_ASSIST.filter(([re]) => re.test(t)); return hit.length ? Math.min(...hit.map(h => h[1])) : null; } return d.get(f); };
+        // 住まいの説明（「2階建て(階段あり)」）や、条件・予定の文（「安定していたら」）は、自立度・動ける範囲の記録にしない
+        const notAct = f => /住居|階建|寝具|家屋|間取り/.test(f.text) || /たら|れば|予定|目標|見込み/.test(afPlain(f.text));
+        const pre = facts.filter(f => isPre(f, f.item) && !notAct(f)).map(f => ({ f, v: val(f) })).filter(x => x.v !== null && x.v !== undefined);
+        const now = facts.filter(f => !isPre(f, f.item) && !notAct(f)).map(f => ({ f, v: d.get(f) })).filter(x => x.v !== null && x.v !== undefined);
+        if (!pre.length || !now.length) return;
+        // 今の状態は、いちばん新しい日の記録で見る（古い日の低い値を「現在」と言わない）
+        const dd = x => { const w = afDayOf(x.f, x.f.item); return w ? w.day : -1; };
+        const p = pre.sort((a, b) => b.v - a.v)[0], n = now.sort((a, b) => dd(b) - dd(a) || a.v - b.v)[0];
+        if (p.v - n.v < 2 || out.some(r => r.type === 'before')) return;
+        const RE = key === 'assist' ? /全介助|一部介助|軽介助|要介助|介助|見守り|付き添い|自立|自力|一人で|自分で/ : /床上|ベッド上|安静|臥床|端座位|座位|車椅子|車いす|立位|移乗|歩行器|杖|歩行|独歩/;
+        const ps = relSeg(afPlain(p.f.text).replace(/^\s*入院前(?:は|に|[:：])?\s*/, ''), RE, 24), ns = relSeg(afPlain(n.f.text), RE, 28);
+        const tail = needId === 4 ? '入院前と比べて活動量が大きく低下しており、筋力や体力の低下が進みやすいと考える。' : '入院前は自分で行えていた動作に、今は援助が必要になっている。できる部分は本人が行い、できない部分を補う援助が要ると考える。';
+        const verbEnd = x => /(?:た|る|い|ず|だ)$/.test(x);
+        add('before', [p.f.itemId, n.f.itemId], `入院前は${ps}${verbEnd(ps) ? 'が' : 'であったが'}、現在は${ns}${verbEnd(ns) ? '' : 'である'}${L([p.f.itemId, n.f.itemId])}。${tail}`);
+      });
+      // ⑥ 治療とその効果：治療の記録の後に、関係する側面がよくなっている
+      better.forEach(d => {
+        const tr = REL_TREAT.find(t => t.dim === d.key); if (!tr) return;
+        const t = facts.find(f => tr.re.test(f.text) && REL_TREAT_ACT.test(f.text) && f.itemId !== d.to.itemId && f.itemId !== d.from.itemId && (() => { const w = afDayOf(f, f.item); return !w || w.day < d.to.day; })());
+        if (!t || out.some(r => r.type === 'treat')) return;
+        const what = ['assist', 'mobility'].includes(d.key) ? 'リハビリ' : '治療';
+        add('treat', [t.itemId, d.from.itemId, d.to.itemId], `${relSeg(t.text, tr.re, 30)}${L([t.itemId])}の後、${d.name}は${d.kind}${d.from.day}日目の${d.from.show}から${d.kind}${d.to.day}日目の${d.to.show}へ変わっている${L([d.from.itemId, d.to.itemId])}ことから、${what}の効果が表れていると考える。`);
+      });
+      // 性格・生活からの予測
+      const allItems = (cp && cp.items || []).filter(i => i && !i.deleted && i.text && (i.type === 's' || i.type === 'o'));
+      const traitItems = new Set();
+      // 性格・生活の特徴は、いちばん関係の深い欲求（表の1つ目）でだけ述べる（同じ文を欲求ごとに繰り返さない）
+      REL_TRAITS.filter(t => t.needs[0] === needId).forEach(t => {
+        const i = allItems.find(x => !traitItems.has(x.id) && t.re.test(String(x.text).normalize('NFKC')) && !/(?:妻|夫|娘|息子|長女|長男)[^。]{0,6}(?:は|が)[^。]{0,10}(?:独居|一人暮らし)/.test(x.text));
+        if (!i) return;
+        traitItems.add(i.id);
+        const full = String(i.text).normalize('NFKC');
+        const q = (full.match(/「[^」]{2,60}」/g) || []).find(x => t.re.test(x));
+        if (q) {
+          // 言葉の中の特徴は、言葉をそのまま引いて「〜と話していることから」とする（誰の言葉かも添える）
+          const who = ((full.split(q)[0].match(/(妻|夫|娘|息子|長男|長女|家族)(?:から(?:は)?|は|が)?\s*$/) || [])[1]) || '';
+          add('trait', [i.id], `${who ? `${who}が` : ''}${q}と話している${L([i.id])}ことから、${t.pred}。`);
+          return;
+        }
+        const seg = relClip(full.split(/[。\n]/).find(s => t.re.test(s)) || i.text, 30);
+        add('trait', [i.id], `${seg}${L([i.id])}${relFrom(seg).slice(seg.length)}、${t.pred}。`);
+      });
+      // 核の一文：改善の向きと、残っている課題をつなぎ、何が要点かを言う
+      let core = null;
+      const cond = out.find(r => r.type === 'condition');
+      const imp = out.find(r => r.type === 'support' && r.dir === '改善傾向') || (better.length ? { text: '' } : null);
+      if (cond && (imp || better.length)) {
+        const m = REL_MEANING[cond.key];
+        const what = better.length ? `${better.slice(0, 2).map(d => d.name).join('や')}は改善している` : '状態は改善している';
+        core = `これらを合わせると、${what}が、動いたときの${cond.dimKey === 'NRS' ? '痛みの強まり' : 'SpO2の低下'}が残っている。そのため、${m.dir}が要点になる。`;
+      } else if (worse.length) {
+        core = `これらを合わせると、${worse.slice(0, 2).map(d => d.name).join('や')}は悪化の向きにあり、原因を確かめて早めに対応することが要点になる。`;
+      }
+      return { relations: out.slice(0, 4), core, usedIds: new Set(out.slice(0, 4).flatMap(r => r.ids)) };
+    }
+
     function kwStripHistory(text) {
       return String(text || '').normalize('NFKC').split(/\n/).filter(l => !/^\s*(?:【?既往(?:歴)?】?|既往歴)\s*[:：]?/.test(l)).join('\n')
         .replace(/\d{1,3}\s*歳\s*[^\s、。\n]{0,14}(?:手術|術)[^、。\n]{0,20}/g, '').replace(/[^、。\n]{0,20}(?:手術歴|の既往)[^、。\n]{0,10}/g, '');
@@ -339,4 +514,4 @@
       return true;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afIsNurseAct, afNurseFacts, afFromNurseAct, NEED_VIEWPOINTS, NEED_VIEWPOINT_SOURCE, needViewpointTags, needViewpointsMissing, kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afRelations, afIsNurseAct, afNurseFacts, afFromNurseAct, NEED_VIEWPOINTS, NEED_VIEWPOINT_SOURCE, needViewpointTags, needViewpointsMissing, kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
