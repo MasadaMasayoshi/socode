@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.311'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.314'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -155,7 +155,7 @@
         causes: [{ label: '腸をつなぐ手術', re: /吻合|切除術|腸切除|胃切除|結腸|直腸/ }, { label: '栄養状態の低下', re: /Alb\s*[0-2]\.|Alb\s*3\.[0-4]|低栄養/ }, { label: '糖尿病・高血糖', re: /糖尿病|HbA1c|血糖[^。]{0,6}高/ }, { label: '高齢', re: /(?:[7-9]\d)\s*歳|高齢/ }],
         counter: [{ label: '排液の性状に変化がない', re: /排液[^。]{0,10}(?:淡|漿液|性状変化なし|減少)/, bearing: '現時点で縫合不全を疑う所見はないと考えられる' }],
         info: [{ label: 'ドレーン排液の量と性状', re: /排液|ドレーン/, why: '縫い目から漏れていないか', lv: '高' }, { label: '腹痛・発熱', re: /腹痛|発熱|体温/, why: '縫合不全の始まりがないか', lv: '高' }] },
-      { id: 'delirium', label: 'せん妄', risk: true, needsPlan: true, needs: [10], plan: /混乱|せん妄/,
+      { id: 'delirium', label: 'せん妄', risk: true, needsPlan: true, needs: [10], plan: /急性混乱|せん妄/,
         definition: '体の病気や薬、環境の変化をきっかけに、短い間に意識が乱れ、注意や判断が保てなくなる状態',
         patho: '高齢、認知症、手術や痛み、眠れないこと、薬、慣れない環境などが重なると起こりやすく、夜に強まることが多い。転倒やルートの自己抜去の原因になる',
         causes: [{ label: '高齢', re: /(?:[7-9]\d)\s*歳|高齢/ }, { label: '認知症・もの忘れ', re: /認知症|もの忘れ|物忘れ|HDS|MMSE/ }, { label: '手術', re: /術後|手術/ }, { label: '眠れないこと', re: /眠れ(?:ない|なかった|ず)|不眠/ }, { label: '入院という環境の変化', re: /入院|個室|ICU/ }, { label: '意識や行動の変化', re: /つじつま|大声|興奮|落ち着かず|ルート[^。]{0,6}(?:抜|触)|見当識/ }],

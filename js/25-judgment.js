@@ -1,0 +1,161 @@
+    // ---- v.314 判断設計書（文章を作る前に、何を伝えるかを内部で決める）----
+    // 欲求ごとに、充足の判定・看護問題・役割ごとに選んだ根拠（主根拠・補助根拠）・選ばなかった記録とその理由・
+    // 推論（原因・反証・不足情報）・記録どうしの関係・核の一文を1つのデータにまとめる。
+    // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
+    // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
+
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.314'; // Version stamp (scripts/stamp-version.js)
+
+    // 根拠の役割と点（初期値。教員の評価と比べて調整する）
+    const JD_ROLES = [
+      { role: 'state', pts: 30, name: '看護問題を直接示す' },
+      { role: 'impact', pts: 25, name: '生活・動作への影響' },
+      { role: 'subjective', pts: 15, name: '本人の訴え' },
+      { role: 'cause', pts: 20, name: '原因の判断に役立つ' },
+      { role: 'compare', pts: 10, name: '入院前・術前との比較' },
+      { role: 'person', pts: 10, name: '価値観・生活背景' }
+    ];
+    const JD_IMPACT = /介助|できない|できず|困難|制限|休憩|中断|食べられ|眠れ|歩けない|動けない|(?<!\d)[0-5]割|半量|半分|息切れ|ふらつ/;
+    const JD_PERSON = /したい|希望|大切|好き|趣味|仕事|一人暮らし|独居|我慢|遠慮|申し訳|迷惑|性格|几帳面|心配性/;
+    const JD_INTERP = /考え|判断|可能性|おそれ|推察|アセスメント|必要|状態にある|認められる/;
+    function jdGrams(t) { const s = String(t || '').normalize('NFKC').replace(/[（(][SO]-[\d・]+[）)]/g, '').replace(/[^\p{L}\p{N}]/gu, ''); const g = new Set(); for (let k = 0; k < s.length - 1; k++) g.add(s.slice(k, k + 2)); return g; }
+    function jdOverlap(a, b) { const A = jdGrams(a), B = jdGrams(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / Math.min(A.size, B.size); }
+
+    // 判断設計書を作る。o：{ labels, verdict, established, stat, reasons, rel, all }
+    function jdBuild(cp, needId, o) {
+      const labels = o.labels || {};
+      const all = (o.all || []).filter(i => i && (i.type === 's' || i.type === 'o') && !(typeof focusNotRecord === 'function' && focusNotRecord(i)) && !(typeof focusIsHeadingCard === 'function' && focusIsHeadingCard(i)));
+      const reasons = (o.reasons || []).filter(r => (o.established || []).some(p => r.topic.plan.test(String(p.problem))));
+      const reOf = list => list.flatMap(r => (r.topic[list.key] || []).map(x => x.re));
+      const stateRe = reasons.flatMap(r => [...(r.topic.triggers || []), ...(r.topic.findings || [])].map(x => x.re));
+      const causeRe = reasons.flatMap(r => (r.topic.causes || []).map(x => x.re));
+      void reOf;
+      const evIds = new Set((o.established || []).flatMap(p => p.evidenceIds || []));
+      const dayOf = i => (typeof suffDayOf === 'function' ? suffDayOf(i) : null);
+      const days = all.map(dayOf).filter(d => d !== null && d !== undefined);
+      const latest = days.length ? Math.max(...days) : null;
+      const isPre = i => (i.assessmentCols && i.assessmentCols[needId] === 'preadmission') || /^入院前|^術前/.test(String(i.timestamp || '')) || /入院前|術前/.test(String(i.text));
+      const nurseOnly = i => typeof afNurseFacts === 'function' && afNurseFacts(i).length && afNurseFacts(i).length === afFactsOfItem(i).length;
+      // 1. 候補の記録に、役割と点を付ける（予定・目標・可能性の見立て・家族の言葉だけの記録・医療者の関わりだけの記録は使わない）
+      const cands = all.filter(i => !nurseOnly(i) && !/予定|目標|の方針/.test(String(i.text)) || evIds.has(i.id)).map(i => {
+        const t = String(i.text).normalize('NFKC');
+        const roles = [];
+        if (evIds.has(i.id) || stateRe.some(re => re.test(t))) roles.push('state');
+        if (JD_IMPACT.test(t.replace(/「[^」]*」/g, ''))) roles.push('impact');
+        if (i.type === 's' || /「[^」]{2,}」/.test(t)) roles.push('subjective');
+        if (causeRe.some(re => re.test(t))) roles.push('cause');
+        if (isPre(i)) roles.push('compare');
+        if (JD_PERSON.test(t)) roles.push('person');
+        let score = roles.reduce((s, r) => s + (JD_ROLES.find(x => x.role === r) || { pts: 0 }).pts, 0);
+        const d = dayOf(i);
+        if (latest !== null && d !== null && d !== undefined && d >= latest - 1) score += 15;
+        if (!roles.length) score -= 15;
+        return { id: i.id, label: labels[i.id] || '', text: t, roles, score };
+      });
+      // 2. 点の順ではなく、役割ごとに1つずつ選ぶ。意味の重なる記録は選ばない（重なりは減点の代わりに不採用の理由として残す）
+      const chosen = [], rejected = [];
+      JD_ROLES.forEach(({ role }) => {
+        const pool = cands.filter(c => c.roles.includes(role) && !chosen.some(x => x.id === c.id)).sort((a, b) => b.score - a.score);
+        for (const c of pool) {
+          const dup = chosen.find(x => jdOverlap(x.text, c.text) >= 0.6);
+          if (dup) { if (!rejected.some(r => r.id === c.id)) rejected.push({ id: c.id, label: c.label, why: `意味が重なる（${dup.label}）` }); continue; }
+          chosen.push({ ...c, role });
+          break;
+        }
+      });
+      cands.filter(c => !chosen.some(x => x.id === c.id) && !rejected.some(r => r.id === c.id)).forEach(c => rejected.push({ id: c.id, label: c.label, why: c.roles.length ? '同じ役割のより重要な記録を選んだ' : '看護問題との関係が弱い' }));
+      const main = chosen.filter(c => ['state', 'impact', 'subjective'].includes(c.role));
+      const support = chosen.filter(c => !['state', 'impact', 'subjective'].includes(c.role));
+      const relations = (o.rel && o.rel.relations) || [];
+      const mode = !(o.established || []).length ? (o.verdict === 'met' ? 'met' : 'unknown')
+        : (o.established || []).every(p => (o.stat ? o.stat(p).kind : 'actual') === 'risk') ? 'risk' : 'problem';
+      return {
+        need: needId, verdict: o.verdict, mode,
+        problems: (o.established || []).map(p => ({ name: String(p.problem), kind: o.stat ? o.stat(p).kind : '', state: p.note || '', evidenceIds: p.evidenceIds || [] })),
+        main, support, rejected,
+        reasoning: reasons.map(r => ({ topic: r.topic.id, status: r.status, causes: r.supported.map(x => ({ label: x.label, ids: x.ids })), counter: r.counter.map(x => ({ label: x.label, ids: x.ids })), missing: (r.missingInfo || []).map(x => ({ label: x.label, why: x.why || '', lv: x.lv || '' })) })),
+        relations: relations.map(r => ({ type: r.rule || r.type, lv: r.lv || '', ids: r.ids })),
+        core: (o.rel && o.rel.core) || '',
+        usedIds: new Set([...chosen.map(c => c.id), ...relations.flatMap(r => r.ids)])
+      };
+    }
+
+    // 文の単位（kind つき）を、設計書に沿って7つの段の順に並べ直し、選ばなかった記録の羅列を外す
+    function jdShape(units, bp, labels) {
+      if (!bp || bp.mode === 'met' || bp.mode === 'unknown') return units;
+      const sel = new Set([...bp.usedIds].map(id => labels[id]).filter(Boolean));
+      const labsOf = t => String(t).match(/[SO]-\d+/g) || [];
+      const recordOnly = u => !JD_INTERP.test(u.text) && !/から、|より、/.test(u.text);
+      const relStep = u => (/いずれも|入院前は|効果が表れている|ことから、(?:見通し|痛みや困りごと|決めたこと|生活の変更|退院後は手助け)/.test(u.text) ? 4 : 2);
+      const step = u => {
+        switch (u.kind) {
+          case 'event': case 'pre': return 1;
+          case 'now': return 2;
+          case 'relation': return relStep(u);
+          case 'reason': case 'cause': return 3;
+          case 'change': case 'strength': case 'person': case 'nurse': return 4;
+          case 'predict': return 5;
+          case 'care': return 6;
+          default: return 7;
+        }
+      };
+      const kept = [];
+      const count = {};
+      units.forEach((u, k) => {
+        const s = step(u);
+        const ls = labsOf(u.text);
+        // 解釈のない記録の文は、設計書で選んだ記録だけ（ラベルのない記録の文も外す）
+        // 経過の文（変化の文・2つ以上の日をつないだ文）は、時系列の要約として残す
+        const span = (String(u.text).match(/(?:入院|術後|産褥|手術)\s*\d+\s*日目|手術当日|術前/g) || []).length >= 2 || /経過とともに|改善している|悪化している|新たな課題/.test(u.text);
+        if ([1, 2, 4].includes(s) && ['event', 'pre', 'now'].includes(u.kind) && recordOnly(u) && !span) {
+          if (u.kind === 'event' && (count.event = (count.event || 0) + 1) <= 2) { kept.push({ ...u, s, k }); return; }
+          if (!ls.length || !ls.every(l => sel.has(l))) return;
+        }
+        // 記録ごとの解釈は、いまの状態の段で4つまで（設計書で選んだ記録を引くものを先に）
+        if (u.kind === 'now' && !recordOnly(u)) { u.pri = ls.some(l => sel.has(l)) ? 0 : 1; }
+        if (u.kind === 'nurse' && (count.nurse = (count.nurse || 0) + 1) > 1) return;
+        if (u.kind === 'care' && (count.care = (count.care || 0) + 1) > 2) return;
+        kept.push({ ...u, s, k });
+      });
+      // Quote interpretations carry individuality, so they are not counted against the cap.
+      const interp = kept.filter(u => u.kind === 'now' && u.pri !== undefined && !/「[^」]+」|（[SO]-\d+）の言葉/.test(u.text)).sort((a, b) => a.pri - b.pri || a.k - b.k).slice(4);
+      const out = kept.filter(u => !interp.includes(u)).sort((a, b) => a.s - b.s || a.k - b.k);
+      return out.map(({ text, kind }) => ({ text, kind }));
+    }
+
+    // v.314 質の物差し（第2版）：正確性・安全性は合否で別に見る。関連づけは文の数ではなく水準（0〜4）で採点する
+    function cvQualityScore2(text, opts = {}) {
+      const t = String(text || '').normalize('NFKC');
+      const sents = t.split(/(?<=。)|\n/).map(x => x.trim()).filter(Boolean);
+      const labs = x => [...new Set((x.match(/[SO]-\d+/g) || []))];
+      const pass = !(Number(opts.auditIssues) > 0);
+      const cited = sents.filter(x => labs(x).length);
+      const listOnly = cited.filter(x => !JD_INTERP.test(x) && !/から、|より、/.test(x)).length;
+      const ratio = cited.length ? listOnly / cited.length : 0;
+      const quotesPerLabel = (() => { const c = {}; sents.forEach(x => labs(x).forEach(l => { c[l] = (c[l] || 0) + 1; })); const v = Object.values(c); return v.length ? v.filter(n => n >= 3).length / v.length : 0; })();
+      const parts = {};
+      // 情報の選択・重要度（15）：羅列の割合と、同じ記録の引きすぎ
+      parts.selection = Math.max(0, Math.round(15 * (1 - Math.max(0, ratio - 0.25) / 0.75) - 10 * quotesPerLabel));
+      // 情報の関連づけ・統合（20）：水準 0 羅列／1 記録ごとの解釈／2 複数の記録を結ぶ／3 原因や生活への影響を導く／4 反証や個別性を踏まえて看護につなげる
+      const lv1 = sents.some(x => labs(x).length && JD_INTERP.test(x));
+      const lv2 = sents.some((x, k) => labs(x).length >= 2 && (JD_INTERP.test(x) || /^これらを合わせると/.test(sents[k + 1] || '')));
+      const lv3 = lv2 && /妨げ|つながって|影響して|制限して|関係していると考え|により/.test(t);
+      const lv4 = lv3 && /一方で|一方、|ただし|記録上みられない|反する/.test(t) && /ことから、|話して|価値|希望|意欲/.test(t) && /必要がある|要点になる/.test(t);
+      const level = lv4 ? 4 : lv3 ? 3 : lv2 ? 2 : lv1 ? 1 : 0;
+      parts.linking = level * 5;
+      // 原因・病態の推論（15）：一般論（定義・病態）と、この患者への当てはめ
+      parts.cause = (/一般に、[^。]*とは/.test(t) ? 5 : 0) + (/この患者では|を起こすおそれがあると考える|を起こす可能性がある/.test(t) ? 5 : 0) + (/この要因として|その背景には|これには|関係していると考え|これらを合わせると/.test(t) ? 5 : 0);
+      // 個別性・残存能力（15）
+      const qi = sents.filter(x => /「[^」]+」/.test(x) && /から、|より、|と話しており|これらを合わせると/.test(x + ' ') && JD_INTERP.test(x)).length;
+      parts.individuality = Math.min(6, qi * 3) + (/生活の背景|入院前は|家族|一人暮らし|独居|仕事|趣味|性格|と話していることから/.test(t) ? 5 : 0) + (/強み|保たれている|できている|自立して|意欲/.test(t) ? 4 : 0);
+      parts.progress = (/経過|改善|悪化|変わり|延びて|上がった|下がった|広が/.test(t) ? 5 : 0) + (/おそれ|今後/.test(t) ? 5 : 0);
+      // 反証・情報不足の扱い（10）
+      parts.counter = (/一方で|ただし|記録上みられない|保たれて/.test(t) ? 5 : 0) + (/記録にない情報として|を確認し、|判断できない|記録がないため/.test(t) ? 5 : 0);
+      parts.conclusion = (/よって、[^。]*(?:により|による)/.test(t) ? 5 : /よって、/.test(t) ? 2 : 0) + (/必要がある|援助|要点になる/.test(t) ? 5 : 0);
+      const nat = typeof natCheck === 'function' ? natCheck(t).reduce((n, x) => n + (x.count || 1), 0) : 0;
+      parts.naturalness = Math.max(0, 5 - nat - (sents.length > 30 ? 2 : 0));
+      const total = Object.values(parts).reduce((a, b) => a + b, 0);
+      return { pass, total, parts, linkLevel: level, listRatio: Math.round(ratio * 100) / 100 };
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { JD_ROLES, jdBuild, jdShape, cvQualityScore2 });

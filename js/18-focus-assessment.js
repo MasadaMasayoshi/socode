@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.314'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -373,7 +373,7 @@
       const i = vp.findIndex(g => g.items.some(it => it.re.test(t)));
       return i < 0 ? vp.length : i;
     }
-    function focusUnify(para, needId = null, usedLabels = null) {
+    function focusUnify(para, needId = null, usedLabels = null, shaper = null) {
       const units = [];
       // v.311: 推論の型の段落（先頭に FOCUS_REASON_MARK）は分けずに1つのまとまりとして扱う
       (para || []).forEach(block => FOCUS_MARKS[String(block)[0]] ? units.push({ text: String(block).slice(1), kind: FOCUS_MARKS[String(block)[0]] }) : focusSplitSentences(block).forEach(sent => {
@@ -424,7 +424,9 @@
         }
       }
       const ordered = FOCUS_ORDER.flatMap(k => byView(k, kept.filter(u => u.kind === k)).map(u => ({ text: focusTidy(u.text), kind: u.kind })));
-      return typeof natPolish === 'function' ? natPolish(ordered).map(focusTidy) : ordered.map(u => u.text);
+      // v.314: 判断設計書があるときは、設計書に沿って段の順に並べ直し、選ばなかった記録の羅列を外す
+      const shaped = shaper ? shaper(ordered) : ordered;
+      return typeof natPolish === 'function' ? natPolish(shaped).map(focusTidy) : shaped.map(u => u.text);
     }
     // v.296: 欲求ごとに、その人の生活の背景（記録から取り出した項目）を一文にして、これからの看護との関係を述べる。
     // 前の文ですでに引いた記録は番号（O-5など）だけで指し、同じ内容を繰り返さない。
@@ -731,7 +733,8 @@
       const rel = typeof afRelations === 'function' ? afRelations(cp, needId, data.labels) : null;
       if (rel) { rel.relations.forEach(r => para.push('\u2064' + r.text)); if (rel.core) para.push('\u2062' + rel.core); }
       const usedLabels = rel ? new Set([...rel.usedIds].map(id => data.labels[id]).filter(Boolean)) : null;
-      const analysis = focusUnify(para, needId, usedLabels);
+      const bp = typeof jdBuild === 'function' ? jdBuild(cp, needId, { labels: data.labels, verdict, established, stat, reasons, rel, all }) : null;
+      const analysis = focusUnify(para, needId, usedLabels, bp && typeof jdShape === 'function' ? (u => jdShape(u, bp, data.labels)) : null);
       const integration = [];
       if (all.length) {
         // v.305: 判断できる情報が足りないときは、経過の向きを添えない
@@ -775,7 +778,7 @@
       // v.307: 記録にない器具（ドレーン）の名前を、ライン類の言い方から外す
       const devRec = all.concat(cp.items || []).map(i => i && i.text).join('\n');
       const dev = t => (typeof kwHasDrain === 'function' && !kwHasDrain(devRec) ? String(t || '').replace(/点滴やドレーンなどの/g, '点滴などの').replace(/ドレーン・ライン/g, 'ライン（点滴・管）').replace(/ラインやドレーン/g, '点滴などのライン') : t);
-      return { focusAnalysis: dev(finalText), focusIntegration: dev(integration.join('')), focusProblem: dev(problem), focusMeta };
+      return { focusAnalysis: dev(finalText), focusIntegration: dev(integration.join('')), focusProblem: dev(problem), focusMeta, focusBlueprint: bp };
     }
 
     // 空欄、または前回の自動作成のまま（自分で手を入れていない）の欄だけ、最新の下書きに更新する。手で直した欄は変えない。
