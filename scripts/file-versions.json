@@ -44,8 +44,8 @@
     "hash": "a30a4a8ecba8d212"
   },
   "js/12-missing-checks-and-care-plan.js": {
-    "version": "v.307",
-    "hash": "2cf25fd35490232b"
+    "version": "v.324",
+    "hash": "18633b28acd35f58"
   },
   "js/13-compare-and-report.js": {
     "version": "v.255",
@@ -80,8 +80,8 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.323",
-    "hash": "2a765133ec4ae3e2"
+    "version": "v.324",
+    "hash": "e22b1fb082b0d78d"
   },
   "js/19-clinical-validation.js": {
     "version": "v.313",
@@ -130,5 +130,9 @@
   "js/30-life.js": {
     "version": "v.323",
     "hash": "aed2f93ec2b64d5f"
+  },
+  "js/31-reasoning-core.js": {
+    "version": "v.324",
+    "hash": "20fb61ebad909435"
   }
 }

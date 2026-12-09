@@ -40,7 +40,8 @@ const APP_SCRIPT_FILES = [
   'js/27-chain.js',
   'js/28-treatment.js',
   'js/29-restriction.js',
-  'js/30-life.js'
+  'js/30-life.js',
+  'js/31-reasoning-core.js'
 ];
 const ROOT_DIR = path.join(__dirname, '..');
 

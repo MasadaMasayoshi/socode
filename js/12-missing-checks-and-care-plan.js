@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.307'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.324'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -3286,6 +3286,8 @@
         out.goalLong = to(out.goalLong, /^(?:退院までに|入院中)、/, '退院後も、');
         out.goalShort = to(out.goalShort, /^(?:(?:計画開始から)?\d+日(?:後|以内)(?:までの観察期間中|に)?|(?:次の|最初の)評価日(?:までの観察期間中|までに))、/, '次回の外来までに、');
       }
+      // v.324: observations from the recorded causes and the drugs in use, help and teaching from the restrictions in force
+      if (ctx && ctx.cp && typeof rcPlanLines === 'function') { try { out = rcMergePlan({ ...out }, rcPlanLines(ctx.cp, plan, out)); } catch (e) { /* optional */ } }
       return cpPolishModel(out);
     }
     function cpDomainOf(plan) {
@@ -3491,7 +3493,7 @@
       if (kn.length) push('knowledge', kn.map(k => k.msg), { level: 'info', knowledge: kn });
       const hr = cpHighRiskCombos([p.problem, ...(Array.isArray(evidence) ? evidence : [evidence]), p.note, ...(p.op || []), ...(p.tp || [])].join('\n'));
       if (hr.length) push('knowledge', hr.map(h => h.msg), { level: 'info', highRisk: hr });
-      return { domain: dom ? dom.key : null, items: out, goalExample, evidence, model: cpModelFor(p, ctx) };
+      return { domain: dom ? dom.key : null, items: out, goalExample, evidence, model: cpModelFor(p, { ...ctx, cp }) };
     }
     // Review notes shown next to the plan text (never rewrites the user's wording).
     // 看護計画と充足判定の連動（一般条件）: 計画の根拠カードが属するニーズ（最も多いもの）の充足判定を見て、判定と計画が食い違うときだけ知らせる。

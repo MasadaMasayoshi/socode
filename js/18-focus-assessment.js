@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.323'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.324'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -748,27 +748,31 @@
       const rel = typeof afRelations === 'function' ? afRelations(cp, needId, data.labels) : null;
       if (rel) { rel.relations.forEach(r => para.push('\u2064' + r.text)); if (rel.core) para.push('\u2062' + rel.core); }
       // v.319: calculated values (BMI, energy intake vs requirement, urine per kg, fluid balance, oxygen-carrying capacity)
-      if (typeof calcSentences === 'function') { try { calcSentences(cp, needId, data.labels).forEach(t => para.push('\u2064' + t)); } catch (e) { /* calculation is optional */ } }
+      // v.324: one reasoning structure (what each engine found) for the self-check and the care plan
+      const core = { calc: [], chain: [], counters: {}, treat: [], restrict: [], voice: [], home: '', problems: established, missing: false };
+      if (typeof calcSentences === 'function') { try { calcSentences(cp, needId, data.labels).forEach(t => { core.calc.push(t); para.push('\u2064' + t); }); } catch (e) { /* calculation is optional */ } }
       // v.320: multi-step causal chain (cause of the cause) for the problems whose home is this need; counter-evidence from the reasoning step limits the claim
       if (typeof chainSentences === 'function') {
         try {
           const counters = {};
           reasons.forEach(r => { const k = chConceptOf(r.topic.label) || chConceptOf(r.topic.plan.source); if (k && r.counter.length && !counters[k]) counters[k] = `${crNoun(r.counter[0].label)}${focusLabelsOf(r.counter[0].ids, data.labels)}`; });
-          chainSentences(cp, needId, established, data.labels, counters).forEach(c => para.push('\u2063' + c.text));
+          core.counters = counters;
+          chainSentences(cp, needId, established, data.labels, counters).forEach(c => { core.chain.push(c); para.push('\u2063' + c.text); });
         } catch (e) { /* chains are optional */ }
       }
       // v.321: drugs (purpose, action, what to watch, observed side effect) and general anaesthesia (effect within its period, recovery findings)
       if (typeof txDrugSentences === 'function') {
-        try { txDrugSentences(cp, needId, data.labels).forEach(t => para.push('\u2063' + t)); const ga = txAnesthesiaSentence(cp, needId, data.labels); if (ga) para.push('\u2063' + ga); } catch (e) { /* optional */ }
+        try { txDrugSentences(cp, needId, data.labels).forEach(t => { core.treat.push(t); para.push('\u2063' + t); }); const ga = txAnesthesiaSentence(cp, needId, data.labels); if (ga) { core.treat.push(ga); para.push('\u2063' + ga); } } catch (e) { /* optional */ }
       }
       // v.322: why a treatment restriction is set and what it affects; ADL broken into component actions
       if (typeof restrictionSentences === 'function') {
-        try { restrictionSentences(cp, needId, data.labels).forEach(t => para.push('\u2063' + t)); const adl = adlBreakdown(cp, needId, data.labels); if (adl) para.push('\u2064' + adl); } catch (e) { /* optional */ }
+        try { restrictionSentences(cp, needId, data.labels).forEach(t => { core.restrict.push(t); para.push('\u2063' + t); }); const adl = adlBreakdown(cp, needId, data.labels); if (adl) para.push('\u2064' + adl); } catch (e) { /* optional */ }
       }
       // v.323: the background of the patient's words; life before admission compared with the body now (home dangers)
       if (typeof lifeQuoteSentences === 'function') {
-        try { lifeQuoteSentences(cp, needId, data.labels).forEach(t => para.push('\u2064' + t)); const lc = lifeCompare(cp, needId, data.labels); if (lc) para.push('\u2064' + lc); } catch (e) { /* optional */ }
+        try { lifeQuoteSentences(cp, needId, data.labels).forEach(t => { core.voice.push(t); para.push('\u2064' + t); }); const lc = lifeCompare(cp, needId, data.labels); if (lc) { core.home = lc; para.push('\u2064' + lc); } } catch (e) { /* optional */ }
       }
+      core.missing = para.some(x => /記録にない情報として|の記録がないため/.test(x));
       const usedLabels = rel ? new Set([...rel.usedIds].map(id => data.labels[id]).filter(Boolean)) : null;
       const bp = typeof jdBuild === 'function' ? jdBuild(cp, needId, { labels: data.labels, verdict, established, stat, reasons, rel, all }) : null;
       const analysis = focusUnify(para, needId, usedLabels, bp && typeof jdShape === 'function' ? (u => jdShape(u, bp, data.labels)) : null);
@@ -816,7 +820,8 @@
       // v.307: 記録にない器具（ドレーン）の名前を、ライン類の言い方から外す
       const devRec = all.concat(cp.items || []).map(i => i && i.text).join('\n');
       const dev = t => (typeof kwHasDrain === 'function' && !kwHasDrain(devRec) ? String(t || '').replace(/点滴やドレーンなどの/g, '点滴などの').replace(/ドレーン・ライン/g, 'ライン（点滴・管）').replace(/ラインやドレーン/g, '点滴などのライン') : t);
-      return { focusAnalysis: dev(finalText), focusIntegration: dev(integration.join('')), focusProblem: dev(problem), focusMeta, focusBlueprint: bp };
+      const focusSelfCheck = typeof rcSelfCheck === 'function' ? rcSelfCheck(dev(finalText) + '\n' + dev(problem), core, cp, needId) : null;
+      return { focusAnalysis: dev(finalText), focusIntegration: dev(integration.join('')), focusProblem: dev(problem), focusMeta, focusBlueprint: bp, focusReasoning: core, focusSelfCheck };
     }
 
     // 空欄、または前回の自動作成のまま（自分で手を入れていない）の欄だけ、最新の下書きに更新する。手で直した欄は変えない。
