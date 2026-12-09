@@ -84,8 +84,8 @@
     "hash": "df509a3e2183eea9"
   },
   "js/19-clinical-validation.js": {
-    "version": "v.312",
-    "hash": "49a8e780109f91da"
+    "version": "v.313",
+    "hash": "486a0024a78e174a"
   },
   "js/20-clinical-reasoning.js": {
     "version": "v.311",
@@ -104,7 +104,7 @@
     "hash": "89bf8dfd5d9fbec2"
   },
   "js/24-atomic-facts.js": {
-    "version": "v.312",
-    "hash": "3f98508cf29e7aca"
+    "version": "v.313",
+    "hash": "313ed43ced2e2455"
   }
 }

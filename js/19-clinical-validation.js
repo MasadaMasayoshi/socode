@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.313'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -561,7 +561,8 @@
       const ratio = cited.length ? listOnly / cited.length : 0;
       parts.selection = Math.round(10 * (1 - Math.max(0, ratio - 0.3) / 0.7));
       // 関連づけ：複数の記録から一つの解釈を導く文、一般論（定義・病態）、この患者への当てはめ、原因のつながり
-      const multi = sents.filter(x => labs(x).length >= 2 && INTERP.test(x)).length;
+      // 2つの記録を並べた文の次に「これらを合わせると、〜」と1つの意味を言う形（v.312の関係の文）も、複数の記録からの解釈として数える
+      const multi = sents.filter((x, k) => labs(x).length >= 2 && (INTERP.test(x) || /^これらを合わせると/.test(sents[k + 1] || ''))).length;
       parts.linking = Math.min(8, multi * 2) + (/一般に、[^。]*とは/.test(t) ? 4 : 0) + (/この患者では|を起こすおそれがあると考える|を起こす可能性がある/.test(t) ? 4 : 0) + (/この要因として|その背景には|これには|関連因子として|危険因子として/.test(t) ? 4 : 0);
       // 個別性：本人の言葉の解釈、生活の背景、強み
       const quoteInterp = sents.filter(x => /「[^」]+」/.test(x) && /から、|より、/.test(x) && INTERP.test(x)).length;

@@ -3,7 +3,7 @@
     // 否定と異常（注意機構の ctxFact）・確実性（事実・可能性・予防）・話し手（本人・家族）・数値の変化を持つ。
     // 判定・文章・検証はこの事実を共通に参照する。カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.312'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['24'] = 'v.313'; // Version stamp (scripts/stamp-version.js)
     // 述語で終わる一節（ここで区切ってよい）
     const AF_PRED = /(?:あり|なし|無し|有り|可能|不可|困難|実施|施行|中止|終了|開始|増強|軽減|改善|悪化|消失|出現|ある|ない|なかった|あった|した|している|された|いる|れた|けた|った|だ|である|です|ます|不安定|安定|良好|自立|介助|見守り|拒否|使用|許可|装着|[0-9](?:割|%|回|点|mmHg|℃|度|ml|mL|g|kg))$/;
     // 時期の語：一節の中にあればその時期（own）
@@ -320,6 +320,224 @@
       return OBS[k] ? OBS[k].test(o.text) : false;
     }
     function relQuote(t) { const m = String(t || '').match(/「([^」]{2,40})」/); return m ? `「${m[1]}」` : ''; }
+    // ---- v.313 関係の型の表（大量）----
+    // a＝原因・背景の側、b＝結果・この欲求の側の事実。b はこの欲求の記録から選ぶ。
+    // 見分け方：re（記録の地の文。「」の中は見ない）、q（本人の言葉「」の中）、ms（測定値と目安）、bg（入院前・背景の記録でもよい）。
+    // lv：B＝2つの記録がそろう推論（考える）、C＝弱い推論（可能性がある）、R＝今後のおそれ（文の中で言い切る）。near：日のずれの許容（既定2日）。
+    const RX = {
+      pain: /痛(?:い|み|く|む)|疼痛|NRS\s*[4-9]|ペインスケール\s*[「(]?[4-9]|苦痛表情/,
+      sleep: /眠れ(?:ない|なかった|ず)|中途覚醒|夜間[^。]{0,6}(?:覚醒|目が覚め)|入眠困難|不眠|熟睡感がない|睡眠[^。]{0,6}(?:不足|浅)/,
+      intakeLow: /(?:食事|摂取|主食|副食|朝食|昼食|夕食)[^。]{0,8}(?:(?<!\d)[0-5]割|半分|半量|少な|進まない|摂れない|食べられない)|(?:(?<!\d)[0-5]割)摂取|食欲(?:が)?(?:ない|低下|不振)/,
+      bowelNone: /排便(?:は)?(?:なし|ない|みられ(?:ない|ず)|がない)|\d+\s*日(?:間)?(?:排便なし|排便がない)|便秘/,
+      nightUrine: /夜間[^。]{0,10}(?:トイレ|排尿|尿意)|夜間頻尿/,
+      dyspnea: /息切れ|息苦し|呼吸困難|息が上が|SpO2[^。]{0,8}(?:低下|8\d|9[0-3](?!\d))/,
+      fever: /発熱|3[89]\.\d\s*(?:℃|度)|37\.[5-9]\s*(?:℃|度)/,
+      nausea: /悪心|嘔気|吐き気|嘔吐|気持ち悪|むかむか|ムカムカ/,
+      immob: /安静(?!時)|臥床|ベッド上|床上|離床(?:でき|が進ま)/,
+      opioid: /オピオイド|モルヒネ|オキシコドン|オキシコンチン|フェンタニル|トラマドール|タペンタドール|ヒドロモルフォン/,
+      diuretic: /利尿|フロセミド|ラシックス|アゾセミド|スピロノラクトン|トルバプタン/,
+      edema: /浮腫|むくみ/,
+      weightUp: /体重[^。]{0,12}(?:増|\+\s*\d)/,
+      fall: /転倒|転落|ふらつ/,
+      unsteady: /ふらつ|すくみ|小刻み|突進|バランス|筋力[^。]{0,6}低下|MMT\s*[0-3]|歩行器|杖/,
+      adl: /清拭|更衣|入浴|シャワー|洗髪|トイレ|歩行|洗面|整容/,
+      adlHard: /介助|休憩|中断|途中で|休みながら|困難|できない|時間がかか/,
+      anxietyQ: /不安|心配|怖|こわ|どうなる/,
+      moveWord: /動|歩|立|起き|荷重|リハ|離床|座/,
+      sedative: /睡眠薬|眠剤|ゾルピデム|マイスリー|ブロチゾラム|レンドルミン|エスゾピクロン|ルネスタ|抗不安薬|デパス/,
+      antiHT: /降圧|アムロジピン|ニフェジピン|エナラプリル|カンデサルタン|オルメサルタン|利尿|α遮断|レボドパ|抗パーキンソン/,
+      ortho: /起立時|立ち上がり時|起き上がり時|立位[^。]{0,4}(?:直後|時)/,
+      dizzy: /ふらつ|めまい|眼前暗黒|血圧[^。]{0,6}低下/,
+      dementia: /認知症|もの忘れ|物忘れ|HDS|MMSE|見当識障害/,
+      danger: /転倒|ルート[^。]{0,6}(?:触|抜|引っ張)|ナースコール[^。]{0,8}(?:押せ|使え|押さ)|離院|徘徊/,
+      line: /点滴|ルート|ドレーン|バルーン|尿道カテーテル|膀胱留置|ギプス|装具|シーネ/,
+      restrict: /免荷|屈曲禁止|安静度|脱臼肢位|禁忌肢位|患肢[^。]{0,6}(?:禁止|制限)|荷重制限/,
+      selfcareHard: /(?:清拭|更衣|入浴|洗髪|洗面|整容|着替)[^。]{0,10}(?:介助|困難|できない|時間)/,
+      wet: /失禁|おむつ|オムツ|発汗|汗/,
+      redness: /発赤|びらん|かぶれ|表皮剥離|褥瘡/,
+      turnHard: /体位変換[^。]{0,8}(?:困難|介助|できない)|寝返り[^。]{0,6}(?:困難|できない)|自力で[^。]{0,6}(?:動けない|向きを変えられない)/,
+      boneSite: /仙骨|踵|尾骨|大転子|後頭部/,
+      sputum: /痰[^。]{0,10}(?:多|出しにく|絡|喀出困難|貯留|うまく出せ)/,
+      cough: /咳嗽|咳(?:が|込|き込)/,
+      smoke: /喫煙|タバコ|たばこ|煙草/,
+      deepBreath: /深呼吸[^。]{0,6}(?:できない|困難|浅|しにく)|咳[^。]{0,6}(?:できない|弱|控え)|痰[^。]{0,6}出しにく/,
+      infectLocal: /発赤|腫脹|熱感|排膿|膿|滲出液|刺入部/,
+      catheter: /バルーン|尿道カテーテル|膀胱留置|CV|中心静脈/,
+      hyperGlu: /血糖[^。]{0,6}(?:2\d\d|3\d\d|4\d\d|高)|HbA1c\s*[:：]?\s*(?:[7-9]|1\d)(?:\.\d)?/,
+      hypoSign: /冷汗|手の震え|動悸|ふらつ|生あくび/,
+      anemia: /貧血/,
+      tired: /息切れ|ふらつ|倦怠|疲れ|だる/,
+      question: /どうすれば|わから(?:ない|ず)|教えて|気を付け|気をつけ|いいの|大丈夫なの|ですか/,
+      discharge: /退院/,
+      burden: /面倒|続かな|守れ|大変|負担|好きな/,
+      selfMng: /体重[^。]{0,4}測|塩分|内服|服薬|インスリン|血糖測定|食事制限|水分制限/,
+      alone: /独居|一人暮らし|ひとり暮らし|日中[^。]{0,8}(?:独居|一人)/,
+      needWatch: /介助|見守り|杖|歩行器|ふらつ|車椅子|車いす/,
+      hobby: /趣味|楽しみ|好き|生きがい/,
+      limited: /安静|制限|できない|禁止|行けない|できなく/,
+      bodyChange: /ストーマ|人工肛門|脱毛|髪が抜|傷あと|手術の傷|切断|乳房/,
+      bodyQ: /見たくない|嫌|ショック|恥ずかし|情けな|元の体/,
+      toiletAid: /尿器|便器|ポータブル|おむつ|オムツ|床上排泄/,
+      shyQ: /恥ずかし|嫌|申し訳|遠慮|迷惑/,
+      hearing: /難聴|聞こえ(?:にく|づら)|補聴器|視力[^。]{0,4}低下/,
+      explain: /理解|説明|聞き返|わから/,
+      motiveQ: /頑張|がんば|早く[^。]{0,10}(?:帰|歩|動|治)|自分で|やってみ|リハビリ[^。]{0,6}(?:したい|頑張)/,
+      progressUp: /(?:歩行|離床|リハビリ|歩け|立て)[^。]{0,16}(?:できた|延び|拡大|自立|可能となり|可能になっ|\d+\s*m)/,
+      analgesic: /鎮痛|ロキソ|カロナール|アセトアミノフェン|NSAIDs|セレコックス|ボルタレン|PCA|硬膜外/,
+      painEased: /痛[^。]{0,10}(?:軽減|和らい|落ち着|改善|楽)|NRS\s*[0-3](?!\d)|疼痛[^。]{0,6}(?:軽減|消失)/,
+      o2: /酸素\s*\d|カニューレ|酸素マスク|リザーバー|(?<!Sp)O2\s*\d/,
+      fluidLimit: /水分制限|飲水制限/,
+      thirstQ: /喉が渇|のどが渇|喉がかわ|水が飲みた/,
+      lowSalt: /減塩|塩分制限|心臓食|腎臓食|治療食/,
+      tasteQ: /味がな|味が薄|まず|おいしくな|美味しくな/,
+      denture: /義歯|入れ歯|歯がない|歯牙欠損/,
+      chew: /咀嚼|噛め|かめない|むせ/,
+      postop: /術後|手術/,
+      ileus: /排ガス(?:は)?(?:なし|ない|みられず)|腸蠕動[^。]{0,4}(?:低下|微弱|減弱|聴取できず)/,
+      lineQ: /管|点滴|チューブ|気にな|邪魔/,
+      fearFallQ: /転ぶ|転倒|怖|こわ/,
+      hesitate: /控え|ためら|拒否|進まない|やめ|嫌が/,
+      swallowHard: /むせ|嚥下[^。]{0,4}(?:困難|障害|遅れ)|飲み込[^。]{0,6}(?:にく|づら)/,
+      aspiration: /発熱|痰|肺炎|SpO2[^。]{0,6}(?:低下|8\d|9[0-3])/,
+      lowAlb: /Alb\s*[:：]?\s*(?:[0-2](?:\.\d)?|3\.[0-4])(?!\d)|アルブミン[^。]{0,6}低/,
+      woundSkin: /創|発赤|褥瘡|浮腫|皮膚/,
+      inflamLab: /CRP\s*[:：]?\s*(?:[1-9]\d?(?:\.\d+)?)(?:\s*mg)?|WBC\s*[:：]?\s*(?:1\d{4}|[2-9]\d{4}|1\d(?:\.\d)?\s*(?:×|x|千))|白血球[^。]{0,6}(?:増|高)/,
+      roleQ: /仕事|会社|職場|家事|孫|店|畑/,
+      worryQ: /心配|迷惑|戻れ|休め|どうしよう|不安/,
+      env: /同室|いびき|物音|音が|明る|モニター|アラーム|ナースコール|大部屋/,
+      daytime: /日中[^。]{0,10}(?:傾眠|うとうと|眠気|ぼんやり|寝て)|昼寝|傾眠/,
+      delir: /夜間[^。]{0,10}(?:大声|興奮|つじつま|ルート[^。]{0,4}(?:触|抜))|見当識|せん妄|昼夜逆転/,
+      age: /(?:[7-9]\d)\s*歳|高齢/
+    };
+    const REL_RULES = [
+      { id: 'pain>sleep', needs: [5], a: { re: RX.pain }, b: { re: RX.sleep }, lv: 'B', say: '痛みが睡眠を妨げている' },
+      { id: 'painQ>sleep', needs: [5], a: { q: RX.pain }, b: { re: RX.sleep }, lv: 'B', say: '痛みが睡眠を妨げている' },
+      { id: 'pain>intake', needs: [2], a: { re: RX.pain }, b: { re: RX.intakeLow }, lv: 'C', say: '痛みが食事の摂取を妨げている' },
+      { id: 'pain>adl', needs: [4], a: { re: RX.pain }, b: { re: /離床[^。]{0,6}(?:できず|進まない|ためら)|歩行[^。]{0,4}(?:困難|できず)|動けない|動かせない|(?:移乗|起き上が|立ち上が)[^。]{0,8}(?:困難|できない)/, not: /許可/ }, lv: 'B', say: '痛みが離床や動作を妨げている' },
+      { id: 'pain>fearQ', needs: [4, 10], a: { re: RX.pain }, b: { q: RX.anxietyQ, q2: RX.moveWord }, lv: 'C', say: '痛みの経験が、動くことへの不安につながっている' },
+      { id: 'dysp>adl', needs: [4, 8, 6], a: { re: RX.dyspnea }, b: { re: RX.adl, re2: /息切れ|息が上が|呼吸困難|Borg|休憩|休みながら|SpO2[^。]{0,8}(?:低下|8\d|9[0-3](?!\d))|呼吸数[^。]{0,6}(?:2[2-9]|3\d)/ }, lv: 'B', say: '息切れが身の回りの動作を制限している' },
+      { id: 'orthopnea>sleep', needs: [5], a: { re: /起座呼吸|横になると[^。]{0,8}(?:息|苦)|夜間[^。]{0,8}呼吸困難/ }, b: { re: RX.sleep }, lv: 'B', say: '横になると息苦しくなることが睡眠を妨げている' },
+      { id: 'cough>sleep', needs: [5], a: { re: RX.cough }, b: { re: RX.sleep }, lv: 'C', say: '咳が睡眠を妨げている' },
+      { id: 'nausea>intake', needs: [2], a: { re: RX.nausea }, b: { re: RX.intakeLow }, lv: 'B', say: '吐き気が食事の摂取量を減らしている' },
+      { id: 'nauseaQ>intake', needs: [2], a: { q: RX.nausea }, b: { re: RX.intakeLow }, lv: 'B', say: '吐き気が食事の摂取量を減らしている' },
+      { id: 'fever>intake', needs: [2], a: { re: RX.fever }, b: { re: RX.intakeLow }, lv: 'C', say: '発熱による消耗や食欲の低下が、摂取量の減少につながっている' },
+      { id: 'mouth>intake', needs: [2], a: { re: /口内炎|口腔内[^。]{0,6}(?:痛|びらん)|口の中[^。]{0,6}痛|咽頭痛/ }, b: { re: RX.intakeLow }, lv: 'B', say: '口の中の痛みが食事を妨げている' },
+      { id: 'mouthQ>intake', needs: [2], a: { q: /口の中[^」]{0,6}痛|口内炎|のどが痛/ }, b: { re: RX.intakeLow }, lv: 'B', say: '口の中の痛みが食事を妨げている' },
+      { id: 'appetiteQ>intake', needs: [2], a: { q: /食欲(?:が)?ない|食べたくない|おなかがすかない|お腹がすかない/ }, b: { re: RX.intakeLow }, lv: 'B', say: '食欲の低下が、摂取量の減少として実際に現れている' },
+      { id: 'intake>alb', needs: [2], a: { re: RX.intakeLow }, b: { re: RX.lowAlb }, lv: 'C', near: 7, say: '摂取量の不足が続き、栄養状態の低下が検査値にも表れている' },
+      { id: 'alb>skin', needs: [8, 9], a: { re: RX.lowAlb, bg: true }, b: { re: RX.woundSkin }, lv: 'R', near: 7, say: '栄養状態の低下が、創や皮膚の治りにくさにつながるおそれがある' },
+      { id: 'immob>bowel', needs: [3], a: { re: RX.immob }, b: { re: RX.bowelNone }, lv: 'B', near: 3, say: '安静による活動量の低下が腸の動きを弱め、排便がない状態につながっている' },
+      { id: 'opioid>bowel', needs: [3], a: { re: RX.opioid }, b: { re: RX.bowelNone }, lv: 'C', near: 3, say: '医療用麻薬の作用で腸の動きが抑えられ、排便がない状態につながっている' },
+      { id: 'intake>bowel', needs: [3], a: { re: /水分[^。]{0,8}(?:少な|控え|摂れ|不足)|(?<!\d)[0-5]割摂取|摂取[^。]{0,4}(?<!\d)[0-5]割/ }, b: { re: RX.bowelNone }, lv: 'C', near: 3, say: '食事や水分の量が少ないことが、便の量の減少や便の硬さにつながっている' },
+      { id: 'bowel>distension', needs: [3], a: { re: RX.bowelNone }, b: { re: /腹部膨満|お腹が張|おなかが張|腹満|腹部緊満/ }, lv: 'B', say: '排便がないことで腹部の張りが生じている' },
+      { id: 'bowel>distensionQ', needs: [3], a: { re: RX.bowelNone }, b: { q: /お腹が張|おなかが張|苦し|出そうで出ない/ }, lv: 'B', say: '排便がないことが、腹部の張りという苦痛になっている' },
+      { id: 'postop>ileus', needs: [3], a: { re: RX.postop }, b: { re: RX.ileus }, lv: 'B', near: 3, say: '手術や麻酔の影響で、腸の動きがまだ戻りきっていない' },
+      { id: 'diuretic>night', needs: [5], a: { re: RX.diuretic, bg: true }, b: { re: RX.nightUrine }, lv: 'C', say: '利尿薬の作用で夜間の排尿が増え、睡眠が途切れやすくなっている' },
+      { id: 'night>sleep', needs: [5], a: { re: RX.nightUrine }, b: { re: RX.sleep }, lv: 'B', say: '夜間の排尿が睡眠を中断させている' },
+      { id: 'night>fall', needs: [9], a: { re: RX.nightUrine }, b: { re: RX.unsteady }, lv: 'R', say: '夜間のトイレへの移動で転倒するおそれがある' },
+      { id: 'anxQ>sleep', needs: [5], a: { q: RX.anxietyQ }, b: { re: RX.sleep }, lv: 'C', say: '不安が睡眠を妨げている' },
+      { id: 'env>sleep', needs: [5], a: { re: RX.env }, b: { re: RX.sleep }, lv: 'C', say: '入院の環境の刺激（音や明るさ）が睡眠を妨げている' },
+      { id: 'sleep>daytime', needs: [5], a: { re: RX.sleep }, b: { re: RX.daytime }, lv: 'B', say: '夜間の睡眠不足が、日中の眠気につながっている' },
+      { id: 'sleep>delirium', needs: [5, 10], a: { re: RX.sleep }, b: { re: RX.delir }, lv: 'C', say: '睡眠の乱れが、せん妄を強めている' },
+      { id: 'ortho>drug', needs: [9, 4], a: { re: RX.antiHT, bg: true }, b: { re: RX.ortho, re2: RX.dizzy }, lv: 'R', say: '起立時のふらつきに薬の作用が重なり、転倒するおそれがある' },
+      { id: 'pd>fall', needs: [9, 4], a: { re: /すくみ|小刻み|突進|姿勢反射|動作緩慢|筋固縮/ }, b: { re: RX.fall }, lv: 'B', near: 7, say: '病気による歩き方や姿勢の変化が、ふらつきや転倒の起こりやすさにつながっている' },
+      { id: 'age>fall', needs: [9], a: { re: RX.age, bg: true }, b: { re: RX.unsteady }, lv: 'B', near: null, say: '加齢による筋力やバランスの低下があり、転倒しやすい状態にある' },
+      { id: 'sedative>fall', needs: [9], a: { re: RX.sedative, bg: true }, b: { re: /ふらつ|夜間[^。]{0,8}トイレ|転倒/ }, lv: 'R', say: '睡眠薬の作用が残る夜間や朝方に、ふらつきや転倒が起こるおそれがある' },
+      { id: 'edema+weight', needs: [2, 3], a: { re: RX.edema }, b: { re: RX.weightUp }, lv: 'B', say: '体に水分がたまっていることが、むくみと体重の増加の両方に表れている' },
+      { id: 'edema>dysp', needs: [1], a: { re: /浮腫|むくみ|体重[^。]{0,12}増|うっ血|胸水/ }, b: { re: RX.dyspnea }, lv: 'C', near: 3, say: '体にたまった水分が肺にも及び、息苦しさにつながっている' },
+      { id: 'urine>weight', needs: [2, 3], a: { re: /尿量[^。]{0,8}(?:少|減|低下)|乏尿/ }, b: { re: RX.weightUp }, lv: 'B', say: '尿として出る水分が少なく、体に水分がたまっている' },
+      { id: 'diuretic>weightDown', needs: [2, 3], a: { re: RX.diuretic, bg: true }, b: { re: /体重[^。]{0,12}(?:減|-\s*\d)|浮腫[^。]{0,6}(?:軽減|改善|消失)|尿量[^。]{0,6}(?:増|\d{4})/ }, lv: 'B', near: 7, say: '利尿薬により体にたまった水分が出され、効果が表れている' },
+      { id: 'swallow>asp', needs: [2, 1], a: { re: RX.swallowHard }, b: { re: RX.aspiration }, lv: 'C', near: 3, say: '飲み込みの障害から誤嚥が起こり、呼吸器の症状につながっている' },
+      { id: 'swallowQ>asp', needs: [2, 1], a: { q: /飲み込(?:みにく|めな|みづら)|むせ/ }, b: { re: RX.aspiration }, lv: 'C', near: 3, say: '飲み込みの障害から誤嚥が起こり、呼吸器の症状につながっている' },
+      { id: 'sputum>spo2', needs: [1], a: { re: RX.sputum }, b: { re: /SpO2\s*[:：]?\s*(?:8\d|9[0-3])(?!\d)/ }, lv: 'C', say: '痰を出しきれないことが、酸素化の低下につながっている' },
+      { id: 'sputumQ>spo2', needs: [1], a: { q: /痰|出せない|出しにく/ }, b: { re: /SpO2\s*[:：]?\s*(?:8\d|9[0-3])(?!\d)|呼吸数\s*(?:2[2-9]|3\d)/ }, lv: 'C', say: '痰を出しきれないことが、呼吸の状態の悪化につながっている' },
+      { id: 'pain>breath', needs: [1], a: { re: RX.pain }, b: { re: RX.deepBreath }, lv: 'C', say: '痛みのために深呼吸や咳が十分にできず、痰がたまりやすい' },
+      { id: 'smoke>sputum', needs: [1], a: { re: RX.smoke, bg: true }, b: { re: /痰/ }, lv: 'C', near: null, say: '喫煙の影響で気道の分泌物が多く、痰が出やすい' },
+      { id: 'fever+lab', needs: [7, 9], a: { re: RX.fever }, b: { re: RX.inflamLab }, lv: 'B', say: '発熱と炎症の値の上昇がそろっており、体内で炎症が起きている' },
+      { id: 'fever+local', needs: [7, 9], a: { re: RX.fever }, b: { re: RX.infectLocal }, lv: 'C', say: '発熱と局所の炎症の所見がそろっており、感染が起きている' },
+      { id: 'cath>fever', needs: [7, 9], a: { re: RX.catheter }, b: { re: RX.fever }, lv: 'C', say: '体に入っている管が感染の入り口になっている' },
+      { id: 'glu>infect', needs: [9], a: { re: RX.hyperGlu, bg: true }, b: { re: /創|感染|発熱|潰瘍/ }, lv: 'R', near: null, say: '血糖の高さが、感染しやすさや傷の治りにくさにつながるおそれがある' },
+      { id: 'hypo>sign', needs: [2], a: { re: /低血糖|血糖[^。]{0,6}(?:[3-6]\d)(?!\d)/ }, b: { re: RX.hypoSign }, lv: 'B', say: '低血糖の症状が実際に出ている' },
+      { id: 'anemia>tired', needs: [1, 4], a: { re: /貧血|Hb\s*[:：]?\s*(?:[5-9]|10)(?:\.\d)?(?!\d)/ }, b: { re: RX.tired }, lv: 'C', near: 3, say: '貧血による酸素を運ぶ力の低下が、息切れや疲れやすさにつながっている' },
+      { id: 'q>discharge', needs: [14], a: { re: RX.discharge, bg: true }, b: { q: RX.question }, lv: 'B', near: null, say: '退院後の生活に向けて具体的に知りたいという関心があり、学ぶ準備ができている' },
+      { id: 'burden>selfmng', needs: [14], a: { re: RX.selfMng, bg: true }, b: { q: RX.burden }, lv: 'R', near: null, say: '自己管理を続ける負担を感じており、退院後に続かなくなるおそれがある' },
+      { id: 'alone>watch', needs: [9, 14], a: { re: RX.alone, bg: true }, b: { re: RX.needWatch }, lv: 'B', near: null, say: '見守りや手助けが必要な状態で一人で過ごす時間があり、退院後の安全に支援が要る' },
+      { id: 'hobby>limit', needs: [13], a: { re: RX.hobby, bg: true }, b: { re: RX.limited }, lv: 'C', near: null, say: '楽しみにしていた活動が制限され、気分転換の機会が減っている' },
+      { id: 'body>Q', needs: [10, 12, 8], a: { re: RX.bodyChange }, b: { q: RX.bodyQ }, lv: 'B', near: null, say: '体の変化を受け止めることにつらさがある' },
+      { id: 'toilet>shy', needs: [3], a: { re: RX.toiletAid }, b: { q: RX.shyQ }, lv: 'R', near: null, say: '人の手を借りる排泄への抵抗から、排泄を我慢するおそれがある' },
+      { id: 'line>dress', needs: [6, 8], a: { re: /点滴|ルート|ドレーン|ギプス|装具|シーネ/ }, b: { re: /更衣[^。]{0,10}(?:介助|困難|時間)|着替[^。]{0,8}(?:介助|困難)/ }, lv: 'C', say: 'ライン類や装具があることが、更衣を難しくしている' },
+      { id: 'restrict>selfcare', needs: [6, 8], a: { re: RX.restrict }, b: { re: RX.selfcareHard }, lv: 'B', near: null, say: '治療上の動作の制限が、身の回りの動作に影響している' },
+      { id: 'wet>skin', needs: [8], a: { re: RX.wet }, b: { re: RX.redness }, lv: 'B', say: '皮膚が湿った状態が続き、皮膚の傷みにつながっている' },
+      { id: 'turn>skin', needs: [8], a: { re: RX.turnHard }, b: { re: RX.boneSite, re2: /発赤|褥瘡/ }, lv: 'B', say: '自分で体の向きを変えられないことが、圧迫による皮膚の変化につながっている' },
+      { id: 'dementia>safety', needs: [9], a: { re: RX.dementia, bg: true }, b: { re: RX.danger }, lv: 'B', near: null, say: '危険の判断が難しく、自分で安全を守ることが難しい' },
+      { id: 'hearing>explain', needs: [10, 14], a: { re: RX.hearing, bg: true }, b: { re: RX.explain }, lv: 'R', near: null, say: '聞こえや見え方の低下が、説明の理解に影響するおそれがある' },
+      { id: 'motive>progress', needs: [4, 12], a: { q: RX.motiveQ }, b: { re: RX.progressUp }, lv: 'C', near: 3, say: '回復への意欲が、離床の進み具合を支えている' },
+      { id: 'analgesic>eased', needs: [4], a: { re: RX.analgesic }, b: { re: RX.painEased }, lv: 'B', say: '鎮痛薬で痛みが和らいでおり、使う時機を工夫すれば動作を進められる' },
+      { id: 'o2>spo2', needs: [1], a: { re: RX.o2 }, b: { re: /SpO2\s*[:：]?\s*(?:9[4-9]|100)(?!\d)/, not: /室内気|室内空気|RA(?![A-Za-z])|room\s*air|ルームエア|酸素(?:投与)?(?:終了|中止|off|オフ)/i }, lv: 'B', say: '酸素投与によって酸素化が保たれている。投与量を減らすときの変化を確かめる必要がある' },
+      { id: 'fluid>thirst', needs: [2], a: { re: RX.fluidLimit, bg: true }, b: { q: RX.thirstQ }, lv: 'B', near: null, say: '水分制限による口の渇きが、つらさになっている' },
+      { id: 'salt>taste', needs: [2], a: { re: RX.lowSalt, bg: true }, b: { q: RX.tasteQ }, lv: 'B', near: null, say: '治療食の味の物足りなさが、食事量の低下につながっている' },
+      { id: 'denture>chew', needs: [2], a: { re: RX.denture, bg: true }, b: { re: RX.chew }, lv: 'C', near: null, say: '歯の状態が、噛むことや飲み込むことに影響している' },
+      { id: 'line>moveQ', needs: [4], a: { re: RX.line }, b: { q: RX.lineQ }, lv: 'C', say: '体に入った管が気になり、動くことをためらわせている' },
+      { id: 'fearFall>hesitate', needs: [4, 9], a: { q: RX.fearFallQ }, b: { re: /(?:歩行|離床|立位|リハビリ)[^。]{0,10}(?:控え|ためら|拒否|進まない|嫌が)/ }, lv: 'B', say: '転ぶことへの怖さが、離床を控えさせている' },
+      { id: 'role>worry', needs: [12], a: { re: RX.immob, bg: true }, b: { q: RX.roleQ, q2: RX.worryQ }, lv: 'C', near: null, say: '入院による仕事や家庭での役割の中断が、心配の種になっている' },
+      { id: 'restrictQ>mood', needs: [10, 13], a: { re: RX.restrict }, b: { q: /退屈|暇|つまらな|気が滅入|いらいら|イライラ/ }, lv: 'B', near: null, say: '動きを制限された生活が、気分の落ち込みやいらだちにつながっている' }
+    ];
+    // その欲求で、型の b（結果の側）に当たる記録があり、a に当たる記録もあるか（欲求の割り振りを決めるための簡易な確かめ）
+    function relRuleFires(cp, r, n, facts, hit, pre) {
+      const bs = facts.some(f => (f.item.hendersonIds || []).includes(n) && !pre(f) && hit(f, r.b));
+      return bs && facts.some(f => (r.a.bg || !pre(f)) && hit(f, r.a));
+    }
+    // 2つの記録の関係を、型の表で探す。1つの欲求につき、強い推論から順に5つまで
+    function relByRules(cp, needId, labels, already) {
+      const items = (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && !i.diseaseGeneral && (i.type === 's' || i.type === 'o'));
+      const facts = items.flatMap(i => afFactsOfItem(i).map(f => ({ ...f, item: i }))).filter(f => f.speaker !== 'family' && f.certainty === 'fact' && f.state !== 'planned' && f.state !== 'goal' && !(typeof afIsNurseAct === 'function' && afIsNurseAct(f.text)));
+      const L = id => { const l = labels[id]; return l ? `（${l}）` : ''; };
+      const dayOf = f => { const w = afDayOf(f, f.item); return w ? w.day : null; };
+      const pre = f => (f.time && f.time.phase === 'before') || /^入院前/.test(String(f.item.timestamp || ''));
+      const NEG = /(?:は|も)?(?:なし|ない|みられない|みられず|認めない|認めず|消失)(?:[。、]|$)/;
+      const hit = (f, m) => {
+        if (m.q) { const q = (String(f.text).match(/「[^」]{2,80}」/g) || []).find(x => m.q.test(x) && (!m.q2 || m.q2.test(x))); return q || null; }
+        // 基準値の括弧は外す。問いかけ・目的・注意や予防の見立て・痛みの弱い値の節は、所見として使わない
+        const t = afPlain(f.text).replace(/\s*[（(]\s*基準値[^）)]*[）)]?/g, '').replace(/^([^:：「」、。\d]{1,8})\s*[:：]\s*(?=\S)/, '$1は');
+        if (m.not && m.not.test(t)) return null;
+        const OPIN = /尋ね|聞くと|について|目的|注意が必要|必要がある|予防|リスク|おそれ|可能性|予定|指導|説明/;
+        const seg = t.split(/[、。]/).find(x => m.re.test(x) && !NEG.test(x.slice(x.search(m.re))) && !OPIN.test(x) && !(/NRS|ペインスケール|安静時|体動時/.test(x) && m.re === RX.pain && !/[4-9]|10/.test((x.match(/\d+/g) || []).join(' '))));
+        if (!seg) return null;
+        if (m.re2 && !m.re2.test(t)) return null;
+        return relClip(seg, 30);
+      };
+      const out = [];
+      const usedPair = new Set(already || []);
+      const said = new Set();
+      REL_RULES.filter(r => r.needs.includes(needId)).forEach(r => {
+        if (out.length >= 8 || said.has(r.say)) return;
+        // 同じ型は、関係が成り立つ欲求のうち表の順でいちばん先の欲求でだけ述べる（同じ文を欲求ごとに繰り返さない）
+        const home = r.needs.find(n => n === needId || relRuleFires(cp, r, n, facts, hit, pre));
+        if (home !== needId) return;
+        const bs = facts.filter(f => (f.item.hendersonIds || []).includes(needId) && !pre(f)).map(f => ({ f, s: hit(f, r.b) })).filter(x => x.s);
+        if (!bs.length) return;
+        const as = facts.map(f => ({ f, s: hit(f, r.a) })).filter(x => x.s && (r.a.bg || !pre(x.f)));
+        for (const b of bs.slice().reverse()) {
+          const near = r.near === undefined ? 2 : r.near;
+          const a = as.find(x => x.f.itemId !== b.f.itemId && (near === null || r.a.bg && pre(x.f) || (() => { const da = dayOf(x.f), db = dayOf(b.f); return da === null || db === null || (Math.abs(da - db) <= near && da <= db + (r.lv === 'B' ? 0 : 1)); })()));
+          if (!a) continue;
+          const key = `${a.f.itemId}|${b.f.itemId}`;
+          if (usedPair.has(key)) continue;
+          usedPair.add(key); said.add(r.say);
+          const end = r.lv === 'B' ? 'と考える' : r.lv === 'C' ? '可能性がある' : '';
+          const say = r.lv === 'C' ? r.say.replace(/(?:ている|ていない|でいる)$/, m => m) : r.say;
+          // 2つの記録を順に述べ（原因の側は続ける形、結果の側は言い切る形）、「これらを合わせると」で1つの意味にする
+          const isQ = x => /^「/.test(x);
+          const fin = x => x.replace(/があり$/, 'がある').replace(/(?<![あ])り$/, 'る').replace(/し$/, 'した').replace(/(?<=[進休])み$/, 'む').replace(/認め$/, '認める').replace(/増加$/, '増加している');
+          const aT = isQ(a.s) ? `${a.s}${L(a.f.itemId)}と話しており` : `${a.s}${L(a.f.itemId)}`;
+          const bT = isQ(b.s) ? `${b.s}${L(b.f.itemId)}と話している` : `${fin(b.s)}${L(b.f.itemId)}`;
+          out.push({ type: 'rule', rule: r.id, lv: r.lv, ids: [a.f.itemId, b.f.itemId], text: `${aT}、${bT}。これらを合わせると、${say}${end}。` });
+          break;
+        }
+      });
+      const rank = { B: 0, R: 1, C: 2 };
+      return out.sort((x, y) => rank[x.lv] - rank[y.lv]);
+    }
     function afRelations(cp, needId, labels = {}) {
       const items = (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && !i.diseaseGeneral && (i.type === 's' || i.type === 'o') && (i.hendersonIds || []).includes(needId));
       const byId = new Map(items.map(i => [i.id, i]));
@@ -436,7 +654,11 @@
       } else if (worse.length) {
         core = `これらを合わせると、${worse.slice(0, 2).map(d => d.name).join('や')}は悪化の向きにあり、原因を確かめて早めに対応することが要点になる。`;
       }
-      return { relations: out.slice(0, 4), core, usedIds: new Set(out.slice(0, 4).flatMap(r => r.ids)) };
+      // v.313: 型の表による関係を足す（記録の組が重ならないもの）。全体で6つまで
+      const pairs = out.map(r => r.ids.slice(0, 2).join('|'));
+      const ruled = relByRules(cp, needId, labels, pairs);
+      const all = out.slice(0, 4).concat(ruled).slice(0, 6);
+      return { relations: all, core, usedIds: new Set(all.flatMap(r => r.ids)) };
     }
 
     function kwStripHistory(text) {
@@ -514,4 +736,4 @@
       return true;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { afRelations, afIsNurseAct, afNurseFacts, afFromNurseAct, NEED_VIEWPOINTS, NEED_VIEWPOINT_SOURCE, needViewpointTags, needViewpointsMissing, kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { REL_RULES, afRelations, afIsNurseAct, afNurseFacts, afFromNurseAct, NEED_VIEWPOINTS, NEED_VIEWPOINT_SOURCE, needViewpointTags, needViewpointsMissing, kwHasDrain, kwStripHistory, afClauses, afFactsOfItem, afFacts, afFactFor, afDatable, afSummary, afProgress, afMergeProgress, kwProfileFromText, kwProfile, kwWhenOf, kwApplies });
