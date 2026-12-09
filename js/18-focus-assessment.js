@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.320'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.321'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -756,6 +756,10 @@
           reasons.forEach(r => { const k = chConceptOf(r.topic.label) || chConceptOf(r.topic.plan.source); if (k && r.counter.length && !counters[k]) counters[k] = `${crNoun(r.counter[0].label)}${focusLabelsOf(r.counter[0].ids, data.labels)}`; });
           chainSentences(cp, needId, established, data.labels, counters).forEach(c => para.push('\u2063' + c.text));
         } catch (e) { /* chains are optional */ }
+      }
+      // v.321: drugs (purpose, action, what to watch, observed side effect) and general anaesthesia (effect within its period, recovery findings)
+      if (typeof txDrugSentences === 'function') {
+        try { txDrugSentences(cp, needId, data.labels).forEach(t => para.push('\u2063' + t)); const ga = txAnesthesiaSentence(cp, needId, data.labels); if (ga) para.push('\u2063' + ga); } catch (e) { /* optional */ }
       }
       const usedLabels = rel ? new Set([...rel.usedIds].map(id => data.labels[id]).filter(Boolean)) : null;
       const bp = typeof jdBuild === 'function' ? jdBuild(cp, needId, { labels: data.labels, verdict, established, stat, reasons, rel, all }) : null;

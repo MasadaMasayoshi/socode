@@ -5,7 +5,7 @@
     // Rules: every node cites the record that shows it; a chain never proves a node that the record does not show;
     // counter-evidence for the problem limits the claim; forward steps are risks (おそれ), not facts.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.320'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.321'; // Version stamp (scripts/stamp-version.js)
 
     // Nursing problem name → concept key in the concept graph
     const CH_PROBLEM = [[/家族/, 'family'], [/便秘|排便/, 'bowel'], [/疼痛|痛み/, 'pain'], [/不安/, 'anxiety'], [/睡眠/, 'sleep'], [/転倒|転落/, 'fall'], [/感染/, 'infection'],
@@ -19,7 +19,7 @@
       urine: '排尿の変化', joint: '関節の不安定さ', leak: '縫合不全', age: '加齢', neuro: '神経の障害', chemo: '化学療法', med: '薬の作用', drain: '体に入っている管' };
     // Root events: a chain is most useful when it reaches one of these
     const CH_ROOT = /^(?:surgery|age|neuro|chemo|u:)/; // 'med' (any drug) is too general to start a chain
-    function chNoun(k) { return CH_NOUN[k] || String(k).replace(/^u:/, ''); }
+    function chNoun(k, ev) { if (k === 'surgery' && ev && ev.get('surgery') && /全身麻酔|全麻/.test(ev.get('surgery').text + (ev.get('surgery').clause || ''))) return '全身麻酔と手術'; return CH_NOUN[k] || String(k).replace(/^u:/, ''); }
     function chConceptOf(problem) { const h = CH_PROBLEM.find(([re]) => re.test(String(problem || ''))); return h ? h[1] : null; }
 
     // Where each concept is shown in the record: one clause that names the concept itself (its own words), is not negated,
@@ -29,6 +29,7 @@
     // Strict wording that shows each concept as a finding (the general concept vocabulary is too broad for a chain node)
     const CH_EV = {
       surgery: /(?:術|手術)(?:を)?(?:施行|実施|を受け)|置換術|切除術|接合術|造設術|形成術/,
+      age: /\d{2,3}\s*歳/,
       chemo: /(?:化学療法|抗がん剤|寛解導入)[^。、]{0,12}(?:開始|施行|投与|中)/,
       immobility: /(?:床上|ベッド上)安静|安静度|臥床|牽引|固定中|離床[^。、]{0,4}(?:でき|進ま)/,
       pain: /痛(?:い|み|む|く)|疼痛|NRS\s*[:：]?\s*[4-9]|ペインスケール[^。、]{0,4}[4-9]/,
@@ -80,7 +81,8 @@
             if (m) {
               const qs = [...src.matchAll(/「[^」]*」/g)];
               const q = qs.find(x => m.index >= x.index && m.index < x.index + x[0].length) || (CH_VOICE_OK.has(k) ? qs.find(x => re.test(x[0])) : null);
-              if (q) shown = q[0];
+              if (k === 'age') shown = m[0]; // only the age, not the whole identity line
+              else if (q) shown = q[0];
               else {
                 const st = src.lastIndexOf('、', m.index) + 1; let en = src.indexOf('、', m.index + m[0].length); if (en < 0) en = src.length;
                 shown = src.slice(st, en);
@@ -90,7 +92,7 @@
               if (k === 'nausea' && /べたべた|汗|髪|かゆ/.test(shown)) return; // 「体がべたべたして気持ちが悪い」 is not nausea
               if (!CH_ROOT.test(k) && /目的で|目的に/.test(shown)) return;      // the purpose of admission is not a finding
             }
-            if (!prev || score > prev.score) ev.set(k, { id: i.id, text: shown.replace(/^[^:：「」、。\d]{1,8}\s*[:：]\s*/, '').replace(/[。\s]+$/, ''), score });
+            if (!prev || score > prev.score) ev.set(k, { id: i.id, clause: String(i.text), text: shown.replace(/^[^:：「」、。\d]{1,8}\s*[:：]\s*/, '').replace(/[。\s]+$/, ''), score });
           });
         });
       });
@@ -121,7 +123,7 @@
       const out = [];
       const clip = t => { let x = String(t || ''); if (/^「/.test(x) && x.length > 28) return `${x.slice(0, 26).replace(/[、。\s]+$/, '')}…」`; if (x.length > 28) x = x.slice(0, 28).replace(/[、・\s][^、・\s]*$/, ''); const o = Math.max(x.lastIndexOf('('), x.lastIndexOf('（')), c = Math.max(x.lastIndexOf(')'), x.lastIndexOf('）')); if (o > c) x = x.slice(0, o); return x.replace(/[、・\s]+$/, ''); };
       const shownOnce = new Set();
-      const node = k => { const e = ev.get(k); if (!e) return chNoun(k); const key = `${e.id}|${e.text}`; if (shownOnce.has(key)) return chNoun(k); shownOnce.add(key); const L = labels[e.id] ? `（${labels[e.id]}）` : ''; return `${chNoun(k)}（${clip(e.text)}）${L}`; };
+      const node = k => { const e = ev.get(k); if (!e) return chNoun(k); const key = `${e.id}|${e.text}`; if (shownOnce.has(key)) return chNoun(k); shownOnce.add(key); const L = labels[e.id] ? `（${labels[e.id]}）` : ''; return `${chNoun(k, ev)}（${clip(e.text)}）${L}`; };
       (problems || []).slice(0, 2).forEach(p => {
         shownOnce.clear();
         const target = chConceptOf(p.problem);
@@ -134,6 +136,10 @@
         const name = String(p.problem).replace(/（[^）]*）$/, '');
         let t = `${node(root)}をきっかけに、${mids.map(node).join('、さらに')}が生じ、${ev.has(target) ? `${node(target)}として` : ''}${name}につながっていると考える。`;
         // Counter-evidence for the problem limits how strongly the root is said to still act
+        // Other recorded direct causes of the same problem work together with the main path (e.g. anaesthesia and bed rest for constipation)
+        const also = causes.filter(([x, y]) => y === target && ev.has(x) && !path.includes(x) && x !== 'med' && !CH_ENDPOINT.has(x)).slice(0, 2).map(([x]) => x);
+        // Several causes can act together: name every recorded direct cause, not only the one on the main path
+        if (also.length) t += `あわせて、${also.map(node).join('、')}も${chNoun(target)}に関わっていると考える。`;
         const ctr = counters[target];
         if (ctr) t += `ただし、${ctr}もあり、${chNoun(root)}の影響が今も強く続いているとは言い切れない。`;
         // Forward: secondary problems not yet in the record are risks; a two-way link with a recorded problem is a vicious circle
