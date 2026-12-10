@@ -61,3 +61,19 @@ test('v.335 チャッピーの評価への対応：摂取量の低下に複数�
   assert.doesNotMatch(t, /高齢/); // 69歳の本人に「高齢」を当てない（夫の72歳を本人の年齢にしない）
   assert.doesNotMatch(t, /食べられない原因/);
 });
+
+test('v.336 尿量の十分な記録で排泄を判断する／計画の問題と推論の確からしさをそろえる／咳のときの胸痛を食事量低下の原因にしない', () => {
+  const t3 = app.buildFocusDraft(load('急性骨髄性白血病'), 3).focusAnalysis;
+  assert.doesNotMatch(t3, /排泄は、入院前の記録がないうえ、入院後の充足を判断できる直接の記録/);
+  const d = app.buildFocusDraft(load('事例1_肺炎'), 2);
+  assert.doesNotMatch(d.focusAnalysis, /栄養摂取量の不足の可能性はあるが、判断できる情報が足りない/);
+  assert.doesNotMatch(d.focusProblem + d.focusAnalysis, /痛みによる食事量の低下|痛みにより、食事が十分にとれず/);
+});
+
+test('v.336 記録のない欲求に問題を置かず、記録のある関連欲求で説明する／病気の原因（転倒・骨密度）を別の問題の関連因子に並べない', () => {
+  const cp = load('小児喘息');
+  assert.match(app.buildFocusDraft(cp, 1).focusProblem, /#1 活動耐性低下/);
+  assert.doesNotMatch(app.buildFocusDraft(cp, 4).focusProblem, /#1 活動耐性低下/);
+  const t = app.buildFocusDraft(load('認知症大腿骨骨折'), 2);
+  assert.doesNotMatch(t.focusProblem + t.focusAnalysis, /栄養摂取量不足の関連因子として[^。]*転倒による外力/);
+});

@@ -6,7 +6,7 @@
 // ⑤ 検査値の単位の誤りを見つける（元の値は直さない）
 // 元の表示カードは変えない。判定の4区分（充足・未充足・判定保留・情報不足）も増やさない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.313'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['19'] = 'v.336'; // Version stamp (scripts/stamp-version.js)
 
     const cvNorm = t => String(t || '').normalize('NFKC');
     const cvPlain = t => cvNorm(t).replace(/[「」『』\s]/g, '');
@@ -372,7 +372,7 @@
         const v = cvNeedVerdict(cp, n);
         const mine = plans.filter(p => (p.relatedNeeds || []).includes(n));
         if (v === 'unmet' && !mine.length) out.push({ id: `need${n}`, msg: `「${needName(n)}」は満たされていないと判断しているが、対応する看護問題がない（記録から問題を立てるか、判断の根拠を見直す）。` });
-        if (v === 'met') mine.forEach(p => { const k = typeof cvProblemStatus === 'function' ? cvProblemStatus(cp, p).kind : 'actual'; const home = typeof focusHomeNeed === 'function' ? focusHomeNeed(p) : null; if (k === 'actual' && (home === null || home === n)) out.push({ id: `plan${p.id}`, msg: `「${needName(n)}」は満たされていると判断しているが、実在の問題「${String(p.problem).slice(0, 24)}」が挙がっている。` }); });
+        if (v === 'met') mine.forEach(p => { const k = typeof cvProblemStatus === 'function' ? cvProblemStatus(cp, p).kind : 'actual'; const home = typeof focusHomeNeed === 'function' ? focusHomeNeed(p, cp) : null; if (k === 'actual' && (home === null || home === n)) out.push({ id: `plan${p.id}`, msg: `「${needName(n)}」は満たされていると判断しているが、実在の問題「${String(p.problem).slice(0, 24)}」が挙がっている。` }); });
       }
       mapProblems.forEach(m => { const k = key(m.label); if (k && plans.length && !planKeys.has(k) && !plans.some(p => key(p.problem).includes(k) || k.includes(key(p.problem)))) out.push({ id: `map${m.id}`, msg: `関連図の問題「${String(m.label).slice(0, 24)}」が看護計画にない。` }); });
       return out;

@@ -1,7 +1,7 @@
 // 問題の推論 → 理論的裏付け → 患者固有の原因分析 を、症状ごとの知識表から共通の手順で行う。
 // 一般的な知識（定義・病態・典型的な原因）は、患者に実際に起きた事実とは分けて扱う。
 // 記録にない原因（水分摂取不足など）は作らず、「記録がない」「可能性がある」と書く。
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.335'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['20'] = 'v.336'; // Version stamp (scripts/stamp-version.js)
 
     // v.265: a cause/finding/info entry with `ctx` applies only when the record's own context fits (e.g. dislocation only for hip/joint-replacement or fracture cases).
     const CR_CTX_ORTHO = /股関節|人工骨頭|人工関節|人工膝|THA|BHA|TKA|大腿骨|骨折|脱臼|免荷|(?:股|膝)[^。]{0,6}荷重制限|下肢の手術/;
@@ -285,13 +285,16 @@
     function crTopicsForNeed(cp, needId) {
       // v.311: 看護計画に挙がった問題の推論は、その問題の主な欲求（関係する欲求の1つ目）で行う。計画にある問題の推論を先に並べる
       const plans = typeof carePlanList === 'function' ? carePlanList(cp) : [];
-      const homeOf = p => (typeof focusHomeNeed === 'function' ? focusHomeNeed(p) : ((p.relatedNeeds || [])[0] ?? null));
+      const homeOf = p => (typeof focusHomeNeed === 'function' ? focusHomeNeed(p, cp) : ((p.relatedNeeds || [])[0] ?? null));
       const planned = t => plans.some(p => t.plan.test(String(p.problem || '')));
       return CR_TOPICS.filter(t => {
         if (!t.needsPlan) return t.needs.includes(needId);
         const ps = plans.filter(p => t.plan.test(String(p.problem || '')));
         return ps.some(p => { const h = homeOf(p); return h === needId || (h === null && t.needs.includes(needId)); });
       }).map(t => crAnalyzeTopic(cp, t)).filter(r => r.status !== 'none' && r.status !== 'resolved')
+        // v.336: when this patient's plan already states the topic as a present (actual) problem, its own triggering records are
+        // the problem's evidence; the reasoning says so instead of 「判断できる情報が足りない」 next to 「（実際の問題）」.
+        .map(r => (!r.topic.risk && ['suspected', 'insufficient'].includes(r.status) && r.triggers.length && plans.some(p => (p.relatedNeeds || [])[0] === needId && r.topic.plan.test(String(p.problem || '')) && !/リスク|危険|おそれ|可能性|疑い/.test(String(p.problem || ''))) ? { ...r, status: 'supported' } : r))
         .sort((a, b) => (planned(b.topic) ? 1 : 0) - (planned(a.topic) ? 1 : 0));
     }
     // A finding label used as a noun in a sentence: 「食事量が少ない」→「食事量が少ないこと」, 「介助が必要」→「介助が必要なこと」.

@@ -4,7 +4,7 @@
     // and the drugs in use, its help (TP) from the actions a restriction changes, and its teaching (EP) from why the restriction is set.
     // The self-check lists only the items that apply to this patient and need, and checks that the final text still carries them.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.335'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.336'; // Version stamp (scripts/stamp-version.js)
 
     // What to observe when a recorded condition is a cause of the problem
     const RC_OBS = {
@@ -190,6 +190,8 @@
       const RECORD_TYPES = new Set(['symptom', 'vital', 'lab', 'disease', 'treatment', 'patient_fact', 'medication']);
       const newId = pre => (typeof rmNewId === 'function' ? rmNewId(pre) : `${pre}_${Math.random().toString(36).slice(2, 10)}`);
       const typeOf = (k, text) => (k === 'age' ? 'patient_fact' : k === 'neuro' || /^u:/.test(k) ? 'disease' : k === 'surgery' ? 'treatment' : /\d\s*(?:g\/dL|mg\/dL|mEq|mmol|U\/L)/.test(text) ? 'lab' : 'symptom');
+      const itemById = new Map(rcItems(cp).map(i => [String(i.id), i]));
+      const needsOf = e => { const i = e && itemById.get(String(e.id)); return i ? (i.hendersonIds || []) : []; };
       let added = 0;
       map.nodes.filter(n => n.type === 'nursing_problem').forEach(p => {
         const target = chConceptOf(p.label);
@@ -200,7 +202,11 @@
         const path = chBackward(target, ev).filter(k => k !== target);
         const direct = edges.filter(([x, y]) => y === target && x !== 'med').map(([x]) => x);
         const want = [...new Set([...path.slice().reverse(), ...direct])]
-          .filter(k => ev.has(k) && !shown.has(k) && RC_PLAN_PAIRS[k] && RC_PLAN_PAIRS[k].test(target)).slice(0, 2);
+          .filter(k => ev.has(k) && !shown.has(k) && RC_PLAN_PAIRS[k] && RC_PLAN_PAIRS[k].test(target))
+          // v.336: pain that the record ties to coughing or breathing (chest pain on coughing) is not shown as the cause of eating less,
+          // unless the record itself is among the eating records
+          .filter(k => !(k === 'pain' && target === 'nutrition') || needsOf(ev.get(k)).includes(2) || !/咳|せき|呼吸|深呼吸|息を吸/.test(String(ev.get(k).clause || ev.get(k).text || '')))
+          .slice(0, 2);
         want.forEach(k => {
           const e0 = ev.get(k);
           // Reuse only a box made from the same record that shows this cause (not an instruction or an evaluation by staff)
@@ -290,6 +296,35 @@
       if (qi) { const qq = String(qi.text).match(/「[^」]{2,40}」/); if (qq) out += `本人も${qq[0]}${L(qi)}と話しており、そのつらさを感じている。`; }
       return out;
     }
+    // v.336: the same "one state, several causes" reading for every need and problem, from the general concept graph
+    // (CTX_CAUSES: which conditions lead to which) and the record evidence (chEvidence). The table above adds everyday
+    // contributors the graph does not name (fatigue, neglect). A cause counts when its record belongs to this need, or is an
+    // observation (not a remark) — a remark about another need is not read into this one.
+    // pairs in the general graph too loose to name as a cause of this patient's state
+    const RC_WEAK = new Set(['skin>anxiety', 'nausea>anxiety', 'skin>fall']);
+    function rcMultiCauseGeneral(cp, needId, problems, labels = {}) {
+      if (typeof chEvidence !== 'function' || typeof CTX_CAUSES === 'undefined') return [];
+      const ev = chEvidence(cp, labels);
+      const itemsById = new Map(rcItems(cp).map(i => [String(i.id), i]));
+      const mine = id => { const i = itemsById.get(String(id)); return i && (i.hendersonIds || []).includes(needId); };
+      const usable = e => { const i = itemsById.get(String(e.id)); return !!i && (mine(e.id) || i.type === 'o'); };
+      const L = e => (labels[e.id] ? `（${labels[e.id]}）` : '');
+      const clip = t => { let x = String(t || ''); if (/^「/.test(x) && x.length > 24) return `${x.slice(0, 22).replace(/[、。\s]+$/, '')}…」`; if (x.length > 24) x = x.slice(0, 24).replace(/[、・\s][^、・\s]*$/, ''); return x; };
+      const out = [];
+      const targets = [...new Set((problems || []).map(p => (typeof chConceptOf === 'function' ? chConceptOf(p.problem || p.name || p) : null)).filter(Boolean))];
+      targets.forEach(target => {
+        const st = ev.get(target);
+        if (!st || !mine(st.id)) return; // the state itself must be recorded in this need
+        const causes = CTX_CAUSES.filter(([x, y]) => y === target && x !== target && x !== 'med' && !RC_WEAK.has(`${x}>${y}`) && ev.has(x) && usable(ev.get(x)))
+          .map(([x]) => x).filter((x, k, a) => a.indexOf(x) === k)
+          .filter((x, k, a) => a.findIndex(y => ev.get(y).text === ev.get(x).text) === k); // one record names one cause
+        if (causes.length < 2) return;
+        const parts = causes.slice(0, 4).map(x => `${chNoun(x, ev)}（${clip(ev.get(x).text)}）${L(ev.get(x))}`);
+        out.push(`${chNoun(target, ev)}（${clip(st.text)}）${L(st)}には、${parts.join('、')}が重なって関わっていると考える。`);
+      });
+      return out;
+    }
+
     // v.335: eating broken into its actions (taking food to the mouth, seeing the whole tray, swallowing, keeping on to the end,
     // noticing food left at the mouth, preparing the meal). What is kept and what is hard, each with its record.
     const EAT_PARTS = [
@@ -313,4 +348,4 @@
       return `食事の動作に分けてみると、${ok.length ? `${ok.join('、')}はできているが、` : ''}${ng.join('、')}に難しさがある。${none.length ? `${none.slice(0, 2).join('・')}の記録はなく、確かめる必要がある。` : ''}`;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { MC_TARGETS, rcMultiCause, rcEatingParts, RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { MC_TARGETS, rcMultiCause, rcMultiCauseGeneral, rcEatingParts, RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
