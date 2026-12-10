@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.317'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.332'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -107,6 +107,21 @@
     }
 
     // 文の単位（kind つき）を、設計書に沿って7つの段の順に並べ直し、選ばなかった記録の羅列を外す
+    // v.332: one line of thought per nursing problem. The state, cause and impact steps (2–4) are regrouped so that each problem
+    // is told in one block (its state → its causes → its effect on life), in the order the problems are set; sentences about
+    // none of the problems follow them. Background (1), forecast (5), care (6) and judgment (7) keep their places.
+    function jdGroupByProblem(units, bp) {
+      const probs = (bp && bp.problems || []).filter(p => p.name);
+      if (probs.length < 2 || typeof edConcepts !== 'function') return units;
+      const keysOf = p => { const s = new Set(edConcepts(p.name, true)); const k = typeof chConceptOf === 'function' ? chConceptOf(p.name) : null; if (k) s.add(k); if (s.has('mobility')) { s.add('immobility'); s.add('joint'); } return s; };
+      const pk = probs.map(keysOf);
+      const mid = units.filter(u => u.s >= 2 && u.s <= 4);
+      if (mid.length < 3) return units;
+      const owner = u => { const c = edConcepts(u.text, true); const i = pk.findIndex(ks => [...ks].some(k => c.has(k))); return i < 0 ? probs.length : i; };
+      const grouped = mid.map((u, n) => ({ u, g: owner(u), n })).sort((a, b) => a.g - b.g || a.u.s - b.u.s || a.n - b.n).map(x => x.u);
+      const head = units.filter(u => u.s < 2), tail = units.filter(u => u.s > 4);
+      return [...head, ...grouped, ...tail];
+    }
     function jdShape(units0, bp, labels) {
       let units = units0;
       if (!bp || bp.mode === 'met' || bp.mode === 'unknown') return units;
@@ -197,7 +212,8 @@
         const text = `${facts.join('、')}${st ? `。これらから、${st}${/おそれがある$|可能性がある$/.test(st) ? 'と考える' : '状態にあると考える'}` : ''}。`;
         kept.push({ text, kind: 'now', s: 2, k: -1 });
       }
-      const out = kept.filter(u => !interp.includes(u)).sort((a, b) => a.s - b.s || a.k - b.k);
+      let out = kept.filter(u => !interp.includes(u)).sort((a, b) => a.s - b.s || a.k - b.k);
+      out = jdGroupByProblem(out, bp);
       return out.map(({ text, kind }) => ({ text, kind }));
     }
 

@@ -28,3 +28,12 @@ test('術後・骨折の痛みは、安静を経由した連鎖にしない（�
   const t = app.buildFocusDraft(load('患者36'), 4).focusAnalysis;
   assert.doesNotMatch(t, /をきっかけに、安静による活動量の低下[^。]*が生じ、痛み/);
 });
+
+test('v.332 看護問題ごとに一つの筋で語る（痛みの文がまとまり、可動性の文の前に来る）・連鎖は回り道しない', () => {
+  const t = app.buildFocusDraft(load('患者36'), 4).focusAnalysis.split('\n');
+  const firstMob = t.findIndex(l => /移動・活動の制限があると考える/.test(l));
+  const lastPain = t.map((l, i) => (/疼痛があると考える|痛みが動作によって強まって/.test(l) ? i : -1)).filter(i => i >= 0).pop();
+  assert.ok(firstMob > lastPain, `${lastPain} < ${firstMob}`);
+  assert.doesNotMatch(t.join('\n'), /排便の滞り[^。]*さらに栄養の不足[^。]*身体可動性障害/);
+  assert.doesNotMatch(t.join('\n'), /不安として不安/);
+});
