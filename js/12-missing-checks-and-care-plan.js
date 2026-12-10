@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.324'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.328'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -2826,6 +2826,57 @@
         [['これから起こる体の変化（呼吸の変化など）を前もって説明し、遺族の相談先があることを伝える', /体の変化|呼吸|説明|相談先/]])
     ];
     CARE_PLAN_KNOWLEDGE.push(...CPK_ROWS_311);
+    // v.327: general conditions are a drug class (renin-angiotensin inhibitors, statins, nitrates), a pregnancy loss, and public medical-expense support for designated diseases. Sources checked on 2026-12-10; general nursing adaptation, not clinically reviewed.
+    const cp327 = (key, re, label, source, scope, op, tp, ep) => ({ key, re, label, source, scope, edition: 'v.327', checked: '2026-12-10', next: '2027-10', op, tp, ep });
+    // Negation must sit right after the word: "死産後は眠れない" is not a negated record.
+    const r327drug = s => new RegExp(`(?:${s})(?!(?:系)?(?:薬|剤|錠)?(?:の)?(?:内服|服用|使用|投与)?(?:歴)?(?:は)?(?:なし|無し|していない|\\(-\\)|（-）|（－）))`);
+    const CPK_ROWS_327 = [
+      cp327('ras-inhibitor', r327drug('ACE阻害|(?<![A-Za-z])(?:ARB|ARNI)(?![A-Za-z])|アンジオテンシン(?:II|Ⅱ|2)受容体|(?:エナラ|イミダ|ペリンド|カプト|テモカ|リシノ)プリル|(?:ロ|カンデ|バル|テルミ|オルメ|イルベ|アジル)サルタン|エンレスト'),
+        'ACE阻害薬・ARBなど服用中の観察（血圧・腎機能・K・血管性浮腫）', ['PMDA エナラプリルマレイン酸塩錠 電子添文（2026年11月改訂 第4版）', 'PMDA アジルサルタン錠 電子添文（2026年3月改訂 第5版）'],
+        'ACE阻害薬・ARB・ARNIを使っているときに使う。禁忌と注意は薬ごとに異なるため電子添文で確認し、中止や再開は医師が判断する',
+        [['血圧の下がりすぎ、めまい・ふらつき（開始直後・増量時、利尿薬の併用、厳しい減塩中は下がりやすい）', /血圧|めまい|ふらつき/],
+         ['血清カリウム・クレアチニンの推移と尿量、併用薬（カリウム保持性利尿薬・カリウム製剤・NSAIDs・リチウム）', /カリウム|クレアチニン|尿量|併用/],
+         ['顔・唇・舌・喉の腫れ、声のかすれ、息苦しさ、腹痛や嘔吐（血管性浮腫）。ACE阻害薬では空咳', /腫れ|かすれ|息苦し|血管性浮腫|咳/]],
+        [['顔や喉の腫れ・息苦しさがあれば、次の投与の前に直ちに応援を呼び医師へ報告する', /腫れ|息苦し|応援|報告/],
+         ['手術や絶食の予定があるときは、服用を続けるかの指示を確認する（手術前24時間は投与しないことが望ましいとされる）', /手術|絶食|指示/]],
+        [['急に立ち上がらないこと、めまいがあるときは運転や高い所の作業を避けること', /立ち上が|めまい|運転/],
+         ['顔や舌の腫れはすぐ知らせること、妊娠の可能性があるときは服用を続ける前に必ず相談すること（妊婦には使わない）', /腫れ|妊娠|相談/]]),
+      cp327('statin', r327drug('(?<![ニイシト])スタチン'), 'スタチン系薬服用中の観察（筋肉の障害の早期発見）', ['厚生労働省 重篤副作用疾患別対応マニュアル「横紋筋融解症」（2006年11月、2008年4月修正）'],
+        'スタチン系薬を使っているときに使う。筋肉の痛みは運動などでも起こるため、症状だけで薬が原因と決めない',
+        [['手足・肩・腰の筋肉痛、しびれ、脱力、こわばり、全身のだるさ、赤褐色の尿', /筋肉痛|脱力|こわばり|だるさ|赤褐色/],
+         ['CK・クレアチニン・カリウムなどの値の推移', /CK|クレアチニン|カリウム/],
+         ['危険を高める要因（腎機能の低下・脱水・甲状腺機能低下症・感染・長く寝ていること）と併用薬（フィブラート系・シクロスポリン・マクロライド系抗菌薬など）', /腎機能|脱水|甲状腺|併用/]],
+        [['筋肉痛や脱力に赤褐色の尿やCKの上昇を伴うときは、次の服用の前に医師へ報告する', /筋肉痛|脱力|CK|報告/]],
+        [['原因のはっきりしない筋肉痛・脱力・尿の色の変化があれば知らせること、他の医療機関の薬も伝えること', /筋肉痛|脱力|尿の色|知らせ|伝え/]]),
+      cp327('nitrate', r327drug('ニトログリセリン|ニトロペン|ニトロール|ニトロダーム|ミオコール|硝酸(?:イソソルビド|薬|剤)|ニトロ(?:舌下|テープ)'), '硝酸薬使用中の観察（血圧低下・併用禁忌・発作時の使い方）',
+        ['PMDA ニトロペン舌下錠0.3mg 電子添文（2023年8月改訂 第1版）', 'PMDA ニトロール錠5mg 電子添文（2022年9月改訂 第1版）'],
+        '狭心症などで硝酸薬を使うときに使う。剤形（舌下・内服・貼付・注射）で使い方が異なるため、指示と薬ごとの添付文書を確認する',
+        [['血圧・脈拍、めまい・失神、頭痛・顔のほてり・動悸', /血圧|めまい|失神|頭痛/],
+         ['胸の痛みの変化（いつ使い、何分で治まったか）', /胸の痛み|何分/],
+         ['勃起不全や肺高血圧の治療薬（シルデナフィル・バルデナフィル・タダラフィル）やリオシグアトの使用がないか（併用すると血圧が大きく下がるため禁忌）', /シルデナフィル|タダラフィル|リオシグアト|禁忌/]],
+        [['舌下錠は座った姿勢で舌の下で溶かし、使った後は血圧と症状を確認する', /舌の下|座った|血圧/],
+         ['追加の使用は指示に従い、痛みが治まらない、または15〜20分以上続くときは直ちに医師へ報告する', /追加|15|報告/]],
+        [['舌下錠は飲み込むと効かないこと、立ったまま使わず座って使うこと、携帯して残りと期限を確かめること', /飲み込|座って|携帯/],
+         ['治療薬の名前を伏せずに伝えること（併用できない薬がある）、痛みが続くときは救急の連絡をすること', /併用|救急/]]),
+      cp327('pregnancy-loss', /(?<!切迫)(?:流産|死産)(?!(?:[・、](?:早産|死産|流産))*(?:歴|の既往)?[はも:：\s]*(?:なし|無し|否定|0回|０回|\(-\)|（-）|（－）|の?(?:予防|リスク|可能性|おそれ|兆候|徴候)))|子宮内胎児死亡/, '流産・死産を経験した人と家族への支援',
+        ['こども家庭庁「流産・死産等を経験された方へ」', '厚生労働省 子ども・子育て支援推進調査研究事業「流産や死産等を経験した女性に対する心理社会的支援に関する調査研究」報告書（2021年3月）'],
+        '流産・死産の経験が記録にある場合に使う（過去の経験を含む）。受け止め方は人により異なるため、悲しみの程度を決めつけず、話すかどうかは本人の意向に合わせる。切迫流産は別に扱う',
+        [['出血・下腹部痛・発熱などの身体の回復', /出血|下腹部痛|発熱/],
+         ['気分の落ち込み・不安・自分を責める言葉・睡眠・食事と日常生活への影響（時間がたっても続くことがある）', /落ち込み|不安|責め|睡眠|食事/],
+         ['パートナーや家族の受け止めと支え、上の子どもへの対応の困りごと', /パートナー|家族|子ども/]],
+        [['悲しみを軽く扱わず、本人が話したいときに静かな場で聴き、赤ちゃんとの過ごし方などは本人の希望を確かめる', /悲しみ|聴き|希望/],
+         ['本人の意向を確かめて、助産師・心理職・自治体の相談窓口につなぐ', /意向|相談窓口|助産師/]],
+        [['妊娠4か月以降の流産・死産は産後休業の対象になること、週数を問わず母性健康管理の措置があること', /産後休業|母性健康管理/],
+         ['都道府県などの相談窓口やピアサポートがあり、パートナーや家族も相談できること', /相談窓口|ピアサポート|家族/]]),
+      cp327('designated-disease-subsidy', /指定難病|難病医療|特定医療費|小児慢性特定疾病|難病相談/, '指定難病・小児慢性特定疾病の医療費助成と相談', ['政府広報オンライン「難病や小児慢性特定疾病に対する医療費助成のご案内」'],
+        '指定難病や小児慢性特定疾病の記録がある場合に使う。対象になるかは病名と重症度などの審査で決まるため、受けられると言い切らない。手続きは自治体で異なる',
+        [['受給者証の有無と有効期限、指定医療機関で受診しているか', /受給者証|指定医療機関/],
+         ['医療費・通院・仕事や就学の困りごと、利用中の制度', /医療費|通院|就学|制度/]],
+        [['本人（小児は保護者）の意向を確かめ、医療ソーシャルワーカーや自治体の窓口につなぐ', /意向|ソーシャルワーカー|窓口/]],
+        [['申請は住んでいる自治体の窓口で行い、指定医の診断書が必要なこと', /申請|窓口|診断書/],
+         ['受給者証には有効期限があり、更新の手続きが必要なこと', /有効期限|更新/]])
+    ];
+    CARE_PLAN_KNOWLEDGE.push(...CPK_ROWS_327);
     // v.149: knowledge rows can be imported from a JSON file and are treated like built-in rows. Stored only in this browser.
     // File format: [{ "key", "label", "keywords": ["語", ...] (or "re": "正規表現"), "source": ["出典", ...], "scope": "使わない場面",
     //   "op"|"tp"|"ep": [ { "text": "観察・援助・指導の文", "keywords": ["語", ...] } | "文のみ" ] }]
@@ -5440,7 +5491,7 @@ if (typeof module !== 'undefined' && module.exports) {
     carePlanInlineNotes, captureCarePlanEvidence, carePlanEvidenceChanges, refreshCarePlanEvidence, CARE_PLAN_SECTIONS, carePlanList, createCarePlan, getCarePlan, updateCarePlan, deleteCarePlan, moveCarePlan, carePlanLinesToList,
     addCareRecord, updateCareRecord, deleteCareRecord, parseCarePlanText, buildMissingInfoText, importCarePlans, guessPlanNeeds, buildCarePlansText, carePlanCardHtml,
     cpModelFor, CP_REVIEW_ITEMS, CP_DOMAINS, cpDomainOf, collapseVitalCards, collapseLabCards,
-    globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
+    globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, CPK_ROWS_327, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
     cpEducationLines, cpItemWhy, cpAdaptDeviceWords, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
   });
 }

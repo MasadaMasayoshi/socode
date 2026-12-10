@@ -2932,6 +2932,62 @@
   "key": "family-grief"
  },
  {
+  "title": "ACE阻害薬・ARBなど服用中の観察(血圧・腎機能・K・血管性浮腫)",
+  "head": "ACE阻害薬・ARBなど服用中の観察",
+  "terms": [
+   "ACE阻害薬・ARBなど服用中の観察",
+   "ACE阻害薬",
+   "ARBなど服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ras-inhibitor"
+ },
+ {
+  "title": "スタチン系薬服用中の観察(筋肉の障害の早期発見)",
+  "head": "スタチン系薬服用中の観察",
+  "terms": [
+   "スタチン系薬服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "statin"
+ },
+ {
+  "title": "硝酸薬使用中の観察(血圧低下・併用禁忌・発作時の使い方)",
+  "head": "硝酸薬使用中の観察",
+  "terms": [
+   "硝酸薬使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "nitrate"
+ },
+ {
+  "title": "流産・死産を経験した人と家族への支援",
+  "head": "流産・死産を経験した人と家族への支援",
+  "terms": [
+   "流産・死産を経験した人と家族への支援",
+   "流産",
+   "死産を経験した人と家族への支援"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "pregnancy-loss"
+ },
+ {
+  "title": "指定難病・小児慢性特定疾病の医療費助成と相談",
+  "head": "指定難病・小児慢性特定疾病の医療費助成と相談",
+  "terms": [
+   "指定難病・小児慢性特定疾病の医療費助成と相談",
+   "指定難病",
+   "小児慢性特定疾病の医療費助成と相談"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "designated-disease-subsidy"
+ },
+ {
   "title": "ボディイメージ混乱",
   "head": "ボディイメージ混乱",
   "terms": [
