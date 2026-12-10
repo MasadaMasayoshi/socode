@@ -5,7 +5,7 @@
     // Rules: every node cites the record that shows it; a chain never proves a node that the record does not show;
     // counter-evidence for the problem limits the claim; forward steps are risks (おそれ), not facts.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.325'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.331'; // Version stamp (scripts/stamp-version.js)
 
     // Nursing problem name → concept key in the concept graph
     const CH_PROBLEM = [[/家族/, 'family'], [/便秘|排便/, 'bowel'], [/疼痛|痛み/, 'pain'], [/不安/, 'anxiety'], [/睡眠/, 'sleep'], [/転倒|転落/, 'fall'], [/感染/, 'infection'],
@@ -20,6 +20,9 @@
     // Root events: a chain is most useful when it reaches one of these
     const CH_ROOT = /^(?:surgery|age|neuro|chemo|u:)/; // 'med' (any drug) is too general to start a chain
     function chNoun(k, ev) { if (k === 'surgery' && ev && ev.get('surgery') && /全身麻酔|全麻/.test(ev.get('surgery').text + (ev.get('surgery').clause || ''))) return '全身麻酔と手術'; return CH_NOUN[k] || String(k).replace(/^u:/, ''); }
+    // v.331: links that add to a problem but are not how it arises; they are named with 「あわせて」, never on the main path
+    // (pain after surgery or a fracture comes from the tissue injury, not from lying still)
+    const CH_CONTRIB = new Set(['immobility>pain']);
     const CH_RISK_CTX = { leak: /吻合|縫合|切除術|再建/, joint: /人工骨頭|人工関節|置換術|THA|TKA|BHA/, drain: /ドレーン|カテーテル|ルート|点滴/, chemo: /化学療法|抗がん剤/ };
     function chConceptOf(problem) { const h = CH_PROBLEM.find(([re]) => re.test(String(problem || ''))); return h ? h[1] : null; }
 
@@ -111,7 +114,7 @@
         if (score(path) > score(best)) best = path.slice();
         const head = path[0];
         if (path.length >= 4 || (CH_ROOT.test(head) && path.length > 1)) return;
-        causes.filter(([x, y]) => y === head && ev.has(x) && !path.includes(x) && !(CH_ENDPOINT.has(x))).forEach(([x]) => walk([x, ...path]));
+        causes.filter(([x, y]) => y === head && ev.has(x) && !path.includes(x) && !(CH_ENDPOINT.has(x)) && !CH_CONTRIB.has(`${x}>${y}`)).forEach(([x]) => walk([x, ...path]));
       };
       walk([target]);
       return best;

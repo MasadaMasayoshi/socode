@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.330'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.331'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -377,6 +377,34 @@
       const i = vp.findIndex(g => g.items.some(it => it.re.test(t)));
       return i < 0 ? vp.length : i;
     }
+    const FOCUS_BUDGET = 20;
+    function focusBudget(units) {
+      const sentN = u => String(u.text).split(/(?<=。)/).filter(x => x.trim()).length;
+      const total = () => units.reduce((n, u) => n + sentN(u), 0);
+      if (total() <= FOCUS_BUDGET) return units;
+      const labs = t => String(t).match(/[SO]-\d+/g) || [];
+      const citedElsewhere = u => labs(u.text).every(l => units.some(v => v !== u && labs(v.text).includes(l)));
+      const counter = u => /ただし|一方で|一方、|言い切れない/.test(u.text);
+      const pair = u => /これらを合わせると|がそろっていることから/.test(u.text);
+      const tiers = [
+        list => list.filter(u => u.kind === 'nurse'),
+        list => list.filter(u => u.kind === 'predict').slice(1),
+        list => list.filter(u => pair(u)).slice(2),
+        list => list.filter(u => u.kind === 'care').slice(2)
+      ];
+      tiers.forEach(pick => {
+        pick(units).slice().reverse().forEach(u => {
+          if (total() <= FOCUS_BUDGET || counter(u) || !citedElsewhere(u)) return;
+          units = units.filter(v => v !== u);
+        });
+      });
+      // Still long: the general mechanism after the definition is dropped (the definition — the theory step of the reasoning — and
+      // the patient's own record and factors stay)
+      [u => { const m = String(u.text).match(/(一般に、[^。]*とは[^。]*。)([^。]*。)/); return m && !/[SO]-\d|この患者/.test(m[2]) ? String(u.text).replace(m[2], '') : null; }].forEach(cut => {
+        units = units.slice(); for (let k = 0; k < units.length && total() > FOCUS_BUDGET; k++) { const t = cut(units[k]); if (t) units[k] = { ...units[k], text: t }; }
+      });
+      return units;
+    }
     function focusUnify(para, needId = null, usedLabels = null, shaper = null) {
       const units = [];
       // v.311: 推論の型の段落（先頭に FOCUS_REASON_MARK）は分けずに1つのまとまりとして扱う
@@ -429,7 +457,11 @@
       }
       const ordered = FOCUS_ORDER.flatMap(k => byView(k, kept.filter(u => u.kind === k)).map(u => ({ text: focusTidy(u.text), kind: u.kind })));
       // v.314: 判断設計書があるときは、設計書に沿って段の順に並べ直し、選ばなかった記録の羅列を外す
-      const shaped = shaper ? shaper(ordered) : ordered;
+      let shaped = shaper ? shaper(ordered) : ordered;
+      // v.331: a need is read as one argument, not every engine's output. Over the sentence budget, the least essential units go
+      // first — staff actions, a second forecast, extra "two records together" readings, a third care point — and only when
+      // the records they cite are cited elsewhere and they carry no counter-evidence.
+      shaped = focusBudget(shaped);
       return typeof natPolish === 'function' ? natPolish(shaped).map(focusTidy) : shaped.map(u => u.text);
     }
     // v.296: 欲求ごとに、その人の生活の背景（記録から取り出した項目）を一文にして、これからの看護との関係を述べる。
@@ -581,7 +613,9 @@
         const away = awayP;
         if (away.length) para.push(`${away.map(p => `「${focusNeedName(focusHomeNeed(p))}」の項で述べた${cl(p.problem, 30)}`).join('、')}が、この欲求にも関わっている。`);
         // v.311: 推論の型（推論→定義・病態→この患者の要因→反証→不足情報）は、ひとまとまりの段落として順番を保つ
-        reasons.slice(0, 2).forEach(r => { const blk = crNarrative(r, data.labels, { surgical: typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) }); if (blk.length) para.push(FOCUS_REASON_MARK + blk.join('')); });
+        // v.331: when the problem is set as an actual problem, the reasoning does not say it is only possible (one certainty per problem)
+        const setActual = r => established.some(p => r.topic.plan.test(String(p.problem)) && !/リスク|おそれ/.test(String(p.problem)));
+        reasons.slice(0, 2).forEach(r0 => { const r = r0.status === 'suspected' && setActual(r0) ? { ...r0, status: 'supported' } : r0; const blk = crNarrative(r, data.labels, { surgical: typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) }); if (blk.length) para.push(FOCUS_REASON_MARK + blk.join('')); });
         // v.284: 変化（注意機構の時間方向）：この欲求の記録の中で、同じ測定の最初と最後を比べて改善・悪化を一文にする。
         // 悪化しているときは、その測定の概念を起こす側の記録（注意で選んだもの）を原因の候補として添える。
         if (typeof ctxTrends === 'function') {

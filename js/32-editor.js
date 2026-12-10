@@ -6,7 +6,7 @@
     // 3. an event clause with no finding at the head of a record (「手術室へ入室、」) is removed.
     // Nothing is dropped that would leave a record (S-n / O-n) uncited, and counter-evidence (ただし・一方で・言い切れない) is never dropped.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['32'] = 'v.329'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['32'] = 'v.331'; // Version stamp (scripts/stamp-version.js)
 
     // Everyday words for a concept that the concept table (CTX_CONCEPTS) does not list
     const ED_EXTRA = { age: /加齢|高齢/, bowel: /腸の動き|お腹が張|腹部の張り/, surgery: /麻酔/, resp: /深呼吸/, nutrition: /食べ/, mobility: /動け|動く|体動|可動|活動/, sleep: /眠|覚醒|寝つ|寝れ|寝られ/, selfcare: /清潔|着替え|洗髪|体を拭/, skin: /発赤|創部|傷/ };
@@ -89,6 +89,55 @@
         if (keep.length === items.length) return;
         log.push({ kind: 'unknown-but-said', text: s });
         if (keep.length) L[i][j] = `${keep.join('・')}${m[2]}`; else drop[i][j] = true;
+      }));
+      // v.331 Pass 5: a line that only repeats records (no interpretation) whose numbers and words are all said elsewhere.
+      // The course by day (「入院3日目は…」) and the background (入院前・今回) stay: they are the story, not a repeat.
+      const keptText = (skipI) => L.map((ss, i) => (i === skipI ? '' : ss.filter((_, j) => !drop[i][j]).join(''))).join('\n');
+      const STORY = /^(?:入院前|今回|術前|入院時|入院後|手術当日|(?:術後|入院|産褥|病日)\s*\d+\s*日目|経過)/;
+      L.forEach((ss, i) => {
+        if (!ss.length || ss.some((s, j) => drop[i][j]) || STORY.test(ss[0]) || ss.some(s => ED_INTERP.test(s) || ED_COUNTER.test(s) || /必要がある|判断する|援助/.test(s))) return;
+        if (!ss.every(s => edLabels(s).length)) return;
+        const rest = keptText(i);
+        const quotes = ss.join('').match(/「[^」]{4,}」/g) || [];
+        if (quotes.some(q => !rest.includes(q.slice(1, 9)))) return; // the patient's words would be lost
+        tryDrop(ss.map((_, j) => [i, j]), 'restate');
+      });
+      // Pass 6: one reading per remark. When the same words of the patient (S-n) are interpreted in several sentences,
+      // the reading that joins the most records is kept.
+      const QUOTE_READ = /(?:」|この言葉|これらの言葉)（(S-\d+)(?:・[SO]-\d+)*）(?:という言葉|より|から|は、|と話して)/;
+      const reads = {};
+      L.forEach((ss, i) => ss.forEach((s, j) => {
+        if (drop[i][j] || !ED_INTERP.test(s) || ED_COUNTER.test(s)) return;
+        const labs = new Set();
+        let m; const re = new RegExp(QUOTE_READ.source, 'g');
+        while ((m = re.exec(s)) !== null) labs.add(m[1]);
+        const rel = s.match(/という言葉と、[^。]*観察（([^）]+)）/); // 「言葉」と観察がそろっている型
+        if (rel) (rel[1].match(/S-\d+/g) || []).forEach(x => labs.add(x));
+        labs.forEach(x => (reads[x] = reads[x] || []).push([i, j]));
+      }));
+      Object.values(reads).forEach(cells => {
+        if (cells.length < 2) return;
+        const score = ([i, j]) => new Set([...edLabels(L[i][j]), ...(L[i].length === 1 ? [] : [])]).size + (/合わせて考えると|そろっている|これらを合わせると/.test(L[i][j]) ? 1 : 0);
+        const best = cells.slice().sort((a, b) => score(b) - score(a))[0];
+        cells.filter(c => c !== best).forEach(([i, j]) => {
+          if (drop[i][j]) return;
+          const others = edLabels(L[i][j]).filter(x => !/^S-/.test(x) || !Object.keys(reads).includes(x));
+          if (others.length && edLabels(L[i][j]).length > 1) return; // the sentence also reads other records: keep it
+          if (tryDrop([[i, j]], 'reread') && L[i][j + 1] && !drop[i][j + 1] && !L[i].slice(0, j).some((_, k) => !drop[i][k])) L[i][j + 1] = L[i][j + 1].replace(/^(?:また|さらに)、/, '');
+        });
+      });
+      // Pass 7: the same thing said to be kept (「酸素化は保たれている」) is said once
+      const okKey = s => { if (!/保たれ(?:て|ており|ている)/.test(s) || ED_COUNTER.test(s) || /が、|しかし/.test(s)) return ''; const c = [...edConcepts(s)].sort(); return c.length ? `ok:${c.join('+')}` : ''; };
+      const okSeen = new Set();
+      L.forEach((ss, i) => ss.forEach((s, j) => {
+        if (drop[i][j]) return;
+        const k = okKey(s);
+        if (!k) return;
+        if (!okSeen.has(k)) { okSeen.add(k); return; }
+        // the whole line goes when the rest of it only lists records or repeats a care point (「〜の変化を確かめる必要がある」)
+        const restOnly = ss.every((x, m) => m === j || drop[i][m] || plainFact(x) || (/必要がある/.test(x) && !/「/.test(x) && edLabels(x).length === 0));
+        if (restOnly) tryDrop(ss.map((_, m) => [i, m]).filter(([, m]) => !drop[i][m]), 'kept-again');
+        else if (j === ss.length - 1) tryDrop([[i, j]], 'kept-again');
       }));
       const out = L.map((ss, i) => ss.filter((_, j) => !drop[i][j]).join('')).filter(x => x.trim());
       return { lines: out, log };
