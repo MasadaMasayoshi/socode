@@ -5,7 +5,7 @@
     // Rules: every node cites the record that shows it; a chain never proves a node that the record does not show;
     // counter-evidence for the problem limits the claim; forward steps are risks (おそれ), not facts.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.332'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['27'] = 'v.338'; // Version stamp (scripts/stamp-version.js)
 
     // Nursing problem name → concept key in the concept graph
     const CH_PROBLEM = [[/家族/, 'family'], [/便秘|排便/, 'bowel'], [/疼痛|痛み/, 'pain'], [/不安/, 'anxiety'], [/睡眠/, 'sleep'], [/転倒|転落/, 'fall'], [/感染/, 'infection'],
@@ -19,7 +19,7 @@
       urine: '排尿の変化', joint: '関節の不安定さ', leak: '縫合不全', age: '加齢', neuro: '神経の障害', chemo: '化学療法', med: '薬の作用', drain: '体に入っている管' };
     // Root events: a chain is most useful when it reaches one of these
     const CH_ROOT = /^(?:surgery|age|neuro|chemo|u:)/; // 'med' (any drug) is too general to start a chain
-    function chNoun(k, ev) { if (k === 'surgery' && ev && ev.get('surgery') && /全身麻酔|全麻/.test(ev.get('surgery').text + (ev.get('surgery').clause || ''))) return '全身麻酔と手術'; return CH_NOUN[k] || String(k).replace(/^u:/, ''); }
+    function chNoun(k, ev) { if (k === 'surgery' && ev && ev.get('surgery') && /全身麻酔|(?<!不)全麻(?![痺酔])/.test(ev.get('surgery').text + (ev.get('surgery').clause || ''))) return '全身麻酔と手術'; return CH_NOUN[k] || String(k).replace(/^u:/, ''); }
     // v.331: links that add to a problem but are not how it arises; they are named with 「あわせて」, never on the main path
     // (pain after surgery or a fracture comes from the tissue injury, not from lying still)
     const CH_CONTRIB = new Set(['immobility>pain', 'bowel>nutrition', 'nutrition>mobility', 'nausea>anxiety', 'skin>anxiety', 'pain>anxiety', 'resp>mobility', 'glucose>fluid']);

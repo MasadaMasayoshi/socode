@@ -4,7 +4,7 @@
     // record, and its status (in use / stopped / planned). Anaesthesia effects are written only within the period after surgery
     // when they apply, and recovery findings (bowel sounds, flatus, voiding, SpO2) limit the claim.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['28'] = 'v.322'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['28'] = 'v.338'; // Version stamp (scripts/stamp-version.js)
 
     function txItems(cp) {
       return (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && i.text && (i.type === 's' || i.type === 'o'));
@@ -65,7 +65,7 @@
       const spec = TX_GA[needId];
       if (!spec) return '';
       const items = txItems(cp);
-      const ga = items.find(i => /全身麻酔|全麻(?!酔)/.test(String(i.text)) && !/予定|既往|歴/.test(txSeg(i.text, /全身麻酔|全麻/)));
+      const ga = items.find(i => /全身麻酔|(?<!不)全麻(?![痺酔])/.test(String(i.text)) && !/予定|既往|歴/.test(txSeg(i.text, /全身麻酔|(?<!不)全麻(?![痺酔])/)));
       if (!ga) return '';
       const prof = typeof kwProfileFromText === 'function' ? kwProfileFromText(items.map(i => i.text).join('\n')) : null;
       if (spec.when && !spec.when(prof)) return '';

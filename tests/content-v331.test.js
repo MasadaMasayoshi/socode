@@ -87,3 +87,10 @@ test('v.337 8つの問いの「できる・できない」と「なぜ」を欲�
   // 「息切れなし」のような否定の記録は難しさにしない
   assert.equal(app.rcFuncParts({ items: [{ id: 'a', type: 'o', text: '歩行時の息切れなし。室内気でSpO2 97%。', hendersonIds: [1], timestamp: '入院2日目' }] }, 1, {}), '');
 });
+
+test('v.338 教員の目の採点：記録を並べるだけより、解釈・原因・予測・援助を書いた文章を高く採点する／「不全麻痺」を全身麻酔と読まない', () => {
+  const list = app.cvTeacherScore('入院1日目はSpO2 90%（O-1）。入院3日目はSpO2 94%（O-2）。呼吸は満たされていない。');
+  const good = app.cvTeacherScore('SpO2は90%から94%へ上がった（O-1・O-2）が、「動くと苦しい」（S-1）と話しており、動いたときの息苦しさが残っていると考える。その背景には、肺炎による痰のたまりがあり、酸素の取り込みを妨げている。このままでは活動量が落ち、筋力の低下につながるおそれがある。以上から、呼吸は満たされていないと判断する。息苦しさに合わせて休息をはさみ、痰を出しやすくする援助が必要である。よって、肺炎により、息苦しさがある。');
+  assert.ok(good.total > list.total + 30, `${good.total} vs ${list.total}`);
+  assert.doesNotMatch(app.buildFocusDraft(load('脳梗塞_A氏75歳'), 1).focusAnalysis, /全身麻酔を受けており/);
+});

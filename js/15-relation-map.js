@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.333'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.338'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -2373,7 +2373,7 @@
         const analgesiaItem = findItem(/PCA|硬膜外|鎮痛|ロキソ|アセトアミノフェン|カロナール|フェンタニル|モルヒネ|オキシコドン/);
         if (analgesiaItem && painItem) { const an = N('analgesia', 'treatment', /PCA|硬膜外/.test(analgesiaItem.text) ? '鎮痛薬・硬膜外PCA' : '鎮痛薬', { items: [analgesiaItem] }); E(an, pain, 'treats', { evidence: '創部痛に対する鎮痛' }); }
         // v.307: 局所麻酔だけの小さな手術（内シャント造設など）は、全身麻酔・胸腹部の創による術後呼吸器合併症の流れを作らない。痰の記録があるときだけ作る
-        const localOnly = has(/局所麻酔|局麻/) && !has(/全身麻酔|全麻|挿管|腰椎麻酔|脊椎麻酔|硬膜外麻酔/);
+        const localOnly = has(/局所麻酔|局麻/) && !has(/全身麻酔|(?<!不)全麻(?![痺酔])|挿管|腰椎麻酔|脊椎麻酔|硬膜外麻酔/);
         const sputumAny = !!(sputumActual || sputumWet);
         if (!localOnly || sputumAny) {
           const suppress = N('suppress', 'pathophysiology', '深呼吸・咳嗽の抑制', { source: 'knowledge', observed: !!painItem });

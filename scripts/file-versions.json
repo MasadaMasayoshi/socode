@@ -56,8 +56,8 @@
     "hash": "37636c1b1004a9ba"
   },
   "js/15-relation-map.js": {
-    "version": "v.333",
-    "hash": "8dfc5b9b3aaed719"
+    "version": "v.338",
+    "hash": "e020482557f502d0"
   },
   "style.css": {
     "version": "v.292",
@@ -88,8 +88,8 @@
     "hash": "c413205cef66c2c0"
   },
   "js/20-clinical-reasoning.js": {
-    "version": "v.336",
-    "hash": "e637c4065a854c37"
+    "version": "v.338",
+    "hash": "c4f2f0523c347830"
   },
   "js/21-context-attention.js": {
     "version": "v.310",
@@ -108,20 +108,20 @@
     "hash": "4758c85c3920b7cf"
   },
   "js/25-judgment.js": {
-    "version": "v.332",
-    "hash": "fba40f11fb66fe75"
+    "version": "v.338",
+    "hash": "1a1e3a49558a4e53"
   },
   "js/26-calc.js": {
     "version": "v.319",
     "hash": "b654e2293cd60cb5"
   },
   "js/27-chain.js": {
-    "version": "v.332",
-    "hash": "f539a2efa6658eee"
+    "version": "v.338",
+    "hash": "44f78d0a885aa7b2"
   },
   "js/28-treatment.js": {
-    "version": "v.322",
-    "hash": "e0413757c13e99e9"
+    "version": "v.338",
+    "hash": "f3bad13c392107db"
   },
   "js/29-restriction.js": {
     "version": "v.322",

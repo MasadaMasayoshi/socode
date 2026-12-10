@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.332'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.338'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -252,4 +252,80 @@
       return { pass, total, parts, linkLevel: level, listRatio: Math.round(ratio * 100) / 100 };
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { JD_ROLES, jdBuild, jdShape, cvQualityScore2 });
+    // v.338 教員の目で見たアセスメントの出来（100点）。看護学校の実習評価の観点（情報の解釈・分析：充足・未充足と正常・異常の判断、
+    // 原因・誘因、今後の予測、看護の方向性、個別性、系統的な表現）に沿って、決まった言い回しではなく「その患者の記録に基づいて
+    // 書けているか」で点をつける。正確さ（記録との食い違い）は点に混ぜず、合否（pass）で別に出す。
+    // 満たされている欲求では、原因・予測・方向性は問わない（当てはまる項目だけで100点に換算する）。
+    function cvTeacherScore(text, opts = {}) {
+      const t = String(text || '').normalize('NFKC');
+      // split at 。 outside quotes (a quote can hold several sentences)
+      const sents = []; t.split('\n').forEach(line => { let cur = '', depth = 0; for (const ch of line) { cur += ch; if (ch === '「') depth++; else if (ch === '」') depth = Math.max(0, depth - 1); else if (ch === '。' && !depth) { sents.push(cur.trim()); cur = ''; } } if (cur.trim()) sents.push(cur.trim()); });
+      for (let k = sents.length - 1; k >= 0; k--) if (!sents[k] || /^#\d|^（候補）|^関連する問題/.test(sents[k])) sents.splice(k, 1);
+      const labs = x => [...new Set((x.match(/[SO]-\d+/g) || []))];
+      const cited = sents.filter(x => labs(x).length);
+      // a sentence that follows a cited one (「これらを合わせると」「その背景には」) speaks about those records
+      const near = k => labs(sents[k]).length || /^(?:これらを合わせると|その背景には|このことから|これは|そのため)/.test(sents[k]) && k > 0 && labs(sents[k - 1]).length;
+      const general = sents.filter(x => /一般に、|とは[^。]{2,}(?:である|こと)。/.test(x) && !labs(x).length);
+      const unmet = /満たされていない|今ある問題|現在の問題|（実際の問題）|おそれがある（/.test(t) && !/^[^\n]*概ね満たされている。現時点で看護問題は挙がらない/m.test(t);
+      const CAUSAL = /ため(?:、|に)|により|による|背景には|が原因|が関わ|につながって|影響して|妨げて|招いて|強めて|から生じ/;
+      const parts = {}, max = {};
+      // 1. 情報の選択と解釈（20）：欲求に関係する記録を選び、記録ごとに意味（正常・異常、入院前との比較）を述べている。羅列・同じ記録の繰り返し・一般論ばかりは減点
+      {
+        const interp = cited.filter(x => JD_INTERP.test(x) || /から、|より、|ことから/.test(x)).length;
+        const ratio = cited.length ? interp / cited.length : 0;
+        const c = {}; sents.forEach(x => labs(x).forEach(l => { c[l] = (c[l] || 0) + 1; }));
+        const over = Object.values(c).filter(n => n >= 3).length;
+        const compare = /基準|低下|上昇|増加|減少|入院前|普段|以前|から[^。]{1,20}へ|比べ|変わり|改善|悪化/.test(t) ? 1 : 0;
+        parts.info = cited.length ? Math.max(0, Math.round(12 * ratio) + 5 * compare + (cited.length >= 2 ? 3 : 0) - 2 * over - (general.length > Math.max(2, sents.length / 4) ? 3 : 0)) : 0;
+        max.info = 20;
+      }
+      // 2. 充足・未充足の判断と根拠（15）：判断を述べ、その根拠の記録を示し、記録と食い違っていない
+      {
+        const judged = /満たされている|満たされていない|判定保留|判断できる情報が足りない|情報不足/.test(t);
+        const basis = sents.some((x, k) => /と判断する|満たされている|満たされていない/.test(x) && (labs(x).length || labs(sents[k - 1] || '').length || /以上から|これらから/.test(x)));
+        parts.judge = (judged ? 6 : 0) + (basis ? 5 : 0) + (Number(opts.auditIssues) > 0 ? 0 : 4);
+        max.judge = 15;
+      }
+      // 3. 原因・誘因の分析（20）：この患者の記録に当てはめた原因、病態の仕組み、複数の要因の関係
+      if (unmet) {
+        const applied = sents.filter((x, k) => near(k) && CAUSAL.test(x)).length;
+        const mech = /仕組み|ことで|ため、[^。]*(?:低下|減少|増加|たまり|起こ)|一般に、/.test(t) && applied ? 1 : 0;
+        const multi = /重なって|あわせて、|をきっかけに|悪循環|さらに[^。]*が生じ|体力・意思力・知識/.test(t) ? 1 : 0;
+        parts.cause = Math.min(10, applied * 4) + 4 * mech + 6 * multi;
+        max.cause = 20;
+      }
+      // 4. 今後の予測（10）：このまま続くと何が起こるか、何に気をつけるか
+      if (unmet) {
+        const pred = /このまま|続くと|おそれがある|今後は|予測され|つながるおそれ|可能性がある/.test(t);
+        const concrete = /(?:おそれ|可能性)がある/.test(t) && /肺炎|無気肺|褥瘡|転倒|感染|脱水|低栄養|せん妄|血栓|廃用|筋力|悪化|再発|合併症|遅れ/.test(t);
+        parts.predict = (pred ? 6 : 0) + (concrete ? 4 : 0);
+        max.predict = 10;
+      }
+      // 5. 個別性（15）：本人の言葉とその意味、生活の背景、強み・できていること
+      {
+        const q = sents.filter(x => /「[^」]{2,}」/.test(x) && (JD_INTERP.test(x) || /から、|ことから|と話して|という言葉/.test(x))).length;
+        const life = /入院前|普段|生活|家族|妻|夫|娘|息子|仕事|趣味|退院後|一人暮らし|独居/.test(t);
+        const strength = /強み|保たれ|できている|自立して|意欲|自分で/.test(t);
+        parts.person = Math.min(7, q * 4) + (life ? 4 : 0) + (strength ? 4 : 0);
+        max.person = 15;
+      }
+      // 6. 看護の方向性（10）：原因・本人の状態に応じた援助の方向、結論の問題が分析と一致
+      if (unmet) {
+        const dir = sents.filter(x => /援助|支援|必要がある|必要である|整える|促す|観察を続ける/.test(x));
+        const tied = dir.some(x => CAUSAL.test(x) || /に合わせ|に応じ|を補|を防|を減ら|を和らげ|を確かめ|本人/.test(x));
+        parts.direction = (dir.length ? 4 : 0) + (tied ? 3 : 0) + (/よって、/.test(t) ? 3 : 0);
+        max.direction = 10;
+      }
+      // 7. 系統的で読みやすい文章（10）：判断→原因→予測→方向性の流れ、簡潔さ（長すぎは減点）、不自然な表現
+      {
+        const nat = typeof natCheck === 'function' ? natCheck(t).reduce((n, x) => n + (x.count || 1), 0) : 0;
+        const len = sents.length > 35 ? 4 : sents.length > 25 ? 2 : 0;
+        const dup = sents.length - new Set(sents.map(x => x.replace(/（[SO]-[\d・SO-]+）/g, ''))).size;
+        parts.writing = Math.max(0, 10 - len - Math.min(3, nat) - Math.min(3, dup));
+        max.writing = 10;
+      }
+      const got = Object.values(parts).reduce((a, b) => a + b, 0), full = Object.values(max).reduce((a, b) => a + b, 0);
+      return { pass: !(Number(opts.auditIssues) > 0), total: Math.round(100 * got / full), parts, max, unmet, sentences: sents.length };
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { JD_ROLES, jdBuild, jdShape, cvQualityScore2, cvTeacherScore });
