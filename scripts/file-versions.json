@@ -56,8 +56,8 @@
     "hash": "37636c1b1004a9ba"
   },
   "js/15-relation-map.js": {
-    "version": "v.328",
-    "hash": "725d60abfde656d1"
+    "version": "v.329",
+    "hash": "8206c7f9c626fac4"
   },
   "style.css": {
     "version": "v.292",
@@ -132,11 +132,11 @@
     "hash": "aed2f93ec2b64d5f"
   },
   "js/31-reasoning-core.js": {
-    "version": "v.324",
-    "hash": "20fb61ebad909435"
+    "version": "v.329",
+    "hash": "77597a5672b516c4"
   },
   "js/32-editor.js": {
-    "version": "v.327",
-    "hash": "e8dc8eadaa48c4d2"
+    "version": "v.329",
+    "hash": "e8263a2602e4be59"
   }
 }

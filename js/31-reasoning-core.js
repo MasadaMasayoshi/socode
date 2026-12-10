@@ -4,7 +4,7 @@
     // and the drugs in use, its help (TP) from the actions a restriction changes, and its teaching (EP) from why the restriction is set.
     // The self-check lists only the items that apply to this patient and need, and checks that the final text still carries them.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.324'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.329'; // Version stamp (scripts/stamp-version.js)
 
     // What to observe when a recorded condition is a cause of the problem
     const RC_OBS = {
@@ -27,6 +27,18 @@
     const RC_HAVE = { pain: /NRS|疼痛の程度|痛みの程度|痛みの強さ/, nutrition: /摂取量/, immobility: /離床|活動量|歩行距離/, resp: /SpO2|呼吸数/, sleep: /睡眠/, nausea: /悪心|嘔気|吐き気/,
       fluid: /出納|尿量/, bowel: /排便/, skin: /発赤/, swallow: /むせ/, neuro: /麻痺/, mobility: /介助量|歩行距離/, 'surgery>resp': /呼吸音|喀出|痰/, 'surgery>bowel': /腸蠕動|排ガス/,
       'immobility>vte': /下肢の(?:腫|痛)|腫脹|左右差/, 'surgery>pain': /創部/ };
+    // The mechanism of a cause → problem pair, as a noun phrase for a relation-map box (general knowledge)
+    const RC_MECH = {
+      'pain>nutrition': '痛みによる食事量の低下', 'pain>mobility': '痛みによる動作の制限', 'pain>sleep': '痛みによる睡眠の妨げ', 'pain>selfcare': '痛みによる身の回りの動作のしにくさ',
+      'pain>resp': '痛みによる深呼吸・咳の抑制', 'pain>fall': '痛みによる動作の不安定さ', 'nutrition>infection': '栄養の不足による抵抗力の低下', 'nutrition>mobility': '栄養の不足による筋力・体力の低下',
+      'nutrition>skin': '栄養の不足による皮膚の弱まり', 'nutrition>leak': '栄養の不足による創の治りにくさ', 'nausea>nutrition': '吐き気による食事量の低下', 'swallow>nutrition': '飲み込みにくさによる食事量の低下',
+      'neuro>swallow': '神経の障害による飲み込む機能の低下', 'neuro>fall': '神経の障害による動作・判断の不安定さ', 'neuro>mobility': '神経の障害による運動の障害', 'neuro>skin': '神経の障害による自力での体位変換の困難',
+      'resp>sleep': '息苦しさによる睡眠の妨げ', 'resp>mobility': '息苦しさによる動ける量の低下', 'immobility>vte': '安静による下肢の血流の停滞', 'immobility>skin': '安静による同じ部位の圧迫',
+      'immobility>bowel': '安静による腸の動きの低下', 'immobility>resp': '安静による肺のふくらみにくさ', 'immobility>mobility': '安静による筋力の低下', 'sleep>delirium': '睡眠の妨げによる昼夜のリズムの乱れ',
+      'sleep>fall': '眠気による転びやすさ', 'med>fall': '薬の作用によるふらつき・眠気', 'med>bowel': '薬の作用による腸の動きの低下', 'med>delirium': '薬の作用による意識の乱れやすさ',
+      'fluid>fall': '体液の偏りによるふらつき', 'fluid>delirium': '体液の偏りによる意識の乱れやすさ', 'fluid>circulation': '体液の偏りによる血圧・脈の変化', 'surgery>bowel': '麻酔と手術による腸の動きの低下',
+      'surgery>resp': '麻酔と手術による痰の出しにくさ', 'surgery>pain': '手術による組織の損傷', 'drain>infection': '管を伝った細菌の侵入', 'glucose>infection': '高血糖による抵抗力の低下', 'glucose>leak': '高血糖による創の治りにくさ'
+    };
     // Side effects that matter for each problem (picked out of the drug reference's watch list)
     const RC_DRUG_WATCH = { bowel: /便秘|下痢|便/, fall: /めまい|ふらつき|血圧低下|眠気|起立性|転倒|低血糖|頻尿/, nutrition: /悪心|食欲|嘔吐|味覚|口内炎|下痢/, fluid: /脱水|尿量|むくみ|浮腫|カリウム|ナトリウム|水分/,
       resp: /呼吸抑制|喘息|咳/, delirium: /せん妄|幻覚|眠気|意識/, sleep: /不眠|眠気/, circulation: /出血|血圧/, glucose: /低血糖|高血糖|血糖/, infection: /感染|白血球|好中球|発熱/,
@@ -167,4 +179,68 @@
       return { items: list, applicable: list.length, passed: list.filter(x => x.ok).length, failed: list.filter(x => !x.ok).map(x => x.key) };
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { RC_OBS, RC_RS, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
+    // v.329: the relation map shows the recorded causes the reasoning found. For each nursing problem, a recorded cause on the
+    // causal path (or a direct cause from the general pair table) that no box upstream of the problem shows yet is joined to it:
+    // an existing box that shows the cause is reused; otherwise a box is made from the record (with its card).
+    function rcMapCauses(map, cp) {
+      if (!map || !Array.isArray(map.nodes) || typeof chEvidence !== 'function' || typeof edConcepts !== 'function') return 0;
+      const ev = chEvidence(cp, {});
+      const edges = typeof CTX_CAUSES !== 'undefined' ? CTX_CAUSES : [];
+      const byId = new Map(map.nodes.map(n => [n.id, n]));
+      const RECORD_TYPES = new Set(['symptom', 'vital', 'lab', 'disease', 'treatment', 'patient_fact', 'medication']);
+      const newId = pre => (typeof rmNewId === 'function' ? rmNewId(pre) : `${pre}_${Math.random().toString(36).slice(2, 10)}`);
+      const typeOf = (k, text) => (k === 'age' ? 'patient_fact' : k === 'neuro' || /^u:/.test(k) ? 'disease' : k === 'surgery' ? 'treatment' : /\d\s*(?:g\/dL|mg\/dL|mEq|mmol|U\/L)/.test(text) ? 'lab' : 'symptom');
+      let added = 0;
+      map.nodes.filter(n => n.type === 'nursing_problem').forEach(p => {
+        const target = chConceptOf(p.label);
+        if (!target) return;
+        const up = new Set([p.id]), st = [p.id];
+        while (st.length) { const id = st.pop(); map.edges.forEach(e => { if (e.target === id && !up.has(e.source)) { up.add(e.source); st.push(e.source); } }); }
+        const shown = new Set([...up].flatMap(id => { const n = byId.get(id); return n && n.id !== p.id ? [...edConcepts(n.label, true)] : []; }));
+        const path = chBackward(target, ev).filter(k => k !== target);
+        const direct = edges.filter(([x, y]) => y === target && x !== 'med').map(([x]) => x);
+        const want = [...new Set([...path.slice().reverse(), ...direct])]
+          .filter(k => ev.has(k) && !shown.has(k) && RC_PLAN_PAIRS[k] && RC_PLAN_PAIRS[k].test(target)).slice(0, 2);
+        want.forEach(k => {
+          const e0 = ev.get(k);
+          // Reuse only a box made from the same record that shows this cause (not an instruction or an evaluation by staff)
+          let src = map.nodes.find(n => RECORD_TYPES.has(n.type) && (n.itemIds || []).map(String).includes(String(e0.id)) && edConcepts(n.label, true).has(k) && !/指導|説明|評価|看護師より|予定/.test(n.label));
+          if (!src && typeOf(k, e0.text) === 'lab') return; // values are evidence, not a cause box of their own
+          if (!src) {
+            const label = String(e0.text).replace(/^「|」$/g, '').slice(0, 40);
+            src = { id: newId('n'), type: typeOf(k, e0.text), label: /^「/.test(e0.text) ? `「${label}」` : label, evidence: String(e0.clause || e0.text).slice(0, 200), source: 'record', observed: true, epistemicStatus: 'observed', origin: 'reasoning', priority: 0, itemIds: [e0.id] };
+            map.nodes.push(src); byId.set(src.id, src);
+          }
+          if (['lab', 'vital'].includes(src.type)) return; // values are evidence attached to their box, not a cause box of their own
+          // An observation that is already shown as the sign of a mechanism (痰の貯留 → 湿性咳嗽) is not itself a cause:
+          // the mechanism behind it is what acts on the problem
+          if (src.type === 'symptom') { const behind = map.edges.filter(e => e.target === src.id).map(e => byId.get(e.source)).find(n => n && n.type === 'pathophysiology'); if (behind) src = behind; }
+          // The map's rule: a problem grows out of a flow (mechanism → problem), not straight from an observation box.
+          // The cause joins the mechanism just before the problem; only a box that is itself inside a flow joins the problem.
+          const mech = map.edges.filter(e => e.target === p.id).map(e => byId.get(e.source)).filter(n => n && n.type === 'pathophysiology');
+          const cOf = n => edConcepts(n.label, true);
+          const root = ['disease', 'treatment', 'patient_fact'].includes(src.type);
+          // the mechanism that names this cause; else one that names only the problem; a disease or treatment may drive any mechanism of the problem
+          const fit = mech.find(n => cOf(n).has(k)) || mech.find(n => { const c = cOf(n); return c.has(target) && [...c].every(x => x === target); }) || (root ? mech.find(n => n.origin !== 'reasoning') : null);
+          let to = fit || (map.edges.some(e => e.target === src.id) ? p : null);
+          if (!to) {
+            // No mechanism yet: add the general mechanism of this pair (「痛みによる栄養の不足」) between the record and the problem
+            const label = RC_MECH[`${k}>${target}`] || `${chNoun(k, ev)}による${chNoun(target, ev)}`;
+            let m = map.nodes.find(n => n.type === 'pathophysiology' && n.label === label);
+            if (!m) {
+              m = { id: newId('n'), type: 'pathophysiology', label, evidence: '', observed: true, source: 'knowledge', priority: 0, itemIds: [], origin: 'reasoning', epistemicStatus: 'inferred', certainty: 'uncertain', sourceRefs: [] };
+              map.nodes.push(m); byId.set(m.id, m);
+              map.edges.push({ id: newId('e'), source: m.id, target: p.id, relation: 'contributes_to', predicted: false, origin: 'reasoning', evidence: `一般的な知識：${chNoun(k, ev)}は${chNoun(target, ev)}につながりやすい` });
+            }
+            to = m;
+          }
+          if (!to || src.id === to.id) return;
+          if (map.edges.some(e => e.source === src.id && (e.target === to.id || e.target === p.id))) return;
+          map.edges.push({ id: newId('e'), source: src.id, target: to.id, relation: ['lab', 'vital'].includes(src.type) ? 'supports' : 'contributes_to', predicted: false, origin: 'reasoning', evidence: `記録にある${chNoun(k, ev)}が、この問題に関わる（一般的な知識：${chNoun(k, ev)}は${chNoun(target, ev)}につながりやすい）` });
+          added++;
+        });
+      });
+      return added;
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });

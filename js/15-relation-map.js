@@ -4,7 +4,7 @@
 // Preserve relative time and manual layout; do not infer absolute dates or regenerate on open.
 // Evidence traversal terminates cycles and excludes other-patient/deleted cards.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.328'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['15'] = 'v.329'; // Version stamp (scripts/stamp-version.js)
 
     const RM_TYPES = [
 
@@ -3577,6 +3577,9 @@
       };
       rmApplyBridges(map);
       map.edges.forEach(e => { delete e.noBridge; });
+      // v.329: recorded causes found by the reasoning (cause of the cause) join the flow into the problems they act on
+      // (before the lab values are attached as evidence, so a lab cause is handled like any other lab)
+      if (typeof rcMapCauses === 'function') { try { rcMapCauses(map, cp); } catch (e) { /* optional */ } }
       rmLabsAsEvidence(map);
       rmMergeDuplicateProblems(map);
       rmMergeRedundantForecasts(map);
