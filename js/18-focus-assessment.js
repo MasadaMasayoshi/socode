@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.331'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.334'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -377,6 +377,15 @@
       const i = vp.findIndex(g => g.items.some(it => it.re.test(t)));
       return i < 0 ? vp.length : i;
     }
+    // v.334: a card that mixes the nurse's routine actions (訪室・測定・配膳・説明) with the patient's response is told through
+    // the patient's part only (「やっぱりやらなくちゃいけないの?」と聞いてくる), not as a list of what the nurse did
+    function focusPatientText(i) {
+      if (typeof afFactsOfItem !== 'function' || typeof afIsNurseAct !== 'function') return i.text;
+      const all = afFactsOfItem(i);
+      const fs = all.filter(f => !afIsNurseAct(String(f.text).replace(/^●?\s*\d{1,2}[:：]\d{2}\s*/, '')));
+      if (!fs.length || fs.length === all.length) return i.text; // nothing to leave out: the record as written
+      return fs.map(f => String(f.text).replace(/[。\s]+$/, '')).join('。') + '。';
+    }
     const FOCUS_BUDGET = 20;
     function focusBudget(units) {
       const sentN = u => String(u.text).split(/(?<=。)/).filter(x => x.trim()).length;
@@ -462,6 +471,14 @@
       // first — staff actions, a second forecast, extra "two records together" readings, a third care point — and only when
       // the records they cite are cited elsewhere and they carry no counter-evidence.
       shaped = focusBudget(shaped);
+      // v.334: the need's own scope. A course, strength, background or "two records together" sentence that is about none of
+      // this need's concepts (歩行距離 in 呼吸) belongs to the other need, where it is told; here it is left out.
+      if (needId && typeof AP_NEED_CONCEPTS !== 'undefined' && typeof edConcepts === 'function' && AP_NEED_CONCEPTS[needId]) {
+        const want = new Set(AP_NEED_CONCEPTS[needId]);
+        const away = u => u.kind === 'change' && !/^(?:入院前|今回|術前)/.test(u.text) && !/「/.test(u.text)
+          && (() => { const c = [...edConcepts(u.text, true)].filter(k => !['surgery', 'age', 'med', 'drain'].includes(k)); return c.length > 0 && !c.some(k => want.has(k)); })();
+        shaped = shaped.filter(u => !away(u));
+      }
       return typeof natPolish === 'function' ? natPolish(shaped).map(focusTidy) : shaped.map(u => u.text);
     }
     // v.296: 欲求ごとに、その人の生活の背景（記録から取り出した項目）を一文にして、これからの看護との関係を述べる。
@@ -732,7 +749,7 @@
         if (evNarr) para.push(evNarr);
         // v.309: 医療者の関わりだけの記録（説明・指導）は、日ごとの経過に入れない（別の文で述べる）
         else if (dayKeys.length && dayKeys.some(d => dayCards(d).length)) para.push(dayKeys.filter(d => dayCards(d).length).map(d => `${dayWord(d)}は、${dayCards(d).slice(0, 2).map((i, k, arr) => (k === arr.length - 1 && !/[「」]/.test(i.text) && !/[うくすつぬむぶぐて]$/.test(focusFact(i.text, 45).replace(/[。.、\s]+$/, '')) ? focusPredicate(focusFact(i.text, 45), d === dayKeys[dayKeys.length - 1], lab(i)) : `${focusFact(i.text, 45)}${lab(i)}`)).join('、')}`).join('。') + `。${(prog.dims && prog.dims.some(d => d.dir !== 'same')) ? '' : prog.value === 'improving' ? '前の日と比べて改善がみられる。' : prog.value === 'worsening' ? '前の日と比べて悪化がみられる。' : ''}`);
-        else if (narrRows.some(i => !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45))))) para.push(`入院後は、${narrRows.filter(i => !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45)))).slice(0, 3).map(i => `${focusFact(i.text, 45)}${lab(i)}`).join('、')}。`);
+        else if (narrRows.some(i => !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45))))) para.push(`入院後は、${narrRows.filter(i => !(typeof afFromNurseAct === 'function' && afFromNurseAct(i, focusFact(i.text, 45)))).slice(0, 3).map(i => `${focusFact(focusPatientText(i), 45)}${lab(i)}`).join('、')}。`);
         // Pain that disturbs this need and is not already part of the course above.
         const painPick = painHits.filter(h => !citedIds.has(String(h.i.id))).slice(-2);
         if (painPick.length) para.push(`${evNarr ? 'また、' : ''}${painPick.map(h => `${focusFact(h.cl, 40)}${lab(h.i)}`).join('、')}と、痛みが${name}にも影響している。`);
@@ -752,7 +769,7 @@
         if (typeof afNurseFacts === 'function') {
           const acts = [];
           // 同じ関わりをいくつもの欲求で繰り返さない：その記録の主な欲求（先頭のタグ）と、学び（14）でだけ述べる
-          all.forEach(i => { if (needId !== 14 && (i.hendersonIds || [])[0] !== needId) return; const nf = afNurseFacts(i); if (!nf.length) return; const q = (String(i.text).normalize('NFKC').match(/「[^」]{2,50}」/) || [])[0] || ''; acts.push({ i, nf, q, d: stageOf(i) }); });
+          all.forEach(i => { if (needId !== 14 && (i.hendersonIds || [])[0] !== needId) return; const nf = afNurseFacts(i).filter(f => !/(?:訪室|配膳|下膳|検温|巡視|環境整備|測定)(?:した|する|を行う|を行った)?$/.test(String(f.text).replace(/[。\s]+$/, ''))); if (!nf.length) return; const q = (String(i.text).normalize('NFKC').match(/「[^」]{2,50}」/) || [])[0] || ''; acts.push({ i, nf, q, d: stageOf(i) }); });
           acts.sort((x, y) => (x.d === null ? 999 : x.d) - (y.d === null ? 999 : y.d));
           acts.slice(-2).forEach(({ i, nf, q, d }) => {
             const what = cl(nf.map(f => f.text).join('、').replace(/^\s*【?(?:退院指導|服薬指導|栄養指導|生活指導|指導内容|説明内容)】?\s*[:：]\s*/, '').replace(/^(?:看護師|管理栄養士|栄養士|薬剤師|医師|主治医)(?:より|から|が)\s*/, ''), 60);
@@ -781,6 +798,10 @@
         else if (evFacts && evFacts.length && evFacts.every(f => preAll.some(i => i.id === f.id)) && phKey === 'all') para.push(`入院前の${name}は${vWord}と判断する。入院後の${name}の状態は記録からは確認できないため、入院による変化を確かめる。`);
         else if (evNarr && (evFacts || []).some(f => citedIds.has(String(f.id)))) para.push(`以上から、${name}は${vWord}と判断する。`);
         else para.push(`${ev ? ev + 'という記録から、' : '以上から、'}${name}は${vWord}と判断する。`);
+        // v.334: the verdict (frozen sufficiency reading) and an actual problem set in this need must not read as a contradiction:
+        // when the need is on hold or mostly met but a current problem is set here, say that care starts for that problem
+        { const act = established.filter(p => stat(p).kind !== 'risk' && (focusHomeNeed(p) === null || focusHomeNeed(p) === needId));
+          if ((verdict === 'hold' || verdict === 'met') && act.length) para.push(`\u2062ただし、${act.map(p => focusClip(String(p.problem).replace(/（[^）]*）$/, ''), 20)).join('・')}が今ある問題として挙がっているため、${verdict === 'hold' ? '判定を待たずに' : ''}その援助を始める。`); }
         // 6. 回復を妨げる要因と将来のリスク
         established.filter(p => stat(p).kind !== 'risk').slice(0, 3).forEach((p, k) => { if (p.note) para.push(`${verdict === 'met' && k === 0 ? 'ただし、' : ''}${cl(p.note, 60)}${focusLabelsOf(p.evidenceIds, data.labels)}ため、${cl(p.problem, 30)}が現在の問題である。`); });
         const riskP = established.filter(p => stat(p).kind === 'risk').slice(0, 3);

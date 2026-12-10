@@ -37,3 +37,15 @@ test('v.332 看護問題ごとに一つの筋で語る（痛みの文がまと�
   assert.doesNotMatch(t.join('\n'), /排便の滞り[^。]*さらに栄養の不足[^。]*身体可動性障害/);
   assert.doesNotMatch(t.join('\n'), /不安として不安/);
 });
+
+test('v.334 所見の組み合わせ（右の脳の障害＋左側の食べ残し → 左半側空間無視の可能性）を読む', () => {
+  const t = app.buildFocusDraft(load('脳梗塞_架空'), 2).focusAnalysis;
+  assert.match(t, /左半側空間無視/);
+});
+
+test('v.334 看護師の日常の行動（訪室・測定・配膳）は経過として並べず、判定保留でも今ある問題があれば援助を始めると書く・ほかの欲求の経過は入れない', () => {
+  const g = app.buildFocusDraft(load('胃がん_A氏'), 14).focusAnalysis;
+  assert.doesNotMatch(g, /朝のあいさつで訪室|、配膳/);
+  const h = app.buildFocusDraft(load('心不全_B氏'), 1).focusAnalysis;
+  assert.doesNotMatch(h, /歩行距離は入院2日目/);
+});
