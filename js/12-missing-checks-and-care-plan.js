@@ -3,7 +3,7 @@
 // Evidence IDs require unique same-patient matches; snapshots detect changed/deleted/excluded cards.
 // Patient-scoped field/structural histories protect later dependent edits and confirmed targets.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.328'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['12'] = 'v.333'; // Version stamp (scripts/stamp-version.js)
 
     function formatCardTimestamp(value) {
       const d = value instanceof Date ? value : new Date(value);
@@ -2877,6 +2877,71 @@
          ['受給者証には有効期限があり、更新の手続きが必要なこと', /有効期限|更新/]])
     ];
     CARE_PLAN_KNOWLEDGE.push(...CPK_ROWS_327);
+    // v.332: general condition is use of a common drug class (dihydropyridine calcium channel blockers, acetaminophen, gabapentinoids, fluoroquinolones, SSRIs, valproate), any disease. Sources checked on 2026-12-10; general nursing adaptation, not clinically reviewed.
+    const cp332 = (key, re, label, source, scope, op, tp, ep) => ({ key, re, label, source, scope, edition: 'v.332', checked: '2026-12-10', next: '2027-10', op, tp, ep });
+    // Skips negated, stopped, allergy-only and topical (eye/ear drop, ointment) records.
+    const r332drug = s => new RegExp(`(?:${s})(?!(?:系)?(?:抗菌)?(?:薬|剤|錠)?(?:の)?(?:内服|服用|使用|投与)?(?:歴)?(?:は|を)?(?:なし|無し|していない|中止|\\(-\\)|（-）|（－）|(?:の|で(?:の)?)?(?:アレルギー|薬疹|禁忌)|(?:の)?(?:点眼|点耳|軟膏)))`);
+    const CPK_ROWS_332 = [
+      cp332('calcium-channel-blocker', r332drug('(?:アムロジ|ニフェジ|ベニジ|シルニジ|アゼルニジ|ニカルジ|ニトレンジ)(?:ピン)|アムロジン|ノルバスク|アダラート|コニール|アテレック|カルブロック|(?:カルシウム|Ca)拮抗(?=薬|剤)'),
+        'カルシウム拮抗薬（ジヒドロピリジン系）服用中の観察（血圧低下・むくみ・併用）', ['PMDA アムロジピン錠「TCK」電子添文（2026年6月改訂 第3版）'],
+        'ジヒドロピリジン系のカルシウム拮抗薬を使うときに使う。出典はアムロジピンの添付文書で、薬ごとの禁忌・併用は個別に確認する。ジルチアゼム・ベラパミルは脈への作用が異なるため含めない',
+        [['血圧・脈拍、めまい・ふらつき・ほてり・動悸', /血圧|めまい|ふらつき|動悸/],
+         ['足のむくみ、歯ぐきの腫れ（長く使うと出ることがある）、便秘', /むくみ|歯ぐき|便秘/],
+         ['肝機能の値や黄疸、筋肉痛・脱力などの重い副作用の手がかり', /肝機能|黄疸|筋肉痛|脱力/]],
+        [['血圧が低い、めまいがあるときは、服用の前に指示を確認して報告し、立ち上がりを見守る', /血圧|めまい|報告|見守/]],
+        [['めまいがあるときは運転や高い所の作業に注意すること、グレープフルーツジュースで作用が強まることがあること', /めまい|運転|グレープフルーツ/],
+         ['錠剤はPTPシートから出して飲むこと、自己判断で中止せず気になる症状を伝えること', /PTP|中止|伝え/]]),
+      cp332('acetaminophen', r332drug('アセトアミノフェン|カロナール|アセリオ|トラムセット'), 'アセトアミノフェン使用中の観察（肝障害・重複・体温の下がりすぎ）',
+        ['PMDA アセトアミノフェン錠「TCK」電子添文（2026年8月改訂 第3版）'], 'アセトアミノフェンを含む薬を使うときに使う。量・間隔・上限は指示と薬ごとの添付文書に従う',
+        [['使う前後の痛みの強さや体温、体温の下がりすぎ・手足の冷え（高齢者・小児・体力が落ちた人）', /痛み|体温|冷え/],
+         ['肝機能の値（高い量を長く使うときは定期的に確認）、飲酒の習慣、だるさ・食欲低下・黄疸', /肝機能|飲酒|黄疸/],
+         ['発疹・粘膜のただれ・息苦しさ・咳などの重い副作用の手がかり、ワルファリンなどの併用', /発疹|息苦し|咳|併用/]],
+        [['市販のかぜ薬・痛み止めや配合剤に同じ成分がないかを確認し、重なりがあれば医師・薬剤師に報告する', /市販|同じ成分|報告/],
+         ['頓用は前回使った時刻と1日の合計を確認してから渡す', /時刻|合計/]],
+        [['同じ成分を含む市販薬を一緒に飲まないこと、追加するときは前回からの間隔を守ること', /市販薬|間隔/],
+         ['発疹・黄疸・強いだるさがあればすぐ知らせること', /発疹|黄疸|知らせ/]]),
+      cp332('gabapentinoid', r332drug('プレガバリン|リリカ(?!ル)|ミロガバリン|タリージェ'), '神経障害性疼痛治療薬（プレガバリン・ミロガバリン）使用中の観察（眠気・転倒・腎機能）',
+        ['PMDA プレガバリンOD錠「VTRS」電子添文（2026年10月改訂 第4版）', '第一三共 タリージェ適正使用ガイド（PMDA掲載のRMP資材）'],
+        'プレガバリンまたはミロガバリンを使うときに使う。腎機能で量を調整する薬のため、量の判断は医師が行う',
+        [['眠気・めまい・意識の変化とふらつき（高齢者は転倒・骨折につながった例がある）', /眠気|めまい|ふらつき|転倒/],
+         ['腎機能の値、体重の増加、足のむくみ、息切れ（心不全の悪化）', /腎機能|体重|むくみ|息切れ/],
+         ['見えにくさ・かすみ、オピオイドや睡眠薬などの併用と呼吸の状態', /見えにくさ|かすみ|併用|呼吸/]],
+        [['使い始めや増量の時期は、起き上がりと歩行を見守り、ベッドまわりの環境を整える', /増量|歩行|見守|環境/],
+         ['強い眠気やふらつきがあれば、次の服用の前に医師へ報告する', /眠気|ふらつき|報告/]],
+        [['自動車の運転や危険な作業をしないこと、飲酒で作用が強まることがあること', /運転|飲酒/],
+         ['急にやめると不眠・吐き気などが出ることがあるため、自己判断で中止しないこと', /急に|不眠|中止/]]),
+      cp332('fluoroquinolone', r332drug('レボフロキサシン|クラビット|シプロフロキサシン|シプロキサン|モキシフロキサシン|アベロックス|シタフロキサシン|グレースビット|ガレノキサシン|ジェニナック|トスフロキサシン|オゼックス|(?:ニュー)?キノロン'),
+        'ニューキノロン系抗菌薬使用中の観察（腱・大動脈・低血糖・飲み合わせ）', ['PMDA クラビット錠・細粒 電子添文（2023年3月改訂 第2版）'],
+        'ニューキノロン系抗菌薬を内服・注射で使うときに使う（点眼・点耳は除く）。出典はレボフロキサシンで、妊婦・小児などの禁忌は薬ごとに確認する',
+        [['アキレス腱などの痛み・腫れ（高齢者、副腎皮質ステロイドの併用で起こりやすい）', /腱|腫れ/],
+         ['胸・腹・背中の突然の痛み（大動脈瘤・大動脈解離の手がかり）', /胸|腹|背中/],
+         ['低血糖の症状（糖尿病の薬を使う人）、けいれん・混乱などの意識の変化、動悸、下痢', /低血糖|けいれん|混乱|動悸|下痢/],
+         ['腎機能の値と、併用薬（アルミニウム・マグネシウムを含む薬、鉄剤、NSAIDs、ワルファリン）', /腎機能|併用/]],
+        [['胸・腹・背中の強い痛みや腱の痛みがあれば、次の投与の前に直ちに医師へ報告する', /痛み|報告/],
+         ['マグネシウムやアルミニウムを含む薬・鉄剤は飲む時間をずらす指示を確認する（本剤の1〜2時間後）', /マグネシウム|鉄剤|時間/]],
+        [['腱の痛みや胸・背中の痛みがあれば運動を控えてすぐ知らせること', /腱|背中|知らせ/],
+         ['胃薬や下剤、鉄のサプリメントを使っていれば伝え、処方された分の飲み方は指示を守ること', /胃薬|下剤|鉄|指示/]]),
+      cp332('ssri', r332drug('(?<![A-Za-z])SSRI(?![A-Za-z])|セルトラリン|ジェイゾロフト|エスシタロプラム|レクサプロ|パロキセチン|パキシル|フルボキサミン|ルボックス|デプロメール'),
+        'SSRI（抗うつ薬）服用中の観察（気分の変化・低ナトリウム・出血・中止時の症状）', ['PMDA セルトラリン錠「TCK」電子添文（2024年1月改訂 第2版）'],
+        'SSRIを使うときに使う。出典はセルトラリンで、禁忌や併用は薬ごとに異なる。症状だけで薬が原因と決めない',
+        [['気分の落ち込みや死にたい気持ちの言葉、不安・焦り・不眠・落ち着きのなさ・興奮（開始直後と量を変えた時期。24歳以下は特に注意）', /落ち込み|死にたい|焦り|不眠|興奮/],
+         ['眠気・めまい、吐き気や下痢、血清ナトリウムの低下や意識の変化', /眠気|めまい|吐き気|ナトリウム|意識/],
+         ['鼻血・黒色便などの出血、NSAIDsや抗血栓薬、トラマドールなどの併用', /出血|黒色便|併用/]],
+        [['気分や行動の急な変化があれば安全を確保して速やかに医師へ報告する', /気分|安全|報告/],
+         ['家族にも変化の見方と連絡先を共有する', /家族|連絡先/]],
+        [['急にやめるとめまい・しびれ・不安などが出ることがあるため、自己判断で中止しないこと', /急に|めまい|中止/],
+         ['眠気があるときは運転に注意し、飲酒は避けること、市販薬やサプリメントは相談してから使うこと', /運転|飲酒|相談/]]),
+      cp332('valproate', r332drug('バルプロ酸|デパケン|セレニカ'), 'バルプロ酸服用中の観察（肝障害・高アンモニア・併用禁忌・妊娠）', ['PMDA セレニカR 電子添文（2026年3月改訂 第7版）'],
+        'バルプロ酸を使うときに使う（てんかん・双極症の躁状態・片頭痛の予防）。禁忌は目的で異なるため添付文書を確認する',
+        [['眠気・反応の鈍さ・意識の変化と、血清アンモニアの値', /眠気|意識|アンモニア/],
+         ['肝機能（開始後6か月は特に注意）、血小板などの血液の値、血中濃度', /肝機能|血小板|血中濃度/],
+         ['強い腹痛・嘔吐（膵炎の手がかり）、発作の回数と様子', /腹痛|嘔吐|発作/]],
+        [['カルバペネム系抗菌薬は併用できないため（血中濃度が下がり発作が再発するおそれ）、処方があれば直ちに医師・薬剤師へ確認する', /カルバペネム|確認/],
+         ['徐放性の製剤はかみ砕かずに飲めるかを確認し、飲みにくいときは剤形を相談する', /かみ砕|剤形/]],
+        [['急にやめると発作が重くなるおそれがあるため、自己判断で中止しないこと', /急に|中止/],
+         ['妊娠の希望や可能性があるときは、胎児への影響があるため早めに医師へ相談すること', /妊娠|相談/]])
+    ];
+    CARE_PLAN_KNOWLEDGE.push(...CPK_ROWS_332);
     // v.149: knowledge rows can be imported from a JSON file and are treated like built-in rows. Stored only in this browser.
     // File format: [{ "key", "label", "keywords": ["語", ...] (or "re": "正規表現"), "source": ["出典", ...], "scope": "使わない場面",
     //   "op"|"tp"|"ep": [ { "text": "観察・援助・指導の文", "keywords": ["語", ...] } | "文のみ" ] }]
@@ -5491,7 +5556,7 @@ if (typeof module !== 'undefined' && module.exports) {
     carePlanInlineNotes, captureCarePlanEvidence, carePlanEvidenceChanges, refreshCarePlanEvidence, CARE_PLAN_SECTIONS, carePlanList, createCarePlan, getCarePlan, updateCarePlan, deleteCarePlan, moveCarePlan, carePlanLinesToList,
     addCareRecord, updateCareRecord, deleteCareRecord, parseCarePlanText, buildMissingInfoText, importCarePlans, guessPlanNeeds, buildCarePlansText, carePlanCardHtml,
     cpModelFor, CP_REVIEW_ITEMS, CP_DOMAINS, cpDomainOf, collapseVitalCards, collapseLabCards,
-    globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, CPK_ROWS_327, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
+    globalAppData, GENERATED_RESULT_FIELDS, sourceRevisionOf, foreignTermsInText, cpConsistencyWarnings, labBackgroundNotes, labBackgroundContext, drugClassNotes, LAB_REFERENCE_TABLE, DRUG_CLASS_OBSERVATION, cpDedupeOverlappingPlans, krTerms, krNames, krIsMedicalTerm, CARE_PLAN_KNOWLEDGE, CPK_ROWS_294, CPK_ROWS_295, CPK_ROWS_296, CPK_ROWS_297, CPK_ROWS_298, CPK_ROWS_299, CPK_ROWS_300, CPK_ROWS_301, CPK_ROWS_302, CPK_ROWS_303,CPK_ROWS_304, CPK_ROWS_305, CPK_ROWS_306, CPK_ROWS_307, CPK_ROWS_308, CPK_ROWS_309, CPK_ROWS_310, CPK_ROWS_311, CPK_ROWS_327, CPK_ROWS_332, knowledgeIndex, knowledgeIndexEntry, knowledgeIndexFind, knowledgeIndexText, cpKnowledgeSuggestions, CP_HIGH_RISK_COMBOS, cpHighRiskCombos, cpStripNegated, cpEvidenceKind, krUnknownTerms, CPK_ROWS_79, CPK_ROWS_100, beginGeneration, commitGeneratedResult, generatedResultStatus, activeGeneratedResult, quarantinedGeneratedResults, quarantineNoticeText, activeDiagnosisCandidates, carePlanProvenance, classificationHealth, buildKnowledgeRequests, knowledgeRequestText, buildImprovementProposals, diseaseSymptomNeeds, CARE_PLAN_STATUSES, carePlanCompleteness, cpFinalizeAutoPlans, cpDeriveLongGoal, CARE_ACHIEVEMENTS, cpPlanKey, cpIsRisk, cpPlanIncoherent, regenerateCarePlanSections, cpModelOrFallback, mergeDuplicateCarePlans, validateCarePlanEvidence, applyCarePlanValidation, prioritizeCarePlans, cpPriorityOf, cpRiskGoalFor,
     cpEducationLines, cpItemWhy, cpAdaptDeviceWords, cpForeignTerms, cpSanitizeRefs, cpResolvePlanId, refineCarePlans, evaluateCarePlanFromRecords, cpGoalCheck, cpRecordContext, reviewCarePlan, importCarePlansFromMap, carePlanReviewHtml, carePlanBasisHtml, cpObservationLines, reviewCarePlanSet, carePlanSetReviewHtml, carePlanSetState, carePlanSetNextSteps
   });
 }

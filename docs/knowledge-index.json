@@ -2988,6 +2988,66 @@
   "key": "designated-disease-subsidy"
  },
  {
+  "title": "カルシウム拮抗薬(ジヒドロピリジン系)服用中の観察(血圧低下・むくみ・併用)",
+  "head": "カルシウム拮抗薬服用中の観察",
+  "terms": [
+   "カルシウム拮抗薬服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "calcium-channel-blocker"
+ },
+ {
+  "title": "アセトアミノフェン使用中の観察(肝障害・重複・体温の下がりすぎ)",
+  "head": "アセトアミノフェン使用中の観察",
+  "terms": [
+   "アセトアミノフェン使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "acetaminophen"
+ },
+ {
+  "title": "神経障害性疼痛治療薬(プレガバリン・ミロガバリン)使用中の観察(眠気・転倒・腎機能)",
+  "head": "神経障害性疼痛治療薬使用中の観察",
+  "terms": [
+   "神経障害性疼痛治療薬使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "gabapentinoid"
+ },
+ {
+  "title": "ニューキノロン系抗菌薬使用中の観察(腱・大動脈・低血糖・飲み合わせ)",
+  "head": "ニューキノロン系抗菌薬使用中の観察",
+  "terms": [
+   "ニューキノロン系抗菌薬使用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "fluoroquinolone"
+ },
+ {
+  "title": "SSRI(抗うつ薬)服用中の観察(気分の変化・低ナトリウム・出血・中止時の症状)",
+  "head": "SSRI服用中の観察",
+  "terms": [
+   "SSRI服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "ssri"
+ },
+ {
+  "title": "バルプロ酸服用中の観察(肝障害・高アンモニア・併用禁忌・妊娠)",
+  "head": "バルプロ酸服用中の観察",
+  "terms": [
+   "バルプロ酸服用中の観察"
+  ],
+  "kind": "看護計画の知識",
+  "source": "js/12 CARE_PLAN_KNOWLEDGE",
+  "key": "valproate"
+ },
+ {
   "title": "ボディイメージ混乱",
   "head": "ボディイメージ混乱",
   "terms": [
