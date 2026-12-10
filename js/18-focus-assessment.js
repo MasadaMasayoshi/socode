@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.334'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.335'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -632,7 +632,10 @@
         // v.311: 推論の型（推論→定義・病態→この患者の要因→反証→不足情報）は、ひとまとまりの段落として順番を保つ
         // v.331: when the problem is set as an actual problem, the reasoning does not say it is only possible (one certainty per problem)
         const setActual = r => established.some(p => r.topic.plan.test(String(p.problem)) && !/リスク|おそれ/.test(String(p.problem)));
-        reasons.slice(0, 2).forEach(r0 => { const r = r0.status === 'suspected' && setActual(r0) ? { ...r0, status: 'supported' } : r0; const blk = crNarrative(r, data.labels, { surgical: typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) }); if (blk.length) para.push(FOCUS_REASON_MARK + blk.join('')); });
+        // v.335: a recorded age under 70 is known: 「高齢」 is then not listed as unknown
+        const ageRec = (() => { for (const i of (cp.items || [])) { const m = String(i && i.text || '').normalize('NFKC').match(/(?<!(?:夫|妻|息子|娘|長女|長男|次女|次男|母|父|孫|兄|姉|弟|妹|家族)[^。、\n]{0,3})(\d{1,3})\s*歳/); if (m) return Number(m[1]); } return null; })();
+        const fixAge = r => (ageRec !== null && ageRec < 70 ? { ...r, possible: (r.possible || []).filter(l => l !== '高齢') } : r);
+        reasons.slice(0, 2).forEach(r0 => { const r = fixAge(r0.status === 'suspected' && setActual(r0) ? { ...r0, status: 'supported' } : r0); const blk = crNarrative(r, data.labels, { surgical: typeof isSurgicalPatient === 'function' && isSurgicalPatient(cp) }); if (blk.length) para.push(FOCUS_REASON_MARK + blk.join('')); });
         // v.284: 変化（注意機構の時間方向）：この欲求の記録の中で、同じ測定の最初と最後を比べて改善・悪化を一文にする。
         // 悪化しているときは、その測定の概念を起こす側の記録（注意で選んだもの）を原因の候補として添える。
         if (typeof ctxTrends === 'function') {
@@ -852,6 +855,11 @@
       if (typeof lifeQuoteSentences === 'function') {
         try { lifeQuoteSentences(cp, needId, data.labels).forEach(t => { core.voice.push(t); para.push('\u2064' + t); }); const lc = lifeCompare(cp, needId, data.labels); if (lc) { core.home = lc; para.push('\u2064' + lc); } } catch (e) { /* optional */ }
       }
+      // v.335: one state with all its recorded causes; eating broken into its actions; the patient's and the family's wishes
+      if (typeof rcMultiCause === 'function') {
+        try { const mc = rcMultiCause(cp, needId, data.labels); if (mc) para.push('\u2064' + mc); if (needId === 2) { const ep = rcEatingParts(cp, data.labels); if (ep) para.push('\u2064' + ep); } } catch (e) { /* optional */ }
+      }
+      if (typeof lifeWishGap === 'function') { try { const wg = lifeWishGap(cp, needId, data.labels); if (wg) para.push('\u2064' + wg); } catch (e) { /* optional */ } }
       core.missing = para.some(x => /記録にない情報として|の記録がないため/.test(x));
       const usedLabels = rel ? new Set([...rel.usedIds].map(id => data.labels[id]).filter(Boolean)) : null;
       const bp = typeof jdBuild === 'function' ? jdBuild(cp, needId, { labels: data.labels, verdict, established, stat, reasons, rel, all }) : null;
@@ -897,7 +905,16 @@
       // v.289: 定型文で作った文の部品（○×の評価用）。最終の文に残ったものだけ
       // v.325: edit the finished lines once (repeated claims, event clauses without a finding)
       const tidy = typeof edTidy === 'function' ? edTidy(analysis) : null;
-      const finalText = (tidy ? tidy.lines : analysis).join('\n');
+      let finalLines = tidy ? tidy.lines.slice() : analysis.slice();
+      // v.335: the patient's own words recorded in this need are not left unread. A remark not cited anywhere is read once
+      // (its meaning), placed before the judgment.
+      {
+        const cited = new Set((finalLines.join('\n').match(/[SO]-\d+/g) || []));
+        const unread = all.filter(i => i.type === 's' && data.labels[i.id] && !cited.has(data.labels[i.id]) && /「[^」]{3,}」/.test(String(i.text)) && !(typeof isFamilySpeech === 'function' && isFamilySpeech(i.text)));
+        const add = unread.slice(0, 2).map(i => { const q = String(i.text).match(/「([^」]{3,})」/)[1]; const m = sMeaning(q); return m ? `「${cl(q, 40)}」${lab(i)}と話しており、${m}と考える。` : ''; }).filter(Boolean);
+        if (add.length) { const at = finalLines.findIndex(l => /と判断する。$|判断を保留する。$|判断できない。$/.test(l)); finalLines.splice(at < 0 ? finalLines.length : at, 0, ...add); }
+      }
+      const finalText = finalLines.join('\n');
       const focusMeta = focusGenMeta.filter(m => finalText.includes(m.text.replace(/。$/, '')));
       // v.307: 記録にない器具（ドレーン）の名前を、ライン類の言い方から外す
       const devRec = all.concat(cp.items || []).map(i => i && i.text).join('\n');

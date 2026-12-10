@@ -5,7 +5,7 @@
     // Life comparison: the home environment and support before admission are compared with the body as it is now, and the
     // features of home that become new dangers are named. Improvement on the ward is not taken as proof that home is safe.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['30'] = 'v.323'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['30'] = 'v.335'; // Version stamp (scripts/stamp-version.js)
 
     function lfItems(cp) { return (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && i.text && (i.type === 's' || i.type === 'o')); }
     function lfSeg(t, re, n = 34) {
@@ -95,4 +95,20 @@
       return `入院前の生活の場は${homeText}であり、現在は${bodyText}である。入院前の環境をそのまま当てはめると、今の体の状態では${dangers.join('、')}が新たな危険になる可能性がある。病棟での動作が改善しても、それだけで自宅で安全に暮らせるとは言えないため、住まいの調整（ベッド・手すり・洋式トイレ・福祉用具）と支援の体制（家族の支援・介護保険のサービス）を退院に向けて確かめる必要がある。`;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { LF_QUOTE, LF_HOME, lifeQuoteSentences, lifeCompare });
+    // v.335: what the patient wants after discharge and what the family wants can differ (to cook again / to be safe first).
+    // Both are named, and the plan is to look for a safe way together, in the needs the wish belongs to.
+    const LF_WISH_NEED = { 2: /料理|食事|作(?:る|り)|台所/, 12: /料理|家事|仕事|役割|作(?:る|り)|世話/, 9: /帰|家|一人で|自宅/ };
+    function lifeWishGap(cp, needId, labels = {}) {
+      const topic = LF_WISH_NEED[needId];
+      if (!topic) return '';
+      const items = lfItems(cp);
+      const L = i => (labels[i.id] ? `（${labels[i.id]}）` : '');
+      const fam = /(夫|妻|息子|娘|長女|長男|次女|次男|家族)[^「。]{0,10}「([^」]{4,60})」/;
+      const wishQ = items.map(i => { const t = String(i.text).normalize('NFKC'); if (fam.test(t) && !/本人/.test(t.slice(0, t.indexOf('「')))) return null; const q = (t.match(/「[^」]*(?:したい|帰りたい|戻りたい|続けたい|作りたい)[^」]*」/) || [])[0]; return q && topic.test(q) ? { i, q } : null; }).find(Boolean);
+      if (!wishQ) return '';
+      const famQ = items.map(i => { const m = String(i.text).normalize('NFKC').match(fam); return m && /しなくていい|しなくてよい|まず安全|無理(?:しないで|をさせたくない|させたくない)|やめてほしい|させたくない|危ないから/.test(m[2]) ? { i, who: m[1], q: `「${m[2]}」` } : null; }).find(Boolean);
+      if (!famQ) return '';
+      return `本人は${wishQ.q}${L(wishQ.i)}と話している一方、${famQ.who}は${famQ.q}${L(famQ.i)}と話しており、退院後の生活で大切にしたいことが本人と家族で異なっている。本人の役割への思いを大切にしながら、安全にできる方法を本人・家族と一緒に考える必要がある。`;
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { LF_QUOTE, LF_HOME, lifeQuoteSentences, lifeCompare, lifeWishGap });

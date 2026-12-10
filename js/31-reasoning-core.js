@@ -4,7 +4,7 @@
     // and the drugs in use, its help (TP) from the actions a restriction changes, and its teaching (EP) from why the restriction is set.
     // The self-check lists only the items that apply to this patient and need, and checks that the final text still carries them.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.330'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.335'; // Version stamp (scripts/stamp-version.js)
 
     // What to observe when a recorded condition is a cause of the problem
     const RC_OBS = {
@@ -243,4 +243,74 @@
       return added;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
+    // v.335: one problem, several recorded causes. For the main state of a need (eating less, sleeping badly, moving less), every
+    // recorded finding that is a known contributor is gathered into one sentence with its record, instead of explaining the state
+    // by a single cause. General knowledge of contributors per state; the record decides which are present.
+    const MC_TARGETS = [
+      { need: 2, state: /(?:主食|副食|全体|食事|昼食|朝食|夕食)[^。、]{0,6}(?:[0-7]割|半量|半分)|摂取量[^。、]{0,6}(?:低下|減)|食欲(?:不振|低下|がない)/, noun: '食事の摂取量の低下',
+        causes: [['食事中の疲れ', /疲労|疲れ|摂取速度[^。、]{0,4}低下/], ['左側に置かれた食べ物の見落とし', /左(?:側|の)[^。、]{0,12}(?:残す|気付きにく|気づきにく|見落と)/],
+          ['飲み込みにくさ（むせ）', /むせ|飲み込みにく|嚥下[^。、]{0,6}(?:困難|遅れ)/], ['痛み', /(?:口|喉|のど|胸|腹|創)[^。、]{0,6}痛|疼痛のため/],
+          ['吐き気', /悪心|嘔気|吐き気|嘔吐/], ['口の中の痛みや乾き', /口内炎|口腔[^。、]{0,6}(?:びらん|乾燥|痛)/], ['息苦しさ', /息切れ|呼吸困難|息苦し/],
+          ['味やにおいのつらさ', /味がしない|においがつらい|味が合わない/]] },
+      { need: 5, state: /眠れ(?:ない|なかった|ず)|中途覚醒|夜間[^。、]{0,6}覚醒|不眠|寝つけ/, noun: '睡眠の妨げ',
+        causes: [['痛み', /痛(?:い|み|く)|疼痛/], ['咳や息苦しさ', /咳|息苦し|呼吸困難|喘鳴/], ['夜間の排尿', /(?:夜間|夜中|[0-5]時)[^。、]{0,8}(?:排尿|トイレ|尿意)/],
+          ['不安', /不安|心配|怖/], ['かゆみ', /かゆ|掻痒/], ['日中の活動の少なさ', /日中[^。、]{0,8}(?:臥床|寝て|うとうと)/]] },
+      { need: 4, state: /歩行[^。、]{0,6}(?:困難|できない)|介助を要|移乗[^。、]{0,8}介助|離床[^。、]{0,6}(?:進まない|できない)|膝折れ/, noun: '動ける範囲の制限',
+        causes: [['麻痺', /麻痺/], ['痛み', /痛(?:い|み|く)|疼痛/], ['動くことへの不安・恐怖', /怖|不安/], ['治療上の制限', /安静|免荷|禁止|牽引/],
+          ['疲れやすさ', /疲労|疲れ/], ['ふらつき', /ふらつ|めまい/], ['息切れ', /息切れ|息苦し/]] }
+    ];
+    function rcMultiCause(cp, needId, labels = {}) {
+      const t = MC_TARGETS.find(x => x.need === needId);
+      if (!t) return '';
+      const items = rcItems(cp).filter(i => !/^入院前|^術前/.test(String(i.timestamp || '')));
+      const mine = items.filter(i => (i.hendersonIds || []).includes(needId));
+      const L = i => (labels[i.id] ? `（${labels[i.id]}）` : '');
+      const sentOf = (i, re) => String(i.text).normalize('NFKC').split(/[。\n]/).find(x => re.test(x) && !/(?:なし|ない|みられない|認めない)(?:[、。]|$)/.test(x.slice(x.search(re)))) || '';
+      const want = typeof AP_NEED_CONCEPTS !== 'undefined' && AP_NEED_CONCEPTS[needId] ? new Set(AP_NEED_CONCEPTS[needId]) : null;
+      // a remark counts for this need only when it is about this need (「飲み込みにくい。疲れる」 is eating, not walking)
+      const fitsNeed = i => i.type !== 's' || !want || typeof edConcepts !== 'function' || [...edConcepts((String(i.text).match(/「[^」]*」/g) || [String(i.text)]).join(''), true)].some(k => want.has(k));
+      // the comma-separated part of the sentence that names the finding (not the whole sentence)
+      const segOf = (x, re) => { const m = x.match(re); if (!m) return x; const st0 = x.lastIndexOf('、', m.index) + 1; let en = x.indexOf('、', m.index + m[0].length); if (en < 0) en = x.length; let seg = x.slice(st0, en); if (seg.replace(/[^一-龠ぁ-んァ-ヶ\d]/g, '').length < 6 && st0 > 0) seg = x.slice(x.lastIndexOf('、', st0 - 2) + 1, en); const nx = en < x.length ? x.slice(en + 1).split('、')[0] : ''; if (nx && re.test(nx) && nx.length <= 12) seg += `、${nx}`; return seg; };
+      const now = mine.filter(i => !/^入院時|^入院日|^入院当日/.test(String(i.timestamp || '')));
+      const st = now.find(i => i.type === 'o' && sentOf(i, t.state)) || now.find(i => sentOf(i, t.state));
+      if (!st) return '';
+      const clip = (x, n) => { let y = String(x).replace(/^[^:：「」、。\d]{1,8}\s*[:：]\s*/, '').replace(/^本人\s*[:：]\s*/, '').trim(); if (y.length > n) y = y.slice(0, n).replace(/[、\s][^、\s]*$/, ''); return y; };
+      const found = [];
+      t.causes.forEach(([name, re]) => {
+        const it = mine.find(i => sentOf(i, re) && fitsNeed(i)); // only what is recorded for this need
+        if (it && !found.some(f => f.name === name)) found.push({ name, it });
+      });
+      if (found.length < 2) return '';
+      const stText = clip(segOf(sentOf(st, t.state), t.state), 26);
+      const parts = found.slice(0, 4).map(f => `${f.name}${L(f.it)}`);
+      let out = st.type === 's' ? `本人が「${stText.replace(/^「|」$/g, '')}」${L(st)}と話している${t.noun}には、${parts.join('、')}が重なっていると考える。` : `${stText}${L(st)}という${t.noun}には、${parts.join('、')}が重なっていると考える。`;
+      // The patient's own words about one of these causes are quoted once
+      const q = found.find(f => f.it.type === 's' && /「[^」]+」/.test(f.it.text)) || null;
+      const qi = q ? q.it : mine.find(i => i.type === 's' && fitsNeed(i) && t.causes.some(([, re]) => re.test(i.text)) && /「[^」]+」/.test(i.text));
+      if (qi) { const qq = String(qi.text).match(/「[^」]{2,40}」/); if (qq) out += `本人も${qq[0]}${L(qi)}と話しており、そのつらさを感じている。`; }
+      return out;
+    }
+    // v.335: eating broken into its actions (taking food to the mouth, seeing the whole tray, swallowing, keeping on to the end,
+    // noticing food left at the mouth, preparing the meal). What is kept and what is hard, each with its record.
+    const EAT_PARTS = [
+      ['食べ物を口へ運ぶこと', /自力摂取|自分で(?:食|摂)|スプーン|箸を使/, /食事介助|摂取介助|全介助/],
+      ['トレー全体を見渡すこと', null, /左(?:側|の)[^。、]{0,12}(?:残す|気付きにく|気づきにく|見落と)|右(?:側|の)[^。、]{0,12}(?:残す|見落と)/],
+      ['飲み込むこと', /むせ(?:なし|込みなし)|嚥下(?:良好|問題な)/, /むせ|飲み込みにく|嚥下[^。、]{0,6}(?:困難|遅れ)/],
+      ['最後まで食べ続けること', null, /疲労|疲れ|摂取速度[^。、]{0,4}低下|途中で[^。、]{0,6}(?:休|やめ)/],
+      ['口のまわりの食べ残しに気付くこと', null, /(?:口角|口腔内|口の中|口の周)[^。、]{0,10}(?:残渣|食物|食べかす)[^。]{0,16}(?:気付いていない|気付かない|気づいていない)/],
+      ['食事の準備（ふたを開ける・切り分ける）', /(?:ふた|蓋|容器)[^。、]{0,6}(?:開け|あけ)[^。、]{0,4}(?:られ|る)|切り分け[^。、]{0,4}(?:られ|る)/, /(?:ふた|蓋|容器)[^。、]{0,6}(?:開けられない|介助)|切り分け[^。、]{0,4}介助/]
+    ];
+    function rcEatingParts(cp, labels = {}) {
+      const items = rcItems(cp).filter(i => (i.hendersonIds || []).includes(2) && !/^入院前|^術前/.test(String(i.timestamp || '')));
+      const L = i => (labels[i.id] ? `（${labels[i.id]}）` : '');
+      const ok = [], ng = [], none = [];
+      EAT_PARTS.forEach(([name, okRe, ngRe]) => {
+        const bad = ngRe && items.find(i => ngRe.test(String(i.text).normalize('NFKC')));
+        const good = okRe && items.find(i => okRe.test(String(i.text).normalize('NFKC')));
+        if (bad) ng.push(`${name}${L(bad)}`); else if (good) ok.push(`${name}${L(good)}`); else none.push(name);
+      });
+      if (!ng.length || ok.length + ng.length < 3) return '';
+      return `食事の動作に分けてみると、${ok.length ? `${ok.join('、')}はできているが、` : ''}${ng.join('、')}に難しさがある。${none.length ? `${none.slice(0, 2).join('・')}の記録はなく、確かめる必要がある。` : ''}`;
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { MC_TARGETS, rcMultiCause, rcEatingParts, RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });

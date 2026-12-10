@@ -49,3 +49,15 @@ test('v.334 看護師の日常の行動（訪室・測定・配膳）は経過�
   const h = app.buildFocusDraft(load('心不全_B氏'), 1).focusAnalysis;
   assert.doesNotMatch(h, /歩行距離は入院2日目/);
 });
+
+test('v.335 チャッピーの評価への対応：摂取量の低下に複数の原因を束ね、主食6割（O-3）・本人の言葉（S-1）・口角の残渣（O-5）を使い、食事の動作を分け、本人と家族の希望の違いを書く', () => {
+  const cp = load('脳梗塞_架空');
+  const t = app.buildFocusDraft(cp, 2).focusAnalysis;
+  assert.match(t, /主食6割、副食7割（O-3）という食事の摂取量の低下には、食事中の疲れ（O-2）、左側に置かれた食べ物の見落とし（O-6）、飲み込みにくさ（むせ）（O-4）が重なっている/);
+  assert.match(t, /「前みたいに普通に食べたい/);
+  assert.match(t, /口のまわりの食べ残しに気付くこと（O-5）/);
+  assert.match(t, /本人と家族で異なっている/);
+  assert.doesNotMatch(t, /副菜を残すことがあること（O-6）から、食事の摂取量が少なく/); // 嚥下だけで説明する文は残さない
+  assert.doesNotMatch(t, /高齢/); // 69歳の本人に「高齢」を当てない（夫の72歳を本人の年齢にしない）
+  assert.doesNotMatch(t, /食べられない原因/);
+});
