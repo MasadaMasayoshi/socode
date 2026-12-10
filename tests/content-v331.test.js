@@ -77,3 +77,13 @@ test('v.336 記録のない欲求に問題を置かず、記録のある関連�
   const t = app.buildFocusDraft(load('認知症大腿骨骨折'), 2);
   assert.doesNotMatch(t.focusProblem + t.focusAnalysis, /栄養摂取量不足の関連因子として[^。]*転倒による外力/);
 });
+
+test('v.337 8つの問いの「できる・できない」と「なぜ」を欲求を問わず書く（働きの分解と、体力・意思力・知識の三つ）', () => {
+  const t1 = app.buildFocusDraft(load('事例1_肺炎'), 1).focusAnalysis;
+  assert.match(t1, /呼吸を働きに分けてみると、[^。]*横になって楽に呼吸すること（S-\d+）[^。]*に難しさがある/);
+  assert.match(app.buildFocusDraft(load('事例1_肺炎'), 5).focusAnalysis, /睡眠を働きに分けてみると/);
+  const t3 = app.buildFocusDraft(load('心不全_B氏'), 14).focusAnalysis;
+  assert.match(t3, /体力・意思力・知識に分けると、体力の面では[^。]*知識の面では[^。]*。?[^。]*分かるように説明し練習の機会をつくることが必要である/);
+  // 「息切れなし」のような否定の記録は難しさにしない
+  assert.equal(app.rcFuncParts({ items: [{ id: 'a', type: 'o', text: '歩行時の息切れなし。室内気でSpO2 97%。', hendersonIds: [1], timestamp: '入院2日目' }] }, 1, {}), '');
+});

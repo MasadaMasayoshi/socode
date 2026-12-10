@@ -4,7 +4,7 @@
     // and the drugs in use, its help (TP) from the actions a restriction changes, and its teaching (EP) from why the restriction is set.
     // The self-check lists only the items that apply to this patient and need, and checks that the final text still carries them.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.336'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.337'; // Version stamp (scripts/stamp-version.js)
 
     // What to observe when a recorded condition is a cause of the problem
     const RC_OBS = {
@@ -160,7 +160,7 @@
         ['pre', '入院前（術前）と今を比べている', pre, /入院前|術前|以前は|もともと/.test(t)],
         ['calc', '計算できる値（BMI・摂取量・尿量・出納など）を計算して使っている', !!(core && core.calc.length), kept(core && core.calc)],
         ['cause', '今の状態に至った原因（原因の原因）を書いている', !!(core && core.chain.length), kept(core && core.chain.map(c => c.text))],
-        ['multi', '原因を一つに絞らず、記録にある複数の原因を挙げている', !!(core && core.chain.some(c => /あわせて、/.test(c.text))), /あわせて、/.test(t)],
+        ['multi', '原因を一つに絞らず、記録にある複数の原因を挙げている', !!(core && core.chain.some(c => /あわせて、/.test(c.text))), /あわせて、|が重なって関わっている/.test(t)],
         ['counter', '判断に反する記録（反証）を踏まえている', !!(core && Object.keys(core.counters).length), /ただし|一方で|言い切れない/.test(t)],
         ['treat', '治療・薬・麻酔の影響を書いている', !!(core && core.treat.length), kept(core && core.treat)],
         ['restrict', '治療上の制限の理由と、制限で変わる動作を書いている', !!(core && core.restrict.length), kept(core && core.restrict)],
@@ -348,4 +348,75 @@
       return `食事の動作に分けてみると、${ok.length ? `${ok.join('、')}はできているが、` : ''}${ng.join('、')}に難しさがある。${none.length ? `${none.slice(0, 2).join('・')}の記録はなく、確かめる必要がある。` : ''}`;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { MC_TARGETS, rcMultiCause, rcMultiCauseGeneral, rcEatingParts, RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
+    // v.337: what the patient can and cannot do, for the needs that are not daily-living actions (general knowledge, after the
+    // Henderson collection items and the FIM steps). Each part: [name, record words showing it is kept, record words showing it is hard].
+    // A hard cue followed by a denial (「息切れなし」) does not count.
+    const FUNC_PARTS = {
+      1: [['深呼吸をすること', /深呼吸(?:が)?(?:でき|十分)|トライボール[^。]{0,12}(?:でき|上が)/, /深呼吸[^。、]{0,6}(?:できな|しにく|浅)|呼吸が浅い|十分に(?:吸え|吐け)ない/],
+          ['咳をして痰を出すこと', /自力(?:で)?(?:の)?(?:排痰|喀出)|痰を(?:自分で)?(?:出せ|出して)いる|喀出(?:良好|可能)/, /痰[^。、]{0,12}(?:出せない|出しにく|うまく出せ|切れにく)|喀出(?:困難|不良|が難し)|(?:痰の|口腔内|気管)吸引/],
+          ['横になって楽に呼吸すること', /臥位[^。、]{0,6}(?:でも)?(?:苦痛なく|楽)/, /横になると[^。]{0,10}(?:苦し|息がしにく|息苦し)|起座呼吸|臥位[^。、]{0,6}(?:で)?(?:苦し|息苦し)/],
+          ['動いても息が続くこと', /(?:歩行|動作|労作)[^。、]{0,10}(?:息切れ|呼吸困難)(?:は)?(?:なし|ない|みられない)/, /労作時[^。、]{0,6}(?:息切れ|呼吸困難|SpO2)|動く(?:と|たび)[^。、]{0,8}(?:息切れ|息が切れ|苦し)|(?:歩行|歩く|歩いた)[^。]{0,14}(?:息切れ|SpO2[^。、]{0,6}(?:低下|\d{2}\s*%まで))|(?:着替え|会話)[^。、]{0,8}(?:だけ)?で(?:も)?息が切れ/],
+          ['酸素なしで保つこと', /室内気で(?:の)?\s*SpO2\s*(?:9[4-9]|100)|酸素(?:投与)?(?:は)?(?:中止|終了|off|オフ)/i, /室内気で(?:の)?\s*SpO2\s*(?:[5-8]\d|9[0-3])(?!\d)|酸素[^。、]{0,4}(?:投与|吸入|開始)|\d\s*L\/分/]],
+      5: [['寝つくこと', /入眠(?:良好|でき|スムーズ)|すぐに眠れ/, /寝つけ|入眠困難|寝ようとすると[^。]{0,10}(?:眠れ|出て)|なかなか眠れ/],
+          ['朝まで眠り続けること', /熟睡|朝まで(?:眠|寝)|中途覚醒(?:なし|はない)/, /中途覚醒|(?:夜間|夜中)[^。、]{0,8}(?:覚醒|目が覚め|起きて)|\d時[^。、]{0,10}覚醒|何度も目が覚め/],
+          ['休んだ感じを得ること', /すっきり(?:と)?(?:起き|目覚め)|よく眠れ|熟眠感(?:あり|がある)/, /寝た気がしない|熟眠感(?:が)?(?:ない|なし)|日中[^。、]{0,8}(?:うとうと|傾眠|眠気)/]],
+      9: [['危険に気づくこと', /危険(?:を)?理解|(?:転倒|転ば)[^。、]{0,8}(?:気を付け|注意して)/, /危険(?:の)?(?:認識|理解)(?:が)?(?:ない|乏し|不十分)|自己抜去|(?:制止|説明)[^。、]{0,8}(?:聞かず|守れず)/],
+          ['助けを呼ぶこと', /ナースコール[^。、]{0,8}(?:押せ|押して|使用でき|使え(?:る|て))/, /ナースコール[^。、]{0,10}(?:押さず|押さない|使わ|使用せず|使用しない)/],
+          ['ふらつかずに動くこと', /歩行(?:は)?(?:安定|しっかり)|ふらつき(?:は)?(?:なし|ない|みられない)/, /ふらつ|つまず|よろけ|転倒(?:した|しそう)/]],
+      10: [['話を理解すること', /理解(?:は)?(?:良好|でき|して)|指示(?:に従え|が入る)|質問に(?:適切に)?(?:答え|返答)/, /理解(?:が)?(?:困難|できない|難し)|指示が入らない|つじつまが合わない|話がかみ合わ/],
+          ['思いや必要を言葉にすること', /(?:訴え|伝え)られ|自分から[^。、]{0,6}話|希望を(?:伝え|話)/, /構音障害|言葉が出(?:ない|にく)|失語|発語(?:が)?(?:少な|乏し|ない)|表出(?:が)?(?:少な|乏し)|話したがらない/],
+          ['聞くこと・見ること', /聴力(?:は)?(?:問題な|良好)|補聴器[^。、]{0,6}(?:で|使用し)[^。、]{0,8}(?:会話|聞こえ)/, /難聴|聞こえ(?:にく|が悪)|視力(?:の)?低下|見えにく/]],
+      14: [['説明を理解すること', /理解(?:は)?(?:良好|できて|している)|説明[^。、]{0,10}(?:復唱|言い直せ)/, /わから(?:ない|なく)|分から(?:ない|なく)|理解(?:が)?(?:不十分|不足|できていない)|覚えられ(?:ない|な)|頭に入らない/],
+          ['手技を自分で行うこと', /手技(?:は)?(?:自立|確実|でき)|自分で(?:測定|注射|交換|管理)(?:でき|して)/, /手技[^。、]{0,8}(?:不十分|できない|戸惑|誤り|不確実)|うまく(?:できない|吸えない|上げられない)|(?:注射|測定)[^。、]{0,8}(?:できない|間違)/],
+          ['生活に取り入れて続けること', /自宅でも続け|毎日(?:実施|行って|続け)|自己管理(?:が)?(?:でき|良好)/, /自己中断|続けられ(?:ない|な)|面倒|守れていない|(?:内服|服薬)[^。、]{0,8}(?:忘れ|不規則)/]]
+    };
+    const RC_DENIED = /^[^。、]{0,4}(?:なし|なく|ない|認めず|みられず|見られず|消失)/;
+    function rcFuncParts(cp, needId, labels = {}) {
+      const parts = FUNC_PARTS[needId];
+      if (!parts) return '';
+      const items = rcItems(cp).filter(i => (i.hendersonIds || []).includes(needId) && !/^入院前|^術前/.test(String(i.timestamp || '')));
+      const L = i => (labels[i.id] ? `（${labels[i.id]}）` : '');
+      const hits = (re, i) => { const t = String(i.text).normalize('NFKC'); const m = t.match(re); return !!m; };
+      const hard = (re, i) => { const t = String(i.text).normalize('NFKC'); const g = new RegExp(re.source, re.flags.replace('g', '') + 'g'); let m; while ((m = g.exec(t))) { if (/(?:ない|ず|にく|困難|不良|低下|浅い)$/.test(m[0]) || !RC_DENIED.test(t.slice(m.index + m[0].length))) return true; if (!m[0].length) g.lastIndex++; } return false; };
+      const ok = [], ng = [], none = [];
+      parts.forEach(([name, okRe, ngRe]) => {
+        // the latest record decides (a later 「眠れた」 after an earlier 「眠れない」)
+        const rev = items.slice().reverse();
+        const k = rev.findIndex(i => hard(ngRe, i) || hits(okRe, i));
+        if (k < 0) { none.push(name); return; }
+        const i = rev[k];
+        if (hard(ngRe, i)) ng.push(`${name}${L(i)}`); else ok.push(`${name}${L(i)}`);
+      });
+      if (!ng.length || ok.length + ng.length < 2) return '';
+      return `${typeof focusNeedName === 'function' ? focusNeedName(needId) : 'この欲求'}を働きに分けてみると、${ok.length ? `${ok.join('、')}はできているが、` : ''}${ng.join('、')}に難しさがある。${none.length ? `${none.slice(0, 2).join('・')}の記録はなく、確かめる必要がある。` : ''}`;
+    }
+
+    // v.337: why a need is not met, in Henderson's three sources of independence — strength (体力), will (意思力) and knowledge (知識).
+    // The recorded factors of this need are sorted into the three, and each kind calls for its own help: strength is made up for,
+    // will is supported by hearing the patient's thoughts, knowledge is given by explanation and practice. Said only when two or
+    // more kinds are recorded (one kind is already said by the reasoning above).
+    const RC_THREE = [
+      ['体力', [[/痛(?:み|い|く|む)|疼痛|創痛/, '痛み'], [/息切れ|息苦し|呼吸困難|息が切れ/, '息苦しさ'], [/倦怠|だるさ|だるい|疲れ(?:やす|る|た)|疲労/, '疲れやすさ'], [/筋力(?:の)?低下|力が入らない/, '筋力の低下'], [/麻痺/, '麻痺'], [/ふらつ/, 'ふらつき'], [/発熱|\b3[89](?:\.\d)?\s*°?C/, '発熱'], [/悪心|嘔気|吐き気|嘔吐/, '吐き気'], [/浮腫|むくみ/, 'むくみ'], [/安静(?!時)|ベッド上|床上|免荷|牽引/, '治療上の安静']],
+        'できない部分を補い体力に合わせて少しずつ広げること'],
+      ['意思力', [[/不安|怖い|こわい|恐怖|心配(?!(?:しないで|いらない|ない))/, '不安や恐怖'], [/遠慮|迷惑|申し訳|世話になりたくない/, '人に頼ることへの遠慮'], [/意欲(?:の)?低下|やる気が(?:出ない|ない)|面倒/, '意欲の低下'], [/拒否|したくない|いい(?:です)?」|しんどいからいい/, '気が進まないこと'], [/恥ずかし|見られたくない|人目/, '人目を気にする気持ち'], [/情けない|落ち込|悔し|みじめ/, '落ち込み']],
+        '思いを聴き本人が取り組める形を一緒に考えること'],
+      ['知識', [[/わから(?:ない|なく)|分から(?:ない|なく)|知らな|どうすれば|教えて|知りたい/, '分からないこと'], [/理解(?:が)?(?:不十分|不足|できていない|困難)/, '理解の不足'], [/覚えられ(?:ない|な)|頭に入らない/, '覚えることの難しさ'], [/認知症|もの忘れ|物忘れ|見当識/, '認知機能の低下']],
+        '分かるように説明し練習の機会をつくること']
+    ];
+    function rcThreeSources(cp, needId, labels = {}, unmet = true) {
+      const items = rcItems(cp).filter(i => (i.hendersonIds || []).includes(needId) && !/^入院前|^術前/.test(String(i.timestamp || '')));
+      const L = i => (labels[i.id] ? `（${labels[i.id]}）` : '');
+      const found = RC_THREE.map(([kind, words, help]) => {
+        const got = [];
+        words.forEach(([re, noun]) => {
+          if (got.length >= 2) return;
+          const i = items.slice().reverse().find(x => { const t = String(x.text).normalize('NFKC'); const m = t.match(re); return m && (/(?:ない|なく|ず)$/.test(m[0]) || !RC_DENIED.test(t.slice(m.index + m[0].length))); });
+          if (i) got.push(`${noun}${L(i)}`);
+        });
+        return { kind, got, help };
+      }).filter(x => x.got.length);
+      if (found.length < 2) return [];
+      return [`${unmet ? '満たされていない背景' : '今ある問題の背景'}を体力・意思力・知識に分けると、${found.map(x => `${x.kind}の面では${x.got.join('・')}`).join('、')}が関わっており、援助として${found.map(x => x.help).join('、')}が必要である。`];
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { FUNC_PARTS, rcFuncParts, RC_THREE, rcThreeSources, MC_TARGETS, rcMultiCause, rcMultiCauseGeneral, rcEatingParts, RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
