@@ -31,3 +31,12 @@ test('足した線は、観察の四角から看護問題へ直接は結ばず�
     });
   });
 });
+
+test('v.330 結論では、足した仕組みの四角を原因の語で言う（「痛みによる食事量の低下により、食事が…」と重ねない）', () => {
+  const fsx = require('fs');
+  const f = fsx.readdirSync(path.join(__dirname, 'golden/cases')).find(x => x.includes('膵がん'));
+  const text = fsx.readFileSync(path.join(__dirname, 'golden/cases', f), 'utf8').replace(/\r\n?/g, '\n');
+  const cp = { id: 'p1', title: 'T', sourceText: text, items: Array.from(app.classifyTextByRules(text)).map((c, i) => ({ id: 'c' + i, text: c.text, type: c.type, timestamp: c.timestamp, hendersonIds: Array.from(c.hendersonIds) })) };
+  app.cpEnsureBuilt(cp);
+  for (let n = 1; n <= 14; n++) assert.doesNotMatch(app.buildFocusDraft(cp, n).focusProblem, /による食事量の低下により/);
+});

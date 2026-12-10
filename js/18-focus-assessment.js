@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.327'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.330'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -128,6 +128,10 @@
         const noun = c => { const x = String(c || '').replace(/[。、\s]+$/, ''); return /(?:必要|可能|困難|不十分|不安定|不良)$/.test(x) ? `${x}なこと` : crNoun(x); };
         let causes = r && r.supported.length ? r.supported.map(x => noun(x.label)) : focusMapChainRoles(cp, focusMapNodeOf(cp, p)).causes.slice().reverse()
           .filter(c => !/可能性|エリクソン|ロイ|マズロー|\s対\s|予定|目的|入院した|おそれ|記載なし/.test(String(c))).map(c => noun(focusAsNoun(c)));
+        // v.330: a mechanism box from the general pair table (「痛みによる食事量の低下」) is named by its cause in the conclusion,
+        // because the state that follows already says the effect (「痛みにより、食事が十分にとれず」, not 「…の低下により、食事が…」)
+        const mechs = typeof RC_MECH !== 'undefined' ? new Set(Object.values(RC_MECH)) : new Set();
+        causes = causes.map(c => (mechs.has(c) ? c.replace(/による.+$/, '') : c));
         causes = [...new Set(causes)].filter(c => c.length <= 28).slice(0, 3);
         const risk = stat(p).kind === 'risk' || /リスク/.test(String(p.problem));
         const name = String(p.problem).replace(/（[^）]*）$/, '');

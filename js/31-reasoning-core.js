@@ -4,7 +4,7 @@
     // and the drugs in use, its help (TP) from the actions a restriction changes, and its teaching (EP) from why the restriction is set.
     // The self-check lists only the items that apply to this patient and need, and checks that the final text still carries them.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.329'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['31'] = 'v.330'; // Version stamp (scripts/stamp-version.js)
 
     // What to observe when a recorded condition is a cause of the problem
     const RC_OBS = {
@@ -204,7 +204,7 @@
         want.forEach(k => {
           const e0 = ev.get(k);
           // Reuse only a box made from the same record that shows this cause (not an instruction or an evaluation by staff)
-          let src = map.nodes.find(n => RECORD_TYPES.has(n.type) && (n.itemIds || []).map(String).includes(String(e0.id)) && edConcepts(n.label, true).has(k) && !/指導|説明|評価|看護師より|予定/.test(n.label));
+          let src = map.nodes.find(n => RECORD_TYPES.has(n.type) && (n.itemIds || []).map(String).includes(String(e0.id)) && (typeof CH_EV !== 'undefined' && CH_EV[k] ? CH_EV[k].test(String(n.label).normalize('NFKC')) : edConcepts(n.label, true).has(k)) && !/指導|説明|評価|看護師より|予定/.test(n.label));
           if (!src && typeOf(k, e0.text) === 'lab') return; // values are evidence, not a cause box of their own
           if (!src) {
             const label = String(e0.text).replace(/^「|」$/g, '').slice(0, 40);
@@ -243,4 +243,4 @@
       return added;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { RC_MECH, RC_OBS, RC_RS, RC_PLAN_PAIRS, rcMapCauses, rcRestrictions, rcDrugs, rcCausesOf, rcPlanLines, rcMergePlan, rcSelfCheck });
