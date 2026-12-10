@@ -6,10 +6,10 @@
     // 3. an event clause with no finding at the head of a record (「手術室へ入室、」) is removed.
     // Nothing is dropped that would leave a record (S-n / O-n) uncited, and counter-evidence (ただし・一方で・言い切れない) is never dropped.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['32'] = 'v.325'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['32'] = 'v.327'; // Version stamp (scripts/stamp-version.js)
 
     // Everyday words for a concept that the concept table (CTX_CONCEPTS) does not list
-    const ED_EXTRA = { age: /加齢|高齢/, bowel: /腸の動き|お腹が張|腹部の張り/, surgery: /麻酔/, resp: /深呼吸/, nutrition: /食べ/, mobility: /動け|動く/, sleep: /眠/ };
+    const ED_EXTRA = { age: /加齢|高齢/, bowel: /腸の動き|お腹が張|腹部の張り/, surgery: /麻酔/, resp: /深呼吸/, nutrition: /食べ/, mobility: /動け|動く/, sleep: /眠|覚醒|寝つ|寝れ|寝られ/, selfcare: /清潔|着替え|洗髪|体を拭/, skin: /発赤|創部|傷/ };
     const ED_CAUSAL = /影響|により|による|ため|が関係|関わって|つながって|背景|から、/;
     const ED_INTERP = /考え|可能性|おそれ|言い切れない|ではない/;
     const ED_COUNTER = /ただし|一方で|一方、|言い切れない|とは限らない/;

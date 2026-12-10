@@ -26,3 +26,9 @@ test('看護問題の欄：処置や評価（〜を開始・〜による評価�
   assert.doesNotMatch(p, /症状・状態：[^\n]*(?:開始|による嚥下評価)/);
   assert.doesNotMatch(p, /と同じ$/m);
 });
+
+test('v.327 複数の欲求に付いた記録は、その欲求に当たる文だけで語る（痰が出せないことを「食事」の経過・判断の根拠にしない）', () => {
+  const cp = load('パーキンソン病');
+  assert.doesNotMatch(app.buildFocusDraft(cp, 2).focusAnalysis, /自力での排出が困難/);
+  assert.doesNotMatch(app.buildFocusDraft(cp, 10).focusAnalysis, /転倒し」（O-\d+）という記録から、コミュニケーション/);
+});

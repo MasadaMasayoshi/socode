@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.326'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.327'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -465,6 +465,17 @@
     const FOCUS_ACT_RE = /(?:を|の)?(?:開始|導入|施行|実施|投与|装着|挿入|処方|依頼|指導|評価|測定|検査|撮影|相談|説明)(?:した|する|中|済)?$|による(?:嚥下)?評価|を開始/;
     const FOCUS_FINDING_RE = /低下|上昇|困難|不良|あり(?:[、。]|$)|息切れ|みられ|認め|(?<!鎮)痛(?!み止め|薬)|むせ|浮腫|発赤|膨満|なし|なく|怖|不安|中断|不規則|[?？]/;
     const FOCUS_DEVICE_RE = /薬|PCA|ストッキング|酸素|投与|着用|装着|ドレーン|点滴|カテーテル|絶食|安静/;
+    // v.327: a card tagged to several needs is told in each need only through the sentence that belongs to it
+    // (「痰は…自力での排出が困難」 is breathing, not eating, although the same card also records the mouth and oxygen).
+    function focusClauseFitsNeed(clause, item, needId) {
+      if (!item || (item.hendersonIds || []).length < 2 || typeof edConcepts !== 'function' || typeof AP_NEED_CONCEPTS === 'undefined') return true;
+      const want = AP_NEED_CONCEPTS[needId];
+      if (!want || !want.length) return true;
+      const key = String(clause || '').replace(/[「」\s]/g, '').slice(0, 6);
+      const sent = String(item.text || '').normalize('NFKC').split(/[。\n]/).find(x => key && x.replace(/[「」\s]/g, '').includes(key)) || String(clause || '');
+      const has = edConcepts(sent, true);
+      return !has.size || want.some(k => has.has(k));
+    }
     function buildFocusDraft(cp, needId) {
       let focusGenMeta = [];
       if (typeof cpEnsureBuilt === 'function') cpEnsureBuilt(cp);
@@ -631,6 +642,7 @@
         const NURSE_ACT = /(?:する|しない|受診する|連絡する|伝える|控える)こと$|よう(?:に)?(?:説明|指導|促し)|(?:説明|指導)(?:した|を行った|実施)?$|伝えた|促した|課題である$|課題$|リスクが(?:ある|高い)$|と考え(?:る|られる)$|と思われる$/;
         const evList = [...fromCards, ...fromFacts]
           .map(f => ({ ...f, item: byId.get(String(f.id)) })).filter(f => f.item && stageOf(f.item) !== null && f.text && !NURSE_ACT.test(String(f.text).replace(/[。\s]+$/, '')) && focusClauseInDaySentence(f.text, f.item) && !focusNotRecord(f.item) && !(typeof afFromNurseAct === 'function' && afFromNurseAct(f.item, f.text)))
+          .filter(f => focusClauseFitsNeed(f.text, f.item, needId))
           .filter((f, k, arr) => arr.findIndex(g => String(g.id) === String(f.id)) === k);
         const evDays = [...new Set(evList.map(f => stageOf(f.item)))].sort((x, y) => x - y).slice(-3);
         const citedIds = new Set();
@@ -721,7 +733,7 @@
           if (!it) return true;
           const c = [...ctxFact(t).concepts], F = ctxFact(it.text);
           return !(c.length && c.every(k => F.negated.has(k)));
-        });
+        }).filter(f => focusClauseFitsNeed(f.text, all.find(i => String(i.id) === String(f.id)), needId));
         // v.309: 看護師の関わり（説明・指導）の記録は、判断の根拠に引かない（別の文で述べる）
         const ev = quoteOf((evFacts || []).filter(f => { const it = all.find(i => String(i.id) === String(f.id)); return !(it && focusNotRecord(it)) && !(typeof afFromNurseAct === 'function' && it && afFromNurseAct(it, f.text)); }));
         if (verdict === 'unknown') { const why = [...new Set([res.pre && res.pre.need, res.post && res.post.need].filter(Boolean))]; para.push(why.length ? `${name}は、${why.join('うえ、')}ため、現時点では判断できない。` : `${name}の充足を判断するには情報が足りない。`); }
