@@ -4,7 +4,7 @@
     // record, and its status (in use / stopped / planned). Anaesthesia effects are written only within the period after surgery
     // when they apply, and recovery findings (bowel sounds, flatus, voiding, SpO2) limit the claim.
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['28'] = 'v.338'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['28'] = 'v.343'; // Version stamp (scripts/stamp-version.js)
 
     function txItems(cp) {
       return (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.type !== 'unnecessary' && i.text && (i.type === 's' || i.type === 'o'));
@@ -45,10 +45,11 @@
         // The first sentence of the reference, unless that cut would leave a bracket open
         const w0 = String(f.drug.watch || ''), cut = w0.split('。')[0];
         const watch = ((cut.match(/[（(]/g) || []).length === (cut.match(/[）)]/g) || []).length ? cut : w0).replace(/。$/, '');
-        const head = `${f.term}（${f.drug.cls}）${L(f.item)}は${f.drug.use}の治療に使われている。主な注意点は${watch}である。`;
+        // v.343: one sentence: what the drug is for, what to watch, and why (a drug named alone reads as a list)
+        const head = `${f.term}（${f.drug.cls}）${L(f.item)}は${f.drug.use}の治療に使われており、主な注意点は${watch}である`;
         return f.obs
-          ? `${head}${f.obs.seg}${L(f.obs.item)}がみられ、この薬の作用（${f.obs.word}）が関わっている可能性がある。`
-          : `${head}${(f.watchWords.slice(0, 2).join('や')) || watch}の有無を観察する必要がある。`;
+          ? `${head}。${f.obs.seg}${L(f.obs.item)}がみられ、この薬の作用（${f.obs.word}）が関わっている可能性がある。`
+          : `${head}ため、${(f.watchWords.slice(0, 2).join('や')) || watch}の有無を観察する必要がある。`;
       });
     }
 

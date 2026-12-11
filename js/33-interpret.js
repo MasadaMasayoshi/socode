@@ -5,7 +5,7 @@
     // 便通異常症診療ガイドライン2023（便秘）、バイタルサインの基準値（成人）。痛みの強さ・血小板・ADLの段階は一般的な看護の知識。
     // 記録の番号がついていて、まだ解釈のない文にだけ添える。同じ意味がすでに本文にあるときは添えない。小児のバイタルは対象外。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['33'] = 'v.341'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['33'] = 'v.343'; // Version stamp (scripts/stamp-version.js)
     const IN_N = s => Number(String(s).replace(/,/g, ''));
     const IN_HAS = (cp, re) => (cp && cp.items || []).some(i => i && !i.deleted && re.test(String(i.text || '').normalize('NFKC')));
     // Candidate causes looked up in this patient's records (only the ones recorded are named)
@@ -407,6 +407,14 @@
       const t = String(x).normalize('NFKC');
       const out = [];
       const add = (key, text) => { const body = String(text).replace(/^「[^」]*」という言葉は、/, ''); if (!said.includes(body.slice(0, 14)) && !out.some(o => o.key === key)) out.push({ key, text }); };
+      // a list of values over time (「体温は入院時37.1℃、入院8日目38.4℃、入院12日目36.9℃と推移している」): read the way it moved
+      if (/と推移|の推移/.test(t)) {
+        const kinds = [['体温', /(3[4-9](?:\.\d)?|4[0-2](?:\.\d)?)\s*(?:°C|℃|度)/g, (a, mx, z) => (mx >= 37.5 && z < 37.5 ? `一時${mx}℃まで上がった熱が${z}℃に下がっており、炎症は落ち着いてきている` : z >= 37.5 && z >= a ? `熱が${z}℃と続いており、原因と体力の消耗を確かめる必要がある` : '')],
+          ['SpO2', /SpO2[^。、\d]{0,6}(\d{2,3})\s*%|(\d{2,3})\s*%/g, (a, mx, z) => (z > a ? `酸素の取り込みは${a}%から${z}%へ良くなってきている` : z < a ? `酸素の取り込みが${a}%から${z}%へ悪くなってきている` : '')],
+          ['血圧', /(\d{2,3})\s*\/\s*\d{2,3}/g, (a, mx, z) => (z < a - 10 ? `血圧は${a}から${z}へ下がってきており、治療で落ち着いてきている` : z > a + 10 ? `血圧は${a}から${z}へ上がっており、原因を確かめる必要がある` : '')]];
+        const k = kinds.find(([w]) => t.includes(w));
+        if (k) { const vs = [...t.matchAll(k[1])].map(m => Number(m[1] || m[2])).filter(v => !Number.isNaN(v)); if (vs.length >= 2) { const r = k[2](vs[0], Math.max(...vs), vs[vs.length - 1]); if (r) add('trend', r); } }
+      }
       if (/経過をみると|へ(?:下が|上が|広が|増え|減っ|改善|低下|狭ま)/.test(t)) { const r = IN_TREND.find(([re]) => re.test(t)); if (r) { const m = t.match(r[0]); add('trend', typeof r[1] === 'function' ? r[1](m) : r[1]); } }
       // a diagnosis: what the disease does to this need (the disease views of js/22)
       if (/診断|疾患名|病名/.test(t) && needId && typeof AP_DISEASE_VIEWS !== 'undefined') {
@@ -465,4 +473,20 @@
       return out;
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { IN_RULES, inReadings, inContext, inInterpretLines });
+    // v.343: a sentence that only repeats records (no reading in it or right after it) whose numbers are all read in another
+    // sentence is dropped. Background (今回は・入院前は), changes over time and the patient's words are kept.
+    function inDropListing(lines) {
+      const reads = x => IN_INTERP.test(x) || /から、|より、|ことから|示して|にあたる|関わっている|表れている|問題である/.test(x);
+      const labsOf = x => x.match(/[SO]-\d+/g) || [];
+      const sents = lines.map(l => inSplit(l));
+      const flat = sents.flat();
+      return sents.map(parts => parts.filter((x, n) => {
+        const ls = labsOf(x);
+        if (!ls.length || reads(x) || /^(?:今回は|入院前は|入院前の|経過をみると|また、経過)|推移|「/.test(x.trim())) return true;
+        const nxt = parts[n + 1] || '';
+        if (nxt && !labsOf(nxt).length && reads(nxt)) return true;
+        return !ls.every(l => flat.some(y => y !== x && y.includes(l) && reads(y)));
+      }).join('')).filter(l => l.trim());
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { inDropListing, IN_RULES, inReadings, inContext, inInterpretLines });

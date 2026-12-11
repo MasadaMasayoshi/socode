@@ -102,7 +102,11 @@
         ['外見の変化', /脱毛|髪|見られたくない|傷あと|ストーマ/, '自分の体の変化を受け止めきれない'],
         ['人に会えないこと', /面会(?:制限|できない)|隔離|会えない|孤独|さみし|寂し/, '人とのつながりが減り、孤立感が強まる']
       ] },
-      { key: 'skin', name: '皮膚の損傷', needs: [8, 9], re: /褥瘡|発赤|表皮剥離|スキン-?テア|浸軟|びらん(?![^。]{0,6}口)/, causes: [
+      { key: 'skin', name: '皮膚の損傷', needs: [8, 9], prob: /皮膚|褥瘡|潰瘍/, re: /褥瘡|発赤|表皮剥離|スキン-?テア|浸軟|びらん(?![^。]{0,6}口)|潰瘍(?![^。]{0,4}(?:性大腸炎|の既往))|壊疽|傷(?:が|の)?(?:悪化|治りにく|ジュクジュク)/, causes: [
+        ['足の感覚の低下', /しびれ|感覚(?:の)?(?:低下|鈍麻|がない)|神経障害|別に痛くない|気づかな/, '傷や圧迫に気づきにくく、悪化するまで見過ごしやすい'],
+        ['血流の低下', /末梢動脈|閉塞性動脈硬化|ABI|足背動脈[^。]{0,6}(?:触知(?:しにくい|不良|微弱|できない)|弱)|冷感|チアノーゼ/, '傷に酸素や栄養が届かず、治りにくい'],
+        ['高血糖', /高血糖|HbA1c\s*[:：]?\s*(?:[7-9]|1\d)|血糖[^。、]{0,6}(?:2\d\d|[3-9]\d\d)/, '血糖が高いと傷が治りにくく、感染しやすい'],
+        ['靴や圧迫', /靴|サンダル|スリッパ|履物|圧迫/, '足に合わない履物で同じ所がこすれたり圧迫されたりする'],
         ['同じ所への圧迫', /ベッド上安静|床上安静|寝返り(?:が)?(?:できない|困難)|体位変換|麻痺|臥床/, '同じ所が長く圧迫され、皮膚の血流が途絶える'],
         ['栄養の不足', /Alb\s*[:：]?\s*(?:[12](?:\.\d)?|3\.[0-4])|(?:主食|副食|食事|摂取(?:量)?)[^。、]{0,10}?[0-4]割|低栄養/, '皮膚や組織を作る材料が足りず、傷つきやすく治りにくい'],
         ['むくみ', /浮腫|むくみ/, 'むくんだ皮膚は薄く、傷つきやすい'],
@@ -164,7 +168,7 @@
         ['認知機能の低下', /認知症|もの忘れ|物忘れ|見当識/, '動作の手順が分からなくなる', true],
         ['気が進まないこと', /しんどいからいい|いいです|やりたくない|しなくていい|拒否/, '本人がその動作を後回しにしている']
       ] },
-      { key: 'knowledge', name: '療養に必要な知識・技術の不足', needs: [14], re: /わから|分から|知らな|理解(?:不足|が不十分|できていない)|自己中断|守れ(?:ない|ていない)|面倒|続けられ(?:ない|な)|手技[^。、]{0,8}(?:不十分|戸惑|誤り)/, causes: [
+      { key: 'knowledge', name: '療養に必要な知識・技術の不足', needs: [14], re: /知りたい|教えて|ですか[?？]|いつから|どうすれば|自信がない|再指導|覚えて(?:い)?ない|意味が(?:よく)?分から|わから|分から|知らな|理解(?:不足|が不十分|できていない)|自己中断|守れ(?:ない|ていない)|面倒|続けられ(?:ない|な)|手技[^。、]{0,8}(?:不十分|戸惑|誤り)/, causes: [
         ['初めての病気・治療', /初めて|新たに|導入|診断され|開始/, 'これまで知る機会がなかった', true],
         ['覚えることの多さ', /覚えられ|頭に入らない|たくさん|複数の質問/, '一度に覚えきれない'],
         ['認知機能や視力の低下', /認知症|もの忘れ|物忘れ|視力(?:の)?低下|網膜症|白内障|見えにく/, '説明を理解したり文字を読んだりすることが難しい', true],
@@ -172,6 +176,51 @@
         ['生活習慣・仕事', /外食|忙し|仕事|出張|付き合い/, '生活の中に取り入れにくい', true],
         ['手伝う人がいないこと', /一人暮らし|独居|身寄り/, '家で確認したり手伝ったりしてくれる人がいない', true],
         ['病気の受け止め', /年のせい|大したことない|まだ大丈夫|仕方ない/, '病気の重さを実感しにくい']
+      ] },
+      { key: 'fever', name: '発熱', needs: [7], re: /(?:体温|BT)?[^。、\d]{0,6}(?:3[89]|4[01])(?:\.\d)?\s*(?:°C|℃|度)|37\.[5-9]\s*(?:°C|℃|度)|発熱|熱っぽ/, causes: [
+        ['肺の感染', /肺炎|浸潤影|湿性ラ音|水泡音|黄色[^。]{0,6}痰|膿性痰/, '肺で細菌が増え、炎症が起きる', true],
+        ['手術による炎症反応', /手術当日|術直後|術後\s*[0-3]\s*日/, '手術で傷ついた組織の炎症で、術後数日は熱が出やすい'],
+        ['尿路の感染', /尿路感染|尿(?:の)?混濁|膿尿/, '尿の通り道で細菌が増え、炎症が起きる'],
+        ['膀胱の管', /膀胱(?:留置)?カテーテル|尿道カテーテル|バルーン/, '管を伝って細菌が膀胱に入り、尿路の感染を起こすことがある'],
+        ['傷の感染', /創(?:部)?[^。]{0,10}(?:発赤|腫脹|熱感|排膿|滲出)/, '傷に細菌が入り、炎症が起きる'],
+        ['点滴の管', /中心静脈|CVC|CVカテーテル|末梢(?:ルート|点滴)/, '刺入部から細菌が血液に入ることがある'],
+        ['白血球（好中球）の減少', /好中球|骨髄抑制|WBC\s*[:：]?\s*0\./, '細菌を抑える力が落ち、わずかな菌でも熱が出る'],
+        ['誤嚥', /誤嚥|むせ(?!なし|込みなし|はない)/, '口の中の細菌が肺に入り、肺炎を起こす'],
+        ['体の水分の不足', /脱水|口渇|尿[^。、]{0,4}濃/, '熱を逃がす汗が出にくくなる'],
+        ['腫瘍熱', /腫瘍熱/, 'がんそのものが熱を出す', true]
+      ] },
+      { key: 'urine', name: '排尿の困りごと', needs: [3], re: /頻尿|夜間[^。]{0,4}(?:排尿|トイレ)|夜中にトイレ|トイレ(?:が)?近|トイレばかり|失禁|尿漏れ|尿閉|残尿|排尿困難|尿意(?:が)?(?:ない|分からない|わからない)|間に合わない/, causes: [
+        ['利尿薬', /利尿薬|フロセミド|ラシックス|アゾセミド|トルバプタン/, '尿として出る水分が増え、トイレの回数が増える'],
+        ['心不全', /心不全/, '横になると足にたまった水分が戻り、夜に尿が増える', true],
+        ['前立腺肥大', /前立腺/, '尿の通り道が狭くなり、出しきれずに回数が増える', true],
+        ['糖尿病・高血糖', /糖尿病|高血糖|尿糖/, '尿に糖が出て尿の量が増える', true],
+        ['膀胱カテーテルの抜去後', /カテーテル(?:を)?抜去|バルーン(?:を)?抜去|抜去後/, '膀胱の働きが戻るまで、尿意や出しきる力が弱い'],
+        ['移動の遅れ', /歩行(?:に)?(?:時間|介助)|移動(?:に)?介助|ポータブル|車椅子|ふらつ/, 'トイレまでに時間がかかり、間に合わないことがある'],
+        ['認知機能の低下', /認知症|もの忘れ|物忘れ|見当識/, '尿意を伝えたりトイレの場所を思い出したりすることが難しい', true],
+        ['麻痺・神経の病気', /麻痺|脳梗塞|脳出血|パーキンソン|脊髄/, '膀胱の働きを調整する神経が障害される', true],
+        ['加齢', 'age75', '膀胱にためられる量が減り、尿意も我慢しにくくなる', true]
+      ] },
+      { key: 'toilet', name: '排泄の動作の難しさ', needs: [3], re: /(?:トイレ|排泄|下衣|ズボン|便座)[^。]{0,12}(?:介助|できない|困難|間に合わ)|尿器|便器|ポータブル(?:トイレ)?|おむつ|オムツ|リハパン/, causes: [
+        ['麻痺', /麻痺|動かしにく/, '体を支えたり、衣類を上げ下げしたりする手足が思うように動かない', true],
+        ['左側への注意の向きにくさ', /左側[^。]{0,8}(?:残|見落|気付|ぶつ)|半側空間無視/, '体の左側や周りの物に気づきにくく、安全に動作できない'],
+        ['痛み', /痛(?:み|い|く)|疼痛/, '立ち上がりやかがむ動作がつらい'],
+        ['安静・治療上の制限', /ベッド上安静|床上安静|安静度|免荷|荷重(?:制限|禁止)|屈曲禁止|脱臼/, 'トイレまで歩くことや、決められた姿勢を外すことができない'],
+        ['筋力の低下・ふらつき', /筋力(?:の)?低下|足に力が入らない|ふらつ/, '立ち上がりや便座への移乗が不安定になる'],
+        ['点滴や管', /点滴|ドレーン|カテーテル|ルート/, '移動や衣類の上げ下げのじゃまになる'],
+        ['認知機能の低下', /認知症|もの忘れ|物忘れ|見当識/, '尿意を伝えたり、手順を覚えたりすることが難しい', true]
+      ] },
+      { key: 'leisure', name: '楽しみや気分転換の少なさ', needs: [13], re: /退屈|することがない|気分転換(?:が)?(?:できない|ない)|楽しみ(?:が)?(?:ない|できない)|つまらない|行けていない|できなくなった|面会(?:制限|できない)|会えない|ずっとベッド/, causes: [
+        ['安静・活動の制限', /ベッド上安静|床上安静|安静度|臥床|ずっとベッド|隔離|個室管理/, '動ける範囲が限られ、楽しみにしていた活動ができない'],
+        ['人に会えないこと', /面会(?:制限|できない)|会えない|隔離|逆隔離/, '人とのつながりが減り、気分が晴れにくい'],
+        ['体のつらさ', /息切れ|息が(?:上が|切れ)|痛(?:み|い)|倦怠|だるさ|疲れ/, '楽しみに向かう体力や気力が続かない'],
+        ['道具や場がないこと', /持ってき|ほしい|ラジオ|紙と鉛筆|テレビカード|本|新聞/, '入院中は楽しみに使う物や場所が手元にない'],
+        ['気持ちの落ち込み', /落ち込|情けな|意欲(?:の)?低下|辛い|つらい/, '楽しむ気持ちになれない']
+      ] },
+      { key: 'role', name: '役割を果たせないことへの気がかり', needs: [12], re: /仕事(?:を)?(?:休|できない|戻れ|に戻)|迷惑(?:を)?かけ|家のこと|家事(?:が)?(?:できない|大変)|役割|町内会|育児|子どもの世話/, causes: [
+        ['入院・治療の長さ', /入院|手術|化学療法|リハビリ|透析/, '治療のあいだ仕事や家の役割から離れる', true],
+        ['体力の低下', /息切れ|息が(?:上が|切れ)|疲れ|倦怠|筋力(?:の)?低下|体力(?:の)?低下/, 'これまでどおりに動けず、役割を担いにくい'],
+        ['続く治療', /透析|在宅酸素|インスリン|通院|内服(?:を)?続け/, '退院後も治療の時間や制限があり、役割の調整が必要になる', true],
+        ['家族の負担', /家族|妻|夫|娘|息子|長女|長男|面会/, '自分の代わりを家族が担っていることが気がかりになる', true]
       ] },
       { key: 'pain', name: '痛み', needs: [4], re: /痛(?:み|い|く)|疼痛|NRS\s*[1-9]/, causes: [
         ['手術の傷', /術後|手術|創(?:部)?/, '切開した組織が傷ついて痛む', true],
@@ -195,7 +244,7 @@
       ] }
     ];
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['34'] = 'v.342'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['34'] = 'v.343'; // Version stamp (scripts/stamp-version.js)
     function ckItems(cp) { return (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.text && (i.type === 's' || i.type === 'o')); }
     const CK_PRE = i => /^入院前|^術前/.test(String(i.timestamp || '')) || (i.assessmentCols && Object.values(i.assessmentCols).includes('preadmission'));
     // a match that the record itself denies (「むせなし」「痛みはない」) does not count
@@ -205,7 +254,8 @@
       while ((m = g.exec(t))) {
         if (!m[0].length) { g.lastIndex++; continue; }
         const after = t.slice(m.index + m[0].length, m.index + m[0].length + 6);
-        if (/^(?:は|が|も)?(?:なし|無し|ない|なく|認めず|みられず|見られず|消失)/.test(after) && !/なし|ない|なく/.test(m[0])) continue;
+        // 「分から」「眠れ」+「ない」 is the finding itself, not its denial
+        if (/^(?:は|が|も)?(?:なし|無し|ない|なく|認めず|みられず|見られず|消失)/.test(after) && !/なし|ない|なく/.test(m[0]) && !/(?:わから|分から|知ら|覚えられ|覚えて|眠れ|食べられ|動け|歩け|でき|出せ|飲め|続けられ|守れ|寝つけ|入ら)$/.test(m[0])) continue;
         return m;
       }
       return null;
@@ -213,7 +263,7 @@
     // the matched words with the kana that finish them (「怖」→「怖かった」)
     function ckWord(text, m) { const t = String(text || '').normalize('NFKC'); let e = m.index + m[0].length; let n = 0; while (e < t.length && n < 4 && /[\u3041-\u3093ー]/.test(t[e]) && !/[はがをにでともへやの]/.test(t[e])) { e++; n++; } return t.slice(m.index, e); }
     // The recorded causes of each state found in this need: [{ state, stateItem, causes: [{ name, item, mech }] }]
-    function ckCausesFor(cp, needId) {
+    function ckCausesFor(cp, needId, problems = []) {
       const items = ckItems(cp);
       const all = items.map(i => String(i.text)).join('\n').normalize('NFKC');
       const age = Number((all.match(/(\d{2,3})\s*歳/) || [])[1] || 0);
@@ -221,7 +271,9 @@
       CK_STATES.filter(st => st.needs.includes(needId)).forEach(st => {
         const mine = items.filter(i => (i.hendersonIds || []).includes(needId) && !CK_PRE(i));
         // the record that shows the state best (an amount such as 「主食6割」 before a remark), latest first
-        const stItem = (st.strong && mine.slice().reverse().find(i => ckHit(i.text, st.re) && ckHit(i.text, st.strong))) || mine.slice().reverse().find(i => ckHit(i.text, st.re));
+        let stItem = (st.strong && mine.slice().reverse().find(i => ckHit(i.text, st.re) && ckHit(i.text, st.strong))) || mine.slice().reverse().find(i => ckHit(i.text, st.re));
+        // a present problem of this need that names the state (「皮膚組織統合性障害（糖尿病性足潰瘍）」) may take its record from another need
+        if (!stItem && (problems || []).some(p => ckHit(String(p.problem || p), st.re) || (st.prob && st.prob.test(String(p.problem || p))))) stItem = items.filter(i => !CK_PRE(i)).reverse().find(i => ckHit(i.text, st.re));
         if (!stItem) return;
         const causes = [];
         st.causes.forEach(([name, cue, mech, chronic]) => {
@@ -241,12 +293,12 @@
       return out;
     }
     // One sentence per state: the recorded causes, each with its record number and how it leads to the state.
-    function ckCauseSentences(cp, needId, labels = {}, max = 2) {
+    function ckCauseSentences(cp, needId, labels = {}, max = 2, problems = []) {
       // the record number follows the name; when the record says it in other words (「怖い」 for 不安), those words are shown with it
       // a group name (「神経の病気」「降圧薬・利尿薬」) is shown with the record's own word (「パーキンソン」)
       const GROUP = /・|など|神経の病気|気道の狭まり|医療用麻薬|^薬$|点滴や管/;
       const L = (i, name, word) => { const grp = GROUP.test(name) && word && !name.includes(word); if (!i || !labels[i.id]) return grp ? `（${word}）` : ''; const re = typeof cvCrLabelRe === 'function' ? cvCrLabelRe(name) : null; const t = String(i.text).normalize('NFKC'); return (re && !re.test(t) && word) || grp ? `（「${word}」${labels[i.id]}）` : `（${labels[i.id]}）`; };
-      return ckCausesFor(cp, needId).slice(0, max).map(({ state, stateItem, stateWord, causes: all }) => {
+      return ckCausesFor(cp, needId, problems).slice(0, max).map(({ state, stateItem, stateWord, causes: all }) => {
         // causes shown with this patient's record number first; ones without a number in this need only fill up to three
         const lab = all.filter(c => !c.item || labels[c.item.id]), rest = all.filter(c => c.item && !labels[c.item.id]);
         const causes = lab.concat(lab.length >= 2 ? [] : rest).slice(0, 3);
@@ -256,7 +308,7 @@
         // the patient's own words about this state or its causes (the whole remark, which the cause above cites only in part)
         const qOk = i => i && i.type === 's' && labels[i.id] && /「[^」]{2,40}」/.test(String(i.text)) && !/(?:母|父|妻|夫|長女|長男|娘|息子|家族)(?:は|が|によると)/.test(String(i.text).split('「')[0]);
         const q = [stateItem, ...causes.map(c => c.item)].find(qOk) || ckItems(cp).filter(i => qOk(i) && (i.hendersonIds || []).includes(needId) && ckHit(i.text, state.re)).pop();
-        if (q) out += `本人も${String(q.text).match(/「[^」]{2,40}」/)[0]}（${labels[q.id]}）と話している。`;
+        if (q) out += `本人の${String(q.text).match(/「[^」]{2,40}」/)[0]}（${labels[q.id]}）という言葉にも、その様子が表れている。`;
         return out;
       });
     }

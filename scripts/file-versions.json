@@ -80,8 +80,8 @@
     "hash": "226e9e1f050ea0a8"
   },
   "js/18-focus-assessment.js": {
-    "version": "v.342",
-    "hash": "dd5390963f3f8d2e"
+    "version": "v.343",
+    "hash": "626f0ff70f34bf5a"
   },
   "js/19-clinical-validation.js": {
     "version": "v.336",
@@ -108,8 +108,8 @@
     "hash": "4758c85c3920b7cf"
   },
   "js/25-judgment.js": {
-    "version": "v.342",
-    "hash": "2b2cf56d9730f391"
+    "version": "v.343",
+    "hash": "a41f3ce768a4eddf"
   },
   "js/26-calc.js": {
     "version": "v.319",
@@ -120,8 +120,8 @@
     "hash": "44f78d0a885aa7b2"
   },
   "js/28-treatment.js": {
-    "version": "v.338",
-    "hash": "f3bad13c392107db"
+    "version": "v.343",
+    "hash": "771a54a1580480fe"
   },
   "js/29-restriction.js": {
     "version": "v.322",
@@ -140,11 +140,11 @@
     "hash": "b25900730682733a"
   },
   "js/33-interpret.js": {
-    "version": "v.341",
-    "hash": "eb6ddabed8254d2f"
+    "version": "v.343",
+    "hash": "839e4314ed52691f"
   },
   "js/34-causes.js": {
-    "version": "v.342",
-    "hash": "7d14814a0293a871"
+    "version": "v.343",
+    "hash": "d84674dba1d3d8ee"
   }
 }

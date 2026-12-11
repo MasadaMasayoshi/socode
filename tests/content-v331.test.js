@@ -144,3 +144,14 @@ test('v.342 原因の知識：状態ごとに記録にある原因を、記録�
   // 打ち消された記録（「むせなし」）は原因にしない
   assert.doesNotMatch(app.ckCauseSentences({ items: [{ id: 'b', type: 'o', text: '食事は3割摂取。むせなし。', hendersonIds: [2], timestamp: '入院2日目' }] }, 2, { b: 'O-1' }).join(''), /飲み込みにくさ/);
 });
+
+test('v.343 選択と解釈・原因の強化：解釈のない記録の文を減らし、薬の説明を一文にし、発熱・排尿・役割などの原因も書く', () => {
+  const lines = app.inDropListing(['入院1日目はSpO2 91%であった（O-1）。', 'SpO2は91%（O-1）と低く、酸素の取り込みが十分でないと考える。']);
+  assert.equal(lines.length, 1);
+  assert.match(app.inDropListing(['今回は、肺炎と診断された（O-1）。', '肺炎（O-1）により酸素の取り込みが落ちていると考える。'])[0], /今回は/); // 背景の文は残す
+  const cp = { items: [{ id: 'a', type: 'o', text: '術後1日目 体温38.0℃。膀胱留置カテーテル挿入中。', hendersonIds: [7], timestamp: '術後1日目' }] };
+  const s = app.ckCauseSentences(cp, 7, { a: 'O-1' })[0];
+  assert.match(s, /^発熱（O-1）には、/);
+  assert.match(s, /手術による炎症反応/);
+  assert.doesNotMatch(s, /尿路の感染（/); // 管があるだけで尿路感染とは書かない
+});
