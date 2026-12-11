@@ -101,7 +101,20 @@ test('v.339 記録の値・所見・経過・背景・本人の言葉に、基�
   assert.match(r('室内気でSpO2 88%（O-2）。'), /90%未満で、呼吸不全にあたる/);
   assert.doesNotMatch(r('術後2日目はSpO2 98%である（O-7）。'), /酸素を使っている/); // SpO2 の「O2」を酸素投与と読まない
   assert.match(r('経過をみると、食事の摂取量は入院3日目の8割から入院8日目の2割へ減った（O-4・O-5）。'), /食べられる量が減ってきており/);
-  assert.match(app.inInterpretLines(['産褥1日目は「座るのが一番痛いです」（S-1）と話していた。'], { items: [] }, 4)[0], /この言葉は、苦痛を感じており/);
+  assert.match(app.inInterpretLines(['産褥1日目は「座るのが一番痛いです」（S-1）と話していた。'], { items: [] }, 4)[0], /「座るのが一番痛いです」という言葉は、体の苦痛を感じており/);
   assert.doesNotMatch(app.inInterpretLines(['入院前は、排便 1回/日 便秘なし（O-1）。'], { items: [] }, 3)[0], /もともと便秘/);
   assert.match(app.inInterpretLines(['入院前は、職業は元会社員で現在は年金生活（O-1）。'], { items: [] }, 12)[0], /仕事を退いており/);
+});
+
+test('v.340 解釈の精度：術直後の発熱、動いたときのSpO2、家族の言葉を本人の言葉と読まない、尺度（JCS・HDS-R・NYHA など）、高齢者のHbA1c', () => {
+  const one = (s, cp = { items: [] }, n = 1) => app.inInterpretLines([s], cp, n)[0];
+  const op = { items: [{ id: 'a', type: 'o', text: '人工骨頭置換術を施行', hendersonIds: [4] }] };
+  assert.match(one('手術当日は体温37.6℃であった（O-1）。', op, 7), /手術の直後は手術による炎症反応/);
+  assert.match(one('歩行器で病棟トイレまで歩行、SpO2 88%まで低下（O-2）。'), /動作のときの目安とされる88%/);
+  assert.doesNotMatch(one('母は「こわいって言ってました」（S-1）。', { items: [] }, 10), /という言葉は/);
+  assert.match(one('JCS I-3（O-1）。', { items: [] }, 10), /意識がはっきりしない状態/);
+  assert.match(one('HDS-R 12点（O-1）。', { items: [] }, 10), /認知症が疑われる範囲/);
+  assert.match(one('NYHA分類 III度（O-1）。', { items: [] }, 4), /普通より軽い動作/);
+  assert.match(one('HbA1c 8.0%（O-1）。', { items: [{ id: 'b', type: 'o', text: '82歳', hendersonIds: [] }] }, 2), /高齢者では低血糖を避けるため/);
+  assert.match(one('入院時は「今週は仕方ない。でも長く入院するのは困る」（S-1）と話していた。', { items: [] }, 12), /受け入れようとしている/);
 });

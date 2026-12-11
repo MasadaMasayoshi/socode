@@ -5,7 +5,7 @@
     // 便通異常症診療ガイドライン2023（便秘）、バイタルサインの基準値（成人）。痛みの強さ・血小板・ADLの段階は一般的な看護の知識。
     // 記録の番号がついていて、まだ解釈のない文にだけ添える。同じ意味がすでに本文にあるときは添えない。小児のバイタルは対象外。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['33'] = 'v.339'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['33'] = 'v.340'; // Version stamp (scripts/stamp-version.js)
     const IN_N = s => Number(String(s).replace(/,/g, ''));
     const IN_HAS = (cp, re) => (cp && cp.items || []).some(i => i && !i.deleted && re.test(String(i.text || '').normalize('NFKC')));
     // Candidate causes looked up in this patient's records (only the ones recorded are named)
@@ -28,6 +28,9 @@
       // バイタルサイン
       [/(?:体温|BT|KT)[^。、\d]{0,8}?(3[4-9](?:\.\d)?|4[0-2](?:\.\d)?)\s*(?:°C|℃|度)|(3[89]|4[01])(?:\.\d)?\s*(?:°C|℃|度)台?の(?:発熱|熱)/, (m, c) => {
         const v = Number(m[1] || m[2]);
+        // early after surgery a fever under 38.5℃ is often the body's reaction to the operation (吸収熱); a fever that lasts or rises points to infection
+        const early = (c.surgery || /手術|術後/.test(c.s)) && /手術当日|術直後|帰室|術後\s*[0-3]\s*日/.test(c.s);
+        if (early && v >= 37.5 && v < 38.5) return { key: '熱', head: `体温${v}℃は37.5℃以上の発熱`, mean: '手術の直後は手術による炎症反応で37〜38℃台の熱が出ることが多く、数日たっても続く・上がる場合は創・肺・尿路などの感染を疑う必要がある' };
         if (v >= 38) return { key: '熱', head: `体温${v}℃は38.0℃以上の高熱`, mean: '体力を消耗し、脈拍や呼吸も速くなり、汗や不感蒸泄で水分も失われやすい' };
         if (v >= 37.5) return { key: '熱', head: `体温${v}℃は37.5℃以上の発熱`, mean: '体の中で炎症が起きていることを示し、体力の消耗につながる' };
         if (v < 35 && !c.child) return { key: '低体温', head: `体温${v}℃は低体温`, mean: '体の熱を保てておらず、循環や意識の変化に注意が必要である' };
@@ -52,6 +55,10 @@
         const v = Number(m[1]);
         const o2 = /(?:酸素|(?<!Sp)O2)\s*\d|\dL\/分|L\/min|マスク|カニューレ|カヌラ|酸素投与|酸素吸入/i.test(s) && !/室内気|ルームエア|room\s*air/i.test(s);
         if (o2) return v >= 90 ? { key: '酸素', head: `SpO2 ${v}%は酸素を使っている状態での値`, mean: '酸素を外すと下がる可能性があり、酸素なしで保てるかが回復の目安になる' } : null;
+        // measured while moving: the limit used during exertion is 88% (日本呼吸器学会)
+        if (/歩行|歩い|歩く|労作|動作|動く|動いた|入浴|リハビリ|まで低下|まで下が/.test(s)) return v <= 88 ? { key: '酸素', head: `動いたときにSpO2が${v}%まで下がっていることは`, mean: '動作のときの目安とされる88%を下回る（または達する）ほど酸素の取り込みが追いついていないことを示し、活動の量や休憩の取り方を調整する必要がある' } : v <= 95 ? { key: '酸素', head: `動いたときにSpO2が${v}%まで下がっていることは`, mean: '動くと酸素の取り込みが追いつかなくなることを示し、息切れを見ながら活動の量を調整する必要がある' } : null;
+        // COPD: oxygen is kept around SpO2 90% so that carbon dioxide does not build up
+        if (c.copd && v >= 88 && v <= 93) return { key: '酸素', head: `SpO2 ${v}%は標準（96〜99%）より低いが`, mean: 'COPDでは高い濃度の酸素で二酸化炭素がたまるおそれがあり、SpO2 90%前後を目安に保つため、息苦しさや意識の変化とあわせて判断する必要がある' };
         if (v < 90) { const w = inWhy(c.cp, ['pneumonia', 'sputum', 'hf', 'postop']); return { key: '酸素', head: `SpO2 ${v}%は90%未満で、呼吸不全にあたる低い値`, mean: `${w.length ? `${inJoin(w)}により、` : ''}肺で酸素を十分に取り込めておらず、体の組織に届く酸素が不足している` }; }
         if (v <= 95) return { key: '酸素', head: `SpO2 ${v}%は標準（96〜99%）より低く`, mean: '酸素の取り込みが十分でなく、動くとさらに下がりやすい' };
         return c.vitalNormal ? { key: '酸素', head: `SpO2 ${v}%は標準の範囲`, mean: '' } : null;
@@ -131,9 +138,10 @@
         if (v >= 200) return { key: '血糖', head: `血糖${v}mg/dLは高血糖`, mean: '感染しやすく傷が治りにくくなり、脱水にもつながる' };
         return null;
       }],
-      [/HbA1c\s*[:：]?\s*(\d{1,2}(?:\.\d)?)\s*%/i, m => {
+      [/HbA1c\s*[:：]?\s*(\d{1,2}(?:\.\d)?)\s*%/i, (m, c) => {
         const v = Number(m[1]);
         if (v < 6.5) return null;
+        if (c.elderly) return { key: 'HbA1c', head: `HbA1c ${v}%は${v >= 8.5 ? '高齢者で許容される目安（8.5%未満）も上回る値' : v >= 7 ? '合併症予防の目標（7.0%未満）を上回る値' : '糖尿病型の値'}`, mean: '高齢者では低血糖を避けるため、認知機能や日常生活の自立度、使っている薬に合わせて目標（7.0〜8.5%未満）を決めるので、本人の状態と照らして判断する必要がある' };
         return { key: 'HbA1c', head: `HbA1c ${v}%は${v >= 8 ? '血糖の管理が十分でない値' : '糖尿病型の値'}`, mean: '過去1〜2か月の血糖が高い状態が続いており、感染や傷の治りにくさ、血管の合併症につながる' };
       }],
       [/BNP\s*[:：]?\s*(\d+(?:\.\d)?)\s*pg/i, m => {
@@ -141,6 +149,25 @@
         if (v < 100) return null;
         return { key: 'BNP', head: `BNP ${v}pg/mLは100pg/mL以上`, mean: '心臓に負担がかかり、心不全の状態にあることを示す' };
       }],
+      [/(?<![A-Za-z])TP\s*[:：]?\s*(\d(?:\.\d)?)\s*g/, m => (Number(m[1]) < 6.6 ? { key: '栄養', head: `TP ${m[1]}g/dL は基準（6.6〜8.1g/dL）を下回り`, mean: '体のたんぱく質が不足しており、栄養状態の低下を示す' } : null)],
+      [/(?:AST|GOT)\s*[:：]?\s*(\d{2,4})|(?:ALT|GPT)\s*[:：]?\s*(\d{2,4})/, m => { const v = Number(m[1] || m[2]); return v > (m[1] ? 30 : 42) ? { key: '肝', head: `${m[1] ? 'AST' : 'ALT'} ${v}U/L は基準より高く`, mean: '肝臓の細胞が傷ついている（薬・炎症・血流の低下など）ことを示す' } : null; }],
+      [/(?<![A-Za-z])CK\s*[:：]?\s*(\d{3,5})/, m => (Number(m[1]) > 248 ? { key: 'CK', head: `CK ${m[1]}U/L は基準より高く`, mean: '筋肉（心筋を含む）が傷ついていることを示し、転倒後の長い臥床や筋肉の損傷を考える' } : null)],
+      [/(?:T-?Bil|総ビリルビン)\s*[:：]?\s*(\d+(?:\.\d+)?)/i, m => (Number(m[1]) > 1.5 ? { key: '黄疸', head: `総ビリルビン ${m[1]}mg/dL は基準（1.5mg/dL以下）より高く`, mean: '肝臓や胆道の働きが落ち、黄疸（皮膚や目が黄色くなる・かゆみ）につながる' } : null)],
+      [/eGFR\s*[:：]?\s*(\d+(?:\.\d)?)/i, m => { const v = Number(m[1]); return v < 60 ? { key: '腎', head: `eGFR ${v}は${v < 15 ? '15未満で腎不全の段階' : v < 30 ? '30未満で腎臓の働きが高度に落ちた段階' : '60未満で腎臓の働きが落ちた段階'}`, mean: '水分・塩分・カリウムの出し入れや、腎臓から出る薬の量に注意が必要である' } : null; }],
+      [/(?:D-?ダイマー|Dダイマー|D-dimer)\s*[:：]?\s*(\d+(?:\.\d+)?)/i, m => (Number(m[1]) > 1.0 ? { key: '血栓', head: `Dダイマー ${m[1]}μg/mL は基準（1.0μg/mL以下）より高く`, mean: '体のどこかで血の固まりができて溶けている可能性を示し、下肢の腫れや痛み、息苦しさの有無を確かめる必要がある' } : null)],
+      [/PT-?INR\s*[:：]?\s*(\d(?:\.\d+)?)/i, (m, c) => { const v = Number(m[1]); return v > 1.2 ? { key: '出血', head: `PT-INR ${v}は基準（1.0前後）より延びており`, mean: `${/ワーファリン|ワルファリン/.test(c.all) ? '抗凝固薬の効き具合を示し、' : ''}血が止まりにくく、出血に注意が必要である` } : null; }],
+      [/PaO2\s*[:：]?\s*(\d{2,3})/i, m => (Number(m[1]) <= 60 ? { key: '酸素', head: `PaO2 ${m[1]}Torrは60Torr以下で呼吸不全の状態`, mean: '体の組織に届く酸素が不足している' } : null)],
+      [/PaCO2\s*[:：]?\s*(\d{2,3})/i, m => (Number(m[1]) > 45 ? { key: 'CO2', head: `PaCO2 ${m[1]}Torrは45Torrを超えて二酸化炭素がたまっており`, mean: '換気が足りていないことを示し、眠気や意識の変化（CO2ナルコーシス）に注意が必要である' } : null)],
+      // 評価の尺度
+      [/JCS\s*[:：]?\s*(?:(III|II|I|3|2|1)\s*[-－]\s*)?(\d{1,3})/i, m => { const lv = m[1] ? ({ I: 1, II: 2, III: 3 }[m[1]] || Number(m[1])) : null; const v = Number(m[2]); if (!v && !lv) return { key: '意識', head: 'JCS 0は', mean: '意識がはっきりしていることを示す' }; const g = lv || (v >= 100 ? 3 : v >= 10 ? 2 : 1); return { key: '意識', head: `JCS ${m[1] ? `${m[1]}-` : ''}${v}は${g === 3 ? '刺激しても目を開けない状態' : g === 2 ? '刺激すると目を開ける状態' : '目は開いているが意識がはっきりしない状態'}`, mean: g >= 2 ? '自分で危険を避けたり訴えたりすることが難しく、誤嚥や転落を防ぐ援助が必要である' : '理解や見当識が十分でないことがあり、説明の伝わり方や安全に配慮が必要である' }; }],
+      [/GCS\s*[:：]?\s*(\d{1,2})(?!\d)|E(\d)V(\d|T)M(\d)/, m => { const v = m[1] ? Number(m[1]) : Number(m[2]) + (m[3] === 'T' ? 1 : Number(m[3])) + Number(m[4]); if (v >= 15) return null; return { key: '意識', head: `GCS ${v}点は${v <= 8 ? '8点以下の重い意識障害' : '意識の低下がある状態'}`, mean: v <= 8 ? '舌が落ち込み気道がふさがったり、誤嚥したりする危険が高い' : '理解や判断が十分でなく、安全への配慮が必要である' }; }],
+      [/HDS-?R\s*[:：]?\s*(\d{1,2})\s*点?/i, m => (Number(m[1]) <= 20 ? { key: '認知', head: `HDS-R ${m[1]}点は20点以下で`, mean: '認知症が疑われる範囲にあり、説明の理解や記憶、入院による混乱（せん妄）に配慮が必要である' } : { key: '認知', head: `HDS-R ${m[1]}点は21点以上で`, mean: '認知機能はおおむね保たれている' })],
+      [/MMSE\s*[:：]?\s*(\d{1,2})\s*点?/i, m => (Number(m[1]) <= 23 ? { key: '認知', head: `MMSE ${m[1]}点は23点以下で`, mean: '認知機能の低下が疑われ、説明の理解や記憶に配慮が必要である' } : null)],
+      [/MMT\s*[:：]?\s*([0-5])(?!\d)/i, m => { const v = Number(m[1]); return v <= 3 ? { key: '筋力', head: `MMT ${v}は${v <= 1 ? '筋肉がほとんど動かない' : v === 2 ? '重力をなくせば動かせる' : '重力に逆らって動かせるが抵抗には負ける'}筋力で`, mean: v <= 2 ? 'その部分を自分で動かせず、動作の多くに援助が必要である' : '体を支えたり持ち上げたりする動作で疲れやすく、転倒や介助の量に注意が必要である' } : null; }],
+      [/ブレーデン(?:スケール)?\s*[:：]?\s*(\d{1,2})\s*点?|Braden\s*[:：]?\s*(\d{1,2})/i, m => { const v = Number(m[1] || m[2]); return v <= 17 ? { key: '褥瘡', head: `ブレーデンスケール${v}点は${v <= 14 ? '14点以下で' : '17点以下で'}`, mean: `褥瘡ができる危険が${v <= 14 ? '高く' : 'あり'}、体位変換や体圧の分散、皮膚の観察が必要である` } : null; }],
+      [/NYHA(?:分類)?\s*[:：]?\s*(IV|III|II|I|Ⅳ|Ⅲ|Ⅱ|Ⅰ|[1-4])\s*度?/i, m => { const g = { I: 1, II: 2, III: 3, IV: 4, 'Ⅰ': 1, 'Ⅱ': 2, 'Ⅲ': 3, 'Ⅳ': 4 }[m[1]] || Number(m[1]); return g >= 2 ? { key: 'NYHA', head: `NYHA ${['', 'I', 'II', 'III', 'IV'][g]}度は`, mean: g === 4 ? '安静にしていても息切れなどの症状があり、身の回りの動作にも援助が必要な段階であることを示す' : g === 3 ? '普通より軽い動作（身の回りのことや短い歩行）でも息切れや疲れが出る段階であることを示す' : '普通の動作（坂道や階段）で息切れや疲れが出る段階であることを示す' } : null; }],
+      [/Hoehn-?Yahr[^。、\d]{0,12}(?:stage|ステージ)?\s*([1-5]|I{1,3}|IV|V)/i, m => { const g = { I: 1, II: 2, III: 3, IV: 4, V: 5 }[m[1]] || Number(m[1]); return g >= 3 ? { key: 'HY', head: `Hoehn-Yahr ${g}度は`, mean: g >= 5 ? '車椅子や寝たきりで、生活の多くに援助が必要な段階であることを示す' : g === 4 ? '立つ・歩くことはかろうじてできるが、生活の多くに援助が必要な段階であることを示す' : '姿勢を保つ反射が弱まり、転びやすくなる段階であることを示す' } : null; }],
+      [/(?:Barthel|バーセル)(?:\s*Index|指数)?\s*[:：]?\s*(\d{1,3})/i, m => { const v = Number(m[1]); return v < 100 ? { key: 'ADL', head: `Barthel Index ${v}点は`, mean: v <= 40 ? '生活の多くの動作に援助が必要な段階であることを示す' : v <= 60 ? '生活の一部の動作に援助が必要な段階であることを示す' : 'おおむね自立しているが、一部の動作で見守りや援助が必要なことを示す' } : null; }],
       // 食事・水分・排泄
       [/(?:主食|副食|食事|摂取(?:量)?|朝食|昼食|夕食)[^。、]{0,10}?(\d{1,2})割|(\d{1,3})\s*%\s*(?:摂取|程度摂取)/, m => {
         const v = m[1] ? Number(m[1]) * 10 : Number(m[2]);
@@ -246,20 +273,27 @@
     ];
     // 本人の言葉の読み方（その言葉にまだ解釈がないとき）
     const IN_WORDS = [
-      [/怖い|こわい|不安|心配(?!しないで|いらない)|どうなる/, '先の見通しが持てない不安を言葉にしており、何が不安なのかを確かめる手がかりになる'],
-      [/迷惑|申し訳|悪い(?:ね|な)|世話になりたくない/, '人に頼ることへの遠慮があり、援助を求めにくい可能性がある'],
-      [/したい|早く|帰りたい|行きたい|頑張/, '回復への意欲があり、目標として援助に生かせる'],
-      [/わから|分から|教えて|知りたい|ですか[?？]|でしょうか/, '知りたいことを言葉にしており、説明の手がかりになる'],
-      [/痛い|つらい|辛い|しんどい|苦しい/, '苦痛を感じており、それが動作や休息を妨げている可能性がある'],
-      [/嫌|いい(?:です)?」|やりたくない|しなくていい/, '気が進まない思いがあり、その理由を確かめる必要がある'],
-      [/年のせい|仕方ない|しょうがない/, '体の変化を年齢のせいと受け止めており、受診や治療が遅れやすい考え方がある'],
-      [/見られたくない|恥ずかし/, '外見や人目を気にしており、自尊心への配慮が必要である'],
+      [/年のせい|年だから|年を取ると|歳だから/, '体の変化を年齢のせいと受け止めており、受診や治療が遅れやすい考え方がある'],
       [/情けな|悔し|みじめ|だめだな|だめね/, '今の自分の状態を否定的に受け止めており、その思いを聴く必要がある'],
+      [/痛[^。]{0,10}(?:怖|こわ)|(?:怖|こわ)[^。]{0,10}痛/, '痛みへの怖さがあり、それが動くことを控えさせている可能性がある'],
+      [/眠れ(?:た|る|ます)|すぐ寝る|よく寝/, '休息はとれていると本人も感じている'],
+      [/痛い|苦しい|しんどい|息が(?:上が|切れ)/, '体の苦痛を感じており、それが動作や休息を妨げている可能性がある'],
+      [/怖い|こわい|不安|心配(?!しないで|いらない)|どうなる|ダメだったら|(?:られる|できる)のかな/, '不安や怖さを言葉にしており、何が不安なのかを確かめる手がかりになる'],
+      [/迷惑|申し訳|世話になりたくない/, '人に頼ることへの遠慮があり、援助を求めにくい可能性がある'],
       [/食べたくない|食欲がない|味がしない|まずい|においがつらい/, '食べる意欲が落ちており、その理由を確かめて食べやすくする工夫が必要である'],
+      [/気持ち(?:が)?悪い|べたべた|かゆい/, '不快感を感じており、その原因を確かめて和らげる必要がある'],
+      [/つらい|辛い/, 'つらさを感じており、何がつらいのかを確かめて和らげる必要がある'],
+      [/わから|分から|教えて|知りたい|ですか[?？]|でしょうか/, '知りたいことを言葉にしており、説明の手がかりになる'],
+      [/なるんだ|なんだね|そうか|わかった|分かった|なるほど/, '説明を自分なりに受け止め、理解しようとしている'],
+      [/私がやる|自分でやる|自分でしたい|自分で(?:歩|行|でき)/, '自分で担おうとする意思があり、できることを続けられるよう支える手がかりになる'],
+      [/したい|早く|帰りたい|行きたい|頑張|戻りたい/, '回復への意欲があり、目標として援助に生かせる'],
+      [/気がまぎれ|楽しみ|好き/, '気分転換や楽しみになるものがあり、入院中の過ごし方の工夫に生かせる'],
       [/(?:方|ほう)が楽|楽(?:だ|です|になる)/, '楽になる姿勢や方法を本人がつかんでおり、援助に生かせる'],
-      [/気がまぎれ|楽しみ|好き|ほしい/, '気分転換や楽しみになるものがあり、入院中の過ごし方の工夫に生かせる'],
-      [/大丈夫|平気|我慢できる/, '本人は耐えられると受け止めているが、我慢していないかを確かめる必要がある'],
-      [/眠れ(?:た|る|ます)|すぐ寝る|よく寝/, '休息はとれていると本人も感じている']
+      [/見られたくない|恥ずかし/, '外見や人目を気にしており、自尊心への配慮が必要である'],
+      [/仕方ない|しょうがない/, '今の状況を受け入れようとしているが、困りごとや気がかりが残っている'],
+      [/嫌(?!い[^。]{0,8}好き)|やりたくない|しなくていい|いい(?:です)?$/, '気が進まない思いがあり、その理由を確かめる必要がある'],
+      [/ほしい|てくれ(?:ない|る)?か|もらえ(?:ない|る)?か/, '自分の望みを言葉にしており、その望みに沿った援助を考える手がかりになる'],
+      [/大丈夫|平気|我慢できる/, '本人は大丈夫と受け止めているが、危険や我慢がないかを確かめる必要がある']
     ];
 
     // Words already in the text that say the same meaning
@@ -270,11 +304,12 @@
       const age = (all.match(/(\d{1,3})\s*歳/) || [])[1];
       const cre = (all.match(/(?<![A-Za-z])(?:Cre|Cr|クレアチニン)\s*[:：]?\s*(\d+(?:\.\d+)?)/) || [])[1];
       return {
-        cp,
+        cp, all,
         female: /女性|女児|妊|産褥|褥婦/.test(all) && !/男性/.test(all.slice(0, 200)),
         child: (age !== undefined && Number(age) < 15) || /小児|児童|乳児|幼児|新生児|小学|中学/.test(all.slice(0, 400)),
         elderly: age !== undefined && Number(age) >= 65,
-        surgery: /術後|手術|全身麻酔/.test(all),
+        surgery: /術後|手術|全身麻酔|(?:置換|切除|摘出|吻合|形成|固定)術/.test(all),
+        copd: /COPD|慢性閉塞性肺疾患|肺気腫|CO2ナルコーシス/.test(all),
         cre: cre ? Number(cre) : null,
         vitalNormal: false
       };
@@ -293,7 +328,7 @@
         // a finding the sentence denies (「発赤なし」「下痢はない」) is not read, except rules written for the denial itself
         const after = s.slice(last.index + last[0].length, last.index + last[0].length + 5);
         if (/^(?:は|が|も)?(?:なし|ない|なく|認めず|みられず)/.test(after) && !/なし|ない|認めず/.test(last[0])) return;
-        const r = fn(last, ctx, s);
+        const r = fn(last, Object.assign({}, ctx, { s, all: ctx.all }), s);
         if (r && !out.some(x => x.key === r.key)) out.push(r);
       });
       return out;
@@ -314,19 +349,29 @@
     function inOtherReadings(x, needId, said) {
       const t = String(x).normalize('NFKC');
       const out = [];
-      const add = (key, text) => { if (!said.includes(text.slice(0, 14)) && !out.some(o => o.key === key)) out.push({ key, text }); };
+      const add = (key, text) => { const body = String(text).replace(/^「[^」]*」という言葉は、/, ''); if (!said.includes(body.slice(0, 14)) && !out.some(o => o.key === key)) out.push({ key, text }); };
       if (/経過をみると|へ(?:下が|上が|広が|増え|減っ|改善|低下|狭ま)/.test(t)) { const r = IN_TREND.find(([re]) => re.test(t)); if (r) { const m = t.match(r[0]); add('trend', typeof r[1] === 'function' ? r[1](m) : r[1]); } }
       // a diagnosis: what the disease does to this need (the disease views of js/22)
       if (/診断|疾患名|病名/.test(t) && needId && typeof AP_DISEASE_VIEWS !== 'undefined') {
-        const d = AP_DISEASE_VIEWS.find(v => v.re.test(t) && (v.views || []).some(w => w[0] === needId));
-        if (d) { const w = d.views.find(v => v[0] === needId); const v3 = String(w[3]).replace(/。$/, ''); add('dx', /^[^、。]{2,16}(?:は|では)、?/.test(v3) && !/^(?:治療中|退院後|急性期)/.test(v3) ? v3 : `${String(d.name).replace(/（[^）]*）$|の術後$/, '')}では、${v3}`); }
+        const pos = v => { const m = t.match(new RegExp(v.re.source, v.re.flags.replace('g', '') + 'g')); if (!m) return -1; let i = -1; const g = new RegExp(v.re.source, v.re.flags.replace('g', '') + 'g'); let x; while ((x = g.exec(t))) { i = x.index; if (!x[0].length) g.lastIndex++; } return i; };
+        // the main disease is the one named last before 「と診断」(「糖尿病性腎症による慢性腎不全」→ 腎不全)
+        const d = AP_DISEASE_VIEWS.filter(v => (v.views || []).some(w => w[0] === needId) && pos(v) >= 0).sort((a, b) => pos(b) - pos(a))[0];
+        if (d) { const w = d.views.find(v => v[0] === needId); const v3 = String(w[3]).replace(/。$/, ''); add('dx', /^[^、。]{2,16}(?:は|では)、?/.test(v3) && !/^(?:治療中|退院後|急性期)/.test(v3) ? v3 : `${(() => { const n = String(d.name).replace(/（[^）]*）$|の術後$/, ''); const ps = n.split('・'); return ps.find(x => t.includes(x.slice(0, 2))) || ps[0]; })()}では、${v3}`); }
       }
       const plain = t.replace(/「[^」]*」/g, '');
       const fit = list => list.filter(([re, needs]) => { const m = plain.match(re); return m && !/^(?:は|が)?(?:なし|ない|無し|なく)/.test(plain.slice(m.index + m[0].length, m.index + m[0].length + 4)) && (!needId || needs.includes(needId)); });
       if (!out.length && /入院前|既往|性格|暮らし|生活|自宅|住居/.test(t)) fit(IN_LIFE).slice(0, 1).forEach(([, , m]) => add('life', m));
       if (!out.length && /入院前|既往|歴/.test(t)) fit(IN_HISTORY).slice(0, 1).forEach(([, , m]) => add('history', m));
       if (!out.length && /指示|開始|留置|挿入|中|予定/.test(t)) fit(IN_ORDER).slice(0, 1).forEach(([, , m]) => add('order', m));
-      if (!out.length && /「[^」]{2,}」|[^「]{2,}」/.test(t) && /[（(]S-\d+/.test(t)) { const q = (t.match(/「([^」]{2,})」/) || t.match(/^([^「]{2,})」/) || [])[1] || ''; const w = IN_WORDS.find(([re]) => re.test(q)); if (w) add('words', `この言葉は、${w[1]}`); }
+      if (!out.length && /「[^」]{2,}」/.test(t) && /[（(]S-\d+/.test(t)) {
+        // the patient's own words only (not a family member's), the first one that has a reading, named in the reading
+        const g = /「([^」]{2,})」/g; let m;
+        while ((m = g.exec(t))) {
+          if (/(?:母|父|妻|夫|長女|長男|次女|次男|娘|息子|嫁|家族|姪|甥|孫)(?:は|が|から|によると)?[^「」。]{0,6}$/.test(t.slice(Math.max(0, m.index - 10), m.index))) continue;
+          const w = IN_WORDS.find(([re]) => re.test(m[1]));
+          if (w) { const q = m[1].length > 18 ? `${m[1].slice(0, 16)}…` : m[1]; add('words', `「${q}」という言葉は、${w[1]}`); break; }
+        }
+      }
       return out.slice(0, 1).map(o => ({ key: o.key, head: '', mean: o.text }));
     }
     // split at 。 outside quotes
