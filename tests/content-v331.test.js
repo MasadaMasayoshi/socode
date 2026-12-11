@@ -118,3 +118,17 @@ test('v.340 解釈の精度：術直後の発熱、動いたときのSpO2、家�
   assert.match(one('HbA1c 8.0%（O-1）。', { items: [{ id: 'b', type: 'o', text: '82歳', hendersonIds: [] }] }, 2), /高齢者では低血糖を避けるため/);
   assert.match(one('入院時は「今週は仕方ない。でも長く入院するのは困る」（S-1）と話していた。', { items: [] }, 12), /受け入れようとしている/);
 });
+
+test('v.341 解釈の知識の追加：産褥（子宮底・悪露）、小児の年齢別バイタル、嚥下の評価、起立性低血圧、ドレーン排液、創、痰、腸の音、BNP、ショックインデックス', () => {
+  const one = (s, t, n = 1) => app.inInterpretLines([s], { items: [{ id: 'a', type: 'o', text: t, hendersonIds: [] }] }, n)[0];
+  assert.match(one('産褥5日目は赤色悪露が持続（O-1）。', '褥婦 30歳'), /通常は3日ほどで褐色に変わる/);
+  assert.doesNotMatch(one('脈拍150回/分、呼吸数50回/分（O-1）。', '生後3か月の男児'), /頻脈|頻呼吸/); // 乳児の目安の範囲
+  assert.match(one('RSST 2回（O-1）。', '80歳'), /3回未満/);
+  assert.match(one('臥位 132/70mmHg、立位 108/62mmHg（O-1）。', '80歳'), /起立性低血圧にあたり/);
+  assert.match(one('ドレーン排液は混濁していた（O-1）。', '術後'), /縫合不全/);
+  assert.match(one('術後2日目は創部に軽度腫脹と熱感（O-1）。', '術後'), /治る過程の炎症/);
+  assert.match(one('桃色の泡沫状の痰（O-1）。', '80歳'), /肺水腫/);
+  assert.match(one('腸蠕動音は減弱（O-1）。', '80歳'), /腸の動きが落ちている/);
+  assert.match(one('BNP 85pg/mL（O-1）。', '80歳'), /35pg\/mL以上/);
+  assert.match(one('脈拍120回/分、血圧96/50mmHg（O-1）。', '分娩 30歳'), /ショックインデックス/);
+});
