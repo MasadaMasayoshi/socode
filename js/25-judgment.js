@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.339'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.342'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -291,7 +291,7 @@
       // 3. 原因・誘因の分析（20）：この患者の記録に当てはめた原因、病態の仕組み、複数の要因の関係
       if (unmet) {
         const applied = sents.filter((x, k) => near(k) && CAUSAL.test(x)).length;
-        const mech = /仕組み|ことで|ため、[^。]*(?:低下|減少|増加|たまり|起こ)|一般に、/.test(t) && applied ? 1 : 0;
+        const mech = /仕組み|ことで|ため、[^。]*(?:低下|減少|増加|たまり|起こ)|一般に、|によって[^。]{4,}こと/.test(t) && applied ? 1 : 0;
         const multi = /重なって|あわせて、|をきっかけに|悪循環|さらに[^。]*が生じ|体力・意思力・知識/.test(t) ? 1 : 0;
         parts.cause = Math.min(10, applied * 4) + 4 * mech + 6 * multi;
         max.cause = 20;

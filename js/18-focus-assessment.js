@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.339'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.342'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -865,7 +865,7 @@
       }
       // v.335: one state with all its recorded causes; eating broken into its actions; the patient's and the family's wishes
       if (typeof rcMultiCause === 'function') {
-        try { const mc = rcMultiCause(cp, needId, data.labels); if (mc) para.push('\u2064' + mc); else rcMultiCauseGeneral(cp, needId, established, data.labels).forEach(t => para.push('\u2064' + t)); if (needId === 2) { const ep = rcEatingParts(cp, data.labels); if (ep) para.push('\u2064' + ep); } else { const fp = rcFuncParts(cp, needId, data.labels); if (fp) para.push('\u2064' + fp); }
+        try { const ck = typeof ckCauseSentences === 'function' && (verdict !== 'met' || established.length) ? ckCauseSentences(cp, needId, data.labels) : []; const mc = ck.length ? '' : rcMultiCause(cp, needId, data.labels); if (ck.length) ck.forEach(t => para.push('\u2064' + t)); else if (mc) para.push('\u2064' + mc); else rcMultiCauseGeneral(cp, needId, established, data.labels).forEach(t => para.push('\u2064' + t)); if (needId === 2) { const ep = rcEatingParts(cp, data.labels); if (ep) para.push('\u2064' + ep); } else { const fp = rcFuncParts(cp, needId, data.labels); if (fp) para.push('\u2064' + fp); }
           // v.337: Henderson's three sources (strength, will, knowledge) when the need is not met or has a present problem here
           if (verdict === 'unmet' || established.some(p => stat(p).kind !== 'risk')) rcThreeSources(cp, needId, data.labels, verdict === 'unmet').forEach(t => para.push('\u2064' + t)); } catch (e) { /* optional */ }
       }
