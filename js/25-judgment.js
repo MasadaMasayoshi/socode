@@ -4,7 +4,7 @@
     // 本文は、この設計書に沿って、7つの段（患者像と経緯→いまの状態の統合→原因と病態→経過・個別性・反証→予測→看護の方向性→統合）の順に並べ、
     // 設計書で選ばなかった記録の羅列は本文に出さない。判定の言い回し・カードの分け方・S/O の規則は変えない。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.338'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['25'] = 'v.339'; // Version stamp (scripts/stamp-version.js)
 
     // 根拠の役割と点（初期値。教員の評価と比べて調整する）
     const JD_ROLES = [
@@ -271,7 +271,9 @@
       const parts = {}, max = {};
       // 1. 情報の選択と解釈（20）：欲求に関係する記録を選び、記録ごとに意味（正常・異常、入院前との比較）を述べている。羅列・同じ記録の繰り返し・一般論ばかりは減点
       {
-        const interp = cited.filter(x => JD_INTERP.test(x) || /から、|より、|ことから/.test(x)).length;
+        // a record is read when its sentence, or the sentence right after it, says what it means
+        const reads = x => JD_INTERP.test(x) || /から、|より、|ことから|示して|にあたる|を表して/.test(x);
+        const interp = sents.filter((x, k) => labs(x).length && (reads(x) || (sents[k + 1] && !labs(sents[k + 1]).length && reads(sents[k + 1])))).length;
         const ratio = cited.length ? interp / cited.length : 0;
         const c = {}; sents.forEach(x => labs(x).forEach(l => { c[l] = (c[l] || 0) + 1; }));
         const over = Object.values(c).filter(n => n >= 3).length;

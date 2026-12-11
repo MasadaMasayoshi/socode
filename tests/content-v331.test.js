@@ -94,3 +94,14 @@ test('v.338 教員の目の採点：記録を並べるだけより、解釈・�
   assert.ok(good.total > list.total + 30, `${good.total} vs ${list.total}`);
   assert.doesNotMatch(app.buildFocusDraft(load('脳梗塞_A氏75歳'), 1).focusAnalysis, /全身麻酔を受けており/);
 });
+
+test('v.339 記録の値・所見・経過・背景・本人の言葉に、基準値や定義に照らした意味を添える', () => {
+  const r = s => app.inInterpretLines([s], { items: [{ id: 'a', type: 'o', text: '体温38.4℃', hendersonIds: [7] }] }, 1)[0];
+  assert.match(r('入院8日目は脈拍110回であった（O-7）。'), /100回\/分以上の頻脈であり、発熱により/);
+  assert.match(r('室内気でSpO2 88%（O-2）。'), /90%未満で、呼吸不全にあたる/);
+  assert.doesNotMatch(r('術後2日目はSpO2 98%である（O-7）。'), /酸素を使っている/); // SpO2 の「O2」を酸素投与と読まない
+  assert.match(r('経過をみると、食事の摂取量は入院3日目の8割から入院8日目の2割へ減った（O-4・O-5）。'), /食べられる量が減ってきており/);
+  assert.match(app.inInterpretLines(['産褥1日目は「座るのが一番痛いです」（S-1）と話していた。'], { items: [] }, 4)[0], /この言葉は、苦痛を感じており/);
+  assert.doesNotMatch(app.inInterpretLines(['入院前は、排便 1回/日 便秘なし（O-1）。'], { items: [] }, 3)[0], /もともと便秘/);
+  assert.match(app.inInterpretLines(['入院前は、職業は元会社員で現在は年金生活（O-1）。'], { items: [] }, 12)[0], /仕事を退いており/);
+});

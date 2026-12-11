@@ -42,7 +42,8 @@ const APP_SCRIPT_FILES = [
   'js/29-restriction.js',
   'js/30-life.js',
   'js/31-reasoning-core.js',
-  'js/32-editor.js'
+  'js/32-editor.js',
+  'js/33-interpret.js'
 ];
 const ROOT_DIR = path.join(__dirname, '..');
 
