@@ -244,7 +244,7 @@
       ] }
     ];
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['34'] = 'v.343'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['34'] = 'v.344'; // Version stamp (scripts/stamp-version.js)
     function ckItems(cp) { return (cp && cp.items || []).filter(i => i && !i.deleted && !i.aiSuggested && i.text && (i.type === 's' || i.type === 'o')); }
     const CK_PRE = i => /^入院前|^術前/.test(String(i.timestamp || '')) || (i.assessmentCols && Object.values(i.assessmentCols).includes('preadmission'));
     // a match that the record itself denies (「むせなし」「痛みはない」) does not count
@@ -263,7 +263,7 @@
     // the matched words with the kana that finish them (「怖」→「怖かった」)
     function ckWord(text, m) { const t = String(text || '').normalize('NFKC'); let e = m.index + m[0].length; let n = 0; while (e < t.length && n < 4 && /[\u3041-\u3093ー]/.test(t[e]) && !/[はがをにでともへやの]/.test(t[e])) { e++; n++; } return t.slice(m.index, e); }
     // The recorded causes of each state found in this need: [{ state, stateItem, causes: [{ name, item, mech }] }]
-    function ckCausesFor(cp, needId, problems = []) {
+    function ckCausesFor(cp, needId, problems = [], stateOnly = false) {
       const items = ckItems(cp);
       const all = items.map(i => String(i.text)).join('\n').normalize('NFKC');
       const age = Number((all.match(/(\d{2,3})\s*歳/) || [])[1] || 0);
@@ -288,7 +288,7 @@
           if (it === stItem && sm && cm && sm.index === cm.index) return;
           causes.push({ name, item: it, mech, word: cm ? ckWord(it.text, cm) : '' });
         });
-        if (causes.length) { const sw = ckHit(stItem.text, st.re); out.push({ state: st, stateItem: stItem, stateWord: sw ? ckWord(stItem.text, sw) : '', causes }); }
+        if (causes.length || stateOnly) { const sw = ckHit(stItem.text, st.re); out.push({ state: st, stateItem: stItem, stateWord: sw ? ckWord(stItem.text, sw) : '', causes }); }
       });
       return out;
     }
@@ -313,4 +313,55 @@
       });
     }
 
-if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { CK_STATES, ckCausesFor, ckCauseSentences });
+    // v.344 関連づけ：一つの記録ごとの解釈で終わらず、(1) 主観と客観など二つ以上の記録を結んで今の状態を言う文、(2) 反対の向きの記録
+    // （保たれていること・強み）を「一方で」で示し、援助に生かす文を、まだ本文にないときに足す。
+    const CK_STRENGTH = [
+      [/(?:自立|自力で|自分で(?:行|でき|歩|食べ|摂取|測定|管理|切))(?![^。、]{0,6}(?:できない|困難|介助))/, '自分で行える動作が残っている'],
+      [/理解(?:は|力は)?(?:良好|できて|している)/, '説明を理解する力がある'],
+      [/(?:痛み|疼痛|むせ|息切れ|吐き気|嘔気|発赤|浮腫|ふらつき)(?:は|も)?(?:なし|ない|消失|軽減|改善|和らい)/, 'その症状は落ち着いてきている'],
+      [/(?:バイタル(?:サイン)?|全身状態|状態)(?:は)?(?:安定|良好)/, '全身の状態は安定している']
+    ];
+    const CK_FAMILY = /(?:母|父|妻|夫|長女|長男|次女|次男|娘|息子|嫁|家族|姪)(?:は|が|から|によると|「)/;
+    const CK_WISH = /したい|早く(?:帰|治|歩|良く|家)|頑張|行きたい|戻りたい/;
+    function ckLinkSentences(cp, needId, labels = {}, lines = [], problems = [], unmet = false) {
+      const out = [];
+      const text = lines.join('\n');
+      const labsOf = x => String(x).match(/[SO]-\d+/g) || [];
+      const sents = text.split(/(?<=。)|\n/);
+      const items = ckItems(cp).filter(i => (i.hendersonIds || []).includes(needId) && labels[i.id] && !CK_PRE(i) && !(typeof focusNotRecord === 'function' && focusNotRecord(i)) && !/^\s*\d+[.．]\s|予防|への対応/.test(String(i.text)));
+      const clip = i => { const t = typeof focusFact === 'function' ? focusFact(i.text, 40, i) : String(i.text).slice(0, 40); return String(t).replace(/[。\s]+$/, ''); };
+      // the patient's own present record: not a family member's words, not about another person (the baby), not the past
+      const own = i => !(i.type === 's' && CK_FAMILY.test(String(i.text).split('「')[0] + (String(i.text).match(/^[^「]*「/) ? '「' : ''))) && !/^(?:児|新生児|赤ちゃん|夫|妻|母|父|娘|息子)(?:の|は)/.test(String(i.text)) && !/^(?:妊娠中|入院前|以前|普段|もともと)/.test(String(i.text));
+      const quote = i => { const m = String(i.text).match(/「([^」]{2,40})」/); return m ? `「${m[1]}」という言葉` : clip(i); };
+      // (1) two records that the problem itself rests on, joined into the present state
+      const linked = sents.some(x => new Set(labsOf(x)).size >= 2 && /考え|判断|状態にある|示して|関わって/.test(x));
+      const p0 = (problems || []).find(p => p && p.note);
+      if (!linked && p0) {
+        const ev = new Set((p0.evidenceIds || []).map(String));
+        // the problem's own records first; then records of this need about the same thing (shared concepts with the problem's state)
+        const cs = typeof edConcepts === 'function' ? edConcepts(String(p0.note) + String(p0.problem || ''), true) : new Set();
+        const near = i => typeof edConcepts === 'function' && [...edConcepts(String(i.text), true)].some(k => cs.has(k));
+        const base = items.filter(i => ev.has(String(i.id)) && own(i)).concat(items.filter(i => !ev.has(String(i.id)) && own(i) && near(i)).reverse());
+        const a = base.find(i => i.type === 'o') || base[0];
+        const b = base.find(i => i !== a && i.type !== (a && a.type)) || base.find(i => i !== a);
+        const note = String(p0.note).replace(/[。\s]+$/, '');
+        // a risk is a danger the records add up to (「おそれがある」); a present problem is a state
+        if (a && b) out.push(`${a.type === 's' ? quote(a) : clip(a)}（${labels[a.id]}）と、${b.type === 's' ? quote(b) : clip(b)}（${labels[b.id]}）を合わせると、${/おそれ|可能性|危険/.test(note) ? `${note}と考える` : `${note}状態にあると考える`}。`);
+      }
+      // (2) the other side (what is kept, or the patient's own wish), used for the help
+      if (unmet && !/一方で|一方、|ただし/.test(text)) {
+        let hit = null;
+        items.slice().reverse().some(i => own(i) && CK_STRENGTH.some(([re, what]) => { const m = ckHit(i.text, re); if (m) { hit = { i, what }; return true; } return false; }));
+        if (!hit) { const w = items.slice().reverse().find(i => i.type === 's' && own(i) && /「[^」]{2,40}」/.test(String(i.text)) && CK_WISH.test(String(i.text).match(/「([^」]{2,40})」/)[1])); if (w) hit = { i: w, what: '本人に回復への意欲がある', q: true }; }
+        if (hit) out.push(`一方で、${hit.q ? quote(hit.i) : clip(hit.i)}（${labels[hit.i.id]}）${hit.q ? 'から、' : 'ことから、'}${hit.what}と考えられ、これを生かして援助を進める必要がある。`);
+      }
+      // (3) a need judged met that still has a finding to watch: said with 「ただし」, so the judgment is not read as the end of the story
+      if (!unmet && !/一方で|一方、|ただし/.test(text)) {
+        const st = ckCausesFor(cp, needId, problems, true)[0];
+        const it = st && st.stateItem && labels[st.stateItem.id] && own(st.stateItem) ? st.stateItem : null;
+        if (it) out.push(`ただし、${clip(it)}（${labels[it.id]}）がみられることから、${st.state.name}が強まらないか、続けて観察する必要がある。`);
+      }
+      return out;
+    }
+
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, { ckLinkSentences, CK_STATES, ckCausesFor, ckCauseSentences });

@@ -155,3 +155,13 @@ test('v.343 選択と解釈・原因の強化：解釈のない記録の文を�
   assert.match(s, /手術による炎症反応/);
   assert.doesNotMatch(s, /尿路の感染（/); // 管があるだけで尿路感染とは書かない
 });
+
+test('v.344 関連づけ：問題の根拠の記録を二つ結んで今の状態を言い、満たされていない欲求では「一方で」保たれていることを援助に生かす', () => {
+  const its = [{ id: 'a', type: 'o', text: '清拭時に息切れあり、途中で休憩をとりながら実施', hendersonIds: [4], timestamp: '入院3日目' }, { id: 'b', type: 's', text: '「こんなに足が弱っとるとは思わんかった」と話す', hendersonIds: [4], timestamp: '入院3日目' }, { id: 'c', type: 'o', text: '歩行は自立している', hendersonIds: [4], timestamp: '入院3日目' }];
+  const out = app.ckLinkSentences({ items: its }, 4, { a: 'O-1', b: 'S-1', c: 'O-2' }, ['息切れがある（O-1）。'], [{ problem: '活動耐性低下', note: '動くと息切れ・疲れが強く、活動を続けられない', evidenceIds: ['a', 'b'] }], true);
+  assert.match(out.join(''), /（O-1）と、「こんなに足が弱っとるとは思わんかった」という言葉（S-1）を合わせると、動くと息切れ・疲れが強く、活動を続けられない状態にあると考える/);
+  assert.match(out.join(''), /一方で、歩行は自立している（O-2）ことから、自分で行える動作が残っていると考えられ/);
+  // 家族の言葉や赤ちゃんの記録は本人の根拠にしない
+  const fam = app.ckLinkSentences({ items: [{ id: 'd', type: 's', text: '妻「本人は眠れていない」', hendersonIds: [5] }, { id: 'e', type: 'o', text: '児の排便3回', hendersonIds: [5] }] }, 5, { d: 'S-1', e: 'O-1' }, [], [{ problem: '睡眠', note: '眠れていない', evidenceIds: ['d', 'e'] }], true);
+  assert.equal(fam.length, 0);
+});

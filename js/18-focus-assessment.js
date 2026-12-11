@@ -1,7 +1,7 @@
 // 重点アセスメント：欲求ごとに、S・O（入院前／入院後）→ 情報の分析・解釈 → 統合 → 看護問題の明確化を一画面で書く。
 // S・Oは分類ボードの内容から自動で並べ、分析・解釈／統合／看護問題の明確化も、記録・充足判定・看護計画（関連図の看護問題）から自動で下書きする。手で直した欄は自動では上書きしない（myAssessments の追加項目に保存）。
 
-    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.343'; // Version stamp (scripts/stamp-version.js)
+    (window.APP_FILE_VERSIONS = window.APP_FILE_VERSIONS || {})['18'] = 'v.344'; // Version stamp (scripts/stamp-version.js)
 
     const FOCUS_FIELDS = [
       { key: 'focusAnalysis', label: '情報の分析・解釈', ph: 'S・Oの情報から、なぜその状態なのか（原因・関連要因）、今後どうなりそうかを書きます。\n例：術後は疼痛（O-3）と荷重への不安（S-2）から、歩行を避けて活動量が低下している。' },
@@ -917,7 +917,7 @@
       const tidy = typeof edTidy === 'function' ? edTidy(analysis) : null;
       let finalLines = tidy ? tidy.lines.slice() : analysis.slice();
       // v.339: a cited record with no reading gets its meaning (reference values and definitions, js/33)
-      if (typeof inInterpretLines === 'function') { try { finalLines = inInterpretLines(finalLines, cp, needId); if (typeof inDropListing === 'function') finalLines = inDropListing(finalLines); } catch (e) { /* optional */ } }
+      if (typeof inInterpretLines === 'function') { try { finalLines = inInterpretLines(finalLines, cp, needId); if (typeof inDropListing === 'function') finalLines = inDropListing(finalLines); if (typeof ckLinkSentences === 'function') { const add = ckLinkSentences(cp, needId, data.labels, finalLines, established, verdict !== 'met'); if (add.length) { const at = finalLines.findIndex(l => /と判断する。$|判断を保留する。$|判断できない。$/.test(l)); finalLines.splice(at < 0 ? finalLines.length : at, 0, ...add); } } } catch (e) { /* optional */ } }
       // v.335: the patient's own words recorded in this need are not left unread. A remark not cited anywhere is read once
       // (its meaning), placed before the judgment.
       {
